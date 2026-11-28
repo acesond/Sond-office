@@ -553,6 +553,35 @@
   .pickle .ap-btn.ok[aria-pressed="true"]{background:#e6fbf3;border-color:#7dd6bd;color:#0a6b5b;box-shadow:inset 0 0 0 1px #7dd6bd}
   .pickle .ap-btn.hold[aria-pressed="true"]{background:#fff4e0;border-color:#f3d49a;color:#8a4c00;box-shadow:inset 0 0 0 1px #f3d49a}
   .pickle .ap-btn.no[aria-pressed="true"]{background:var(--red-soft);border-color:#f0c0ba;color:var(--red-ink);box-shadow:inset 0 0 0 1px #f0c0ba}
+  /* 이슈 #21 — 대표 의견·실행 지시 입력(승인 버튼 바로 위) */
+  .pickle .apnote{display:grid;gap:4px;min-width:0}
+  .pickle .apnote .nlab{font-size:10.5px;font-weight:900;color:var(--muted);letter-spacing:.01em}
+  .pickle .apnote textarea{
+    width:100%;box-sizing:border-box;min-width:0;min-height:40px;max-height:120px;resize:vertical;
+    border:1px solid var(--line2);border-radius:9px;background:#fff;color:var(--text);
+    font:inherit;font-size:12px;line-height:1.5;padding:7px 9px;
+  }
+  .pickle .apnote textarea::placeholder{color:#9aa7b6}
+  .pickle .apnote textarea:focus{outline:2px solid rgba(10,107,91,.22);border-color:#7dd6bd}
+  .pickle .apnote textarea:disabled{background:#f6f8fb;color:var(--muted2)}
+  .pickle .apnote .nhint{margin:0;font-size:10.5px;color:var(--muted2);font-weight:600;overflow-wrap:anywhere}
+  /* 이슈 #20-2 — 공용 작업공간 자동 전달 상태 */
+  .pickle .ghrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-width:0}
+  .pickle .ghlink{
+    display:inline-block;max-width:100%;font-size:11px;font-weight:900;text-decoration:none;
+    color:#5b3d00;background:#fff6df;border:1px solid #f3d49a;border-radius:999px;
+    padding:4px 10px;line-height:1.4;overflow-wrap:anywhere;
+  }
+  .pickle .ghlink:active{transform:translateY(1px)}
+  .pickle .ghtip{
+    font-size:10.5px;font-weight:700;color:var(--muted);background:#f4f7fc;border:1px dashed var(--line2);
+    border-radius:9px;padding:4px 8px;line-height:1.45;overflow-wrap:anywhere;
+  }
+  .pickle .ghtip.err{color:var(--red-ink);background:var(--red-soft);border-color:#f0c0ba}
+  .pickle .ghbtn{
+    border:1px solid var(--line2);background:#fff;color:var(--muted);font-size:10.5px;font-weight:800;
+    padding:4px 9px;border-radius:9px;line-height:1.3;cursor:pointer;white-space:nowrap;
+  }
   .pickle .copy-hot{animation:approveGlow 1.7s ease-in-out infinite}
   @keyframes approveGlow{0%,100%{box-shadow:0 0 0 0 rgba(242,181,68,.55)}50%{box-shadow:0 0 0 6px rgba(242,181,68,0)}}
   .composer{padding:11px 13px;border-top:1px solid var(--line);background:#f8faff;display:grid;gap:9px}
@@ -2222,7 +2251,18 @@
     out.msgs = Array.isArray(r.msgs) ? r.msgs.filter(function(m){ return m && m.kind && typeof m.text === "string"; }).slice(-80) : [];
     out.msgs.forEach(function(m){
       if(!m.id) m.id = uid();
-      if(m.kind === "pickle") m.approval = approvalOf(m);
+      if(m.kind === "pickle"){
+        m.approval = approvalOf(m);
+        if(typeof m.note !== "string") m.note = "";
+        delete m.ghPending;
+        if(m.ghIssue && typeof m.ghIssue === "object" && typeof m.ghIssue.number === "number"){
+          m.ghIssue = { number: m.ghIssue.number,
+                        url: String(m.ghIssue.url || (TEAM_ISSUE_PAGE + m.ghIssue.number)),
+                        at: (typeof m.ghIssue.at === "number") ? m.ghIssue.at : 0 };
+        } else {
+          delete m.ghIssue;
+        }
+      }
     });
     out.round = typeof r.round === "number" ? r.round : 0;
     out.run = typeof r.run === "number" ? r.run : 0;
@@ -2678,6 +2718,97 @@
 
   /* ---------- 피클 요약 카드 — 대표 승인 여부 ---------- */
   var AP_LABEL = { "": "대표 승인 대기", "ok": "대표 승인됨 · 실행 가능", "hold": "보류 중", "no": "반려됨" };
+
+  /* ---------- 공용 작업공간(pickle-team-workspace) 자동 일감 등록 ----------
+     team.html과 같은 오리진 · 같은 localStorage 키를 그대로 쓴다. */
+  var TEAM_TOKEN_KEY = "pickle_team_gh_token";          /* team.html의 TOKEN_KEY와 동일 */
+  var TEAM_REPO = "acesond/pickle-team-workspace";
+  var TEAM_API_ISSUES = "https://api.github.com/repos/" + TEAM_REPO + "/issues";
+  var TEAM_ISSUE_PAGE = "https://github.com/" + TEAM_REPO + "/issues/";
+  var NOTE_MAX = 800;
+
+  function teamToken(){
+    try{ return String(localStorage.getItem(TEAM_TOKEN_KEY) || "").trim(); }catch(e){ return ""; }
+  }
+  function noteOf(m){
+    return String((m && m.note) || "").replace(/\s+/g, " ").trim();
+  }
+  function issueTitleOf(m){
+    var t = String((m && (m.title || m.text)) || "").replace(/\s+/g, " ").trim();
+    if(!t) t = "회의 실행 요약";
+    if(t.indexOf("\n") > 0) t = t.split("\n")[0];
+    if(t.length > 78) t = t.slice(0, 76) + "…";
+    return "[공용] " + t;
+  }
+  function issueBodyOf(m){
+    var base = String((m && (m.copyText || m.text)) || "").trim();
+    var note = String((m && m.note) || "").trim();
+    return [
+      "🥒 Sond-office 원탁 회의실 · 피클 요약 카드에서 자동 전달",
+      "",
+      "## 피클 실행 요약",
+      base || "(요약 본문 없음)",
+      "",
+      "- 대표 승인: ✅ 승인 (실행)" + (m && m.approvedAt ? " · " + new Date(m.approvedAt).toLocaleString("ko-KR") : ""),
+      "",
+      "## 대표 의견 · 실행 지시",
+      note || "(의견 없음 — 승인만)",
+      "",
+      "---",
+      "Sond-office 원탁 회의실: https://acesond.github.io/Sond-office/"
+    ].join("\n");
+  }
+  function postTeamIssue(m, withLabels){
+    var headers = {
+      "Accept": "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28",
+      "Authorization": "Bearer " + teamToken(),
+      "Content-Type": "application/json"
+    };
+    var payload = { title: issueTitleOf(m), body: issueBodyOf(m) };
+    if(withLabels) payload.labels = ["status:todo"];
+    return fetch(TEAM_API_ISSUES, { method:"POST", headers:headers, body:JSON.stringify(payload) })
+      .then(function(res){
+        return res.text().then(function(t){
+          var data = null;
+          try{ data = JSON.parse(t); }catch(e){}
+          if(!res.ok){
+            var err = new Error("HTTP " + res.status + (data && data.message ? " · " + data.message : ""));
+            err.status = res.status; err.data = data; throw err;
+          }
+          return data;
+        });
+      });
+  }
+  function sendToTeamWorkspace(m){
+    if(!m || m.kind !== "pickle") return;
+    if(m.ghIssue && m.ghIssue.number) return;      /* 이미 전달됨 — 다시 등록하지 않는다 */
+    if(m.ghPending) return;
+    if(!teamToken()){
+      m.ghHint = "no-token";
+      saveMeet(); renderChat();
+      toast("승인 저장됨 · team.html에 GitHub 토큰을 넣으면 자동 전달됩니다", { duration:4200 });
+      return;
+    }
+    m.ghPending = true; m.ghError = ""; m.ghHint = "";
+    saveMeet(); renderChat();
+    postTeamIssue(m, true)["catch"](function(e){
+      if(e && e.status === 422) return postTeamIssue(m, false);   /* 라벨 문제면 라벨 없이 한 번 더 */
+      throw e;
+    }).then(function(data){
+      m.ghPending = false;
+      m.ghIssue = { number: data.number, url: data.html_url || (TEAM_ISSUE_PAGE + data.number), at: Date.now() };
+      m.ghError = "";
+      saveMeet(); renderChat();
+      toast("🚀 피클팀 작업공간에 자동 전달됨 — 이슈 #" + data.number, { duration:4200,
+        actionLabel:"열기", onAction:function(){ try{ window.open(m.ghIssue.url, "_blank", "noopener"); }catch(e){} } });
+    })["catch"](function(e){
+      m.ghPending = false;
+      m.ghError = (e && e.message) ? e.message : "전달 실패";
+      saveMeet(); renderChat();
+      toast("자동 전달 실패 · " + m.ghError, { error:true, duration:4600 });
+    });
+  }
   function approvalOf(m){
     var a = m && m.approval;
     return (a === "ok" || a === "hold" || a === "no") ? a : "";
@@ -2688,7 +2819,10 @@
     m.approval = (prev === v) ? "" : v;
     if(m.approval === "ok") m.approvedAt = Date.now();
     saveMeet(); renderChat();
-    if(m.approval === "ok") toast("✅ 대표 승인 — 이제 아래 ‘📋 실행 요약 복사’로 피클에게 넘기면 실행 단계입니다", { duration:3000 });
+    if(m.approval === "ok"){
+      toast("✅ 대표 승인 — 이제 아래 ‘📋 실행 요약 복사’로 피클에게 넘기면 실행 단계입니다", { duration:3000 });
+      sendToTeamWorkspace(m);   /* 공용 작업공간(pickle-team-workspace)에 자동 일감 등록 */
+    }
     else if(m.approval === "hold") toast("⏸ 보류로 표시했습니다 — 실행하지 않습니다", { duration:2200 });
     else if(m.approval === "no") toast("❌ 반려로 표시했습니다 — 실행하지 않습니다", { duration:2200 });
     else toast("승인 대기로 되돌렸습니다", { duration:1800 });
@@ -2705,6 +2839,15 @@
       var l2 = text.split("\n"); l2.splice(1, 0, "· 대표 승인: ⏸ 보류 (실행하지 않음)"); text = l2.join("\n");
     } else if(ap === "no" && text.indexOf("대표 승인:") < 0){
       var l3 = text.split("\n"); l3.splice(1, 0, "· 대표 승인: ❌ 반려 (실행하지 않음)"); text = l3.join("\n");
+    }
+    /* 이슈 #21 — 대표 의견도 요약에 함께 */
+    var note = noteOf(m);
+    if(note && text.indexOf("대표 의견:") < 0){
+      var nl = "· 대표 의견: " + (note.length > 300 ? note.slice(0, 300) + "…" : note);
+      var parts = text.split("\n");
+      var at = (parts[1] && parts[1].indexOf("· 대표 승인:") === 0) ? 2 : 1;
+      parts.splice(at, 0, nl);
+      text = parts.join("\n");
     }
     return text;
   }
@@ -2729,6 +2872,36 @@
     (m.items || []).forEach(function(t){ ul.appendChild(el("li", null, t)); });
     card.appendChild(ul);
 
+    /* 이슈 #21 — 대표 의견·실행 지시 입력(선택). 승인 버튼 바로 위에 둔다. */
+    var nbox = el("div", "apnote");
+    var nid = "apnote-" + (m.id || uid()) + "-" + (m.at || 0);
+    var nlab = el("span", "nlab", "대표 의견 · 실행 지시 (선택)");
+    nlab.setAttribute("id", nid + "-lab");
+    var nta = document.createElement("textarea");
+    nta.id = nid;
+    nta.rows = 2;
+    nta.maxLength = NOTE_MAX;
+    nta.value = m.note || "";
+    nta.placeholder = "예: 예산 30만원 안으로, 이번 주 금요일까지 실행";
+    nta.setAttribute("aria-labelledby", nid + "-lab");
+    nta.setAttribute("data-note", "1");
+    nta.setAttribute("data-mid", m.id || "");
+    if(meet.running){ nta.disabled = true; nta.title = "회의가 진행 중입니다 — 끝난 뒤에 적을 수 있습니다"; }
+    nta.addEventListener("input", function(){
+      if(nta.value.length > NOTE_MAX) nta.value = nta.value.slice(0, NOTE_MAX);
+      m.note = nta.value;
+      var h2 = nbox.querySelector(".nhint");
+      if(h2) h2.textContent = nta.value.trim().length + "자 · 승인하면 공용 작업공간 이슈 본문에 함께 들어갑니다";
+      saveMeet();   /* 입력 중 포커스가 풀리지 않게 다시 그리지 않고 저장만 */
+    });
+    nbox.appendChild(nlab);
+    nbox.appendChild(nta);
+    if(!meet.running){
+      var nh = el("p", "nhint", (String(m.note || "").trim().length) + "자 · 승인하면 공용 작업공간 이슈 본문에 함께 들어갑니다");
+      nbox.appendChild(nh);
+    }
+    card.appendChild(nbox);
+
     /* 대표 승인 여부 — 배지 + 3버튼(승인/보류/반려). 같은 버튼을 다시 누르면 대기로. */
     var aprow = el("div", "aprow");
     var badge = el("span", "apbadge" + (ap ? " " + ap : ""), AP_LABEL[ap] || AP_LABEL[""]);
@@ -2745,6 +2918,36 @@
       aprow.appendChild(pb);
     });
     card.appendChild(aprow);
+
+    /* 이슈 #20-2 — ✅ 승인 시 피클팀 공용 작업공간에 자동 일감 등록 */
+    var ghrow = el("div", "ghrow");
+    if(m.ghIssue && m.ghIssue.number){
+      var ga = document.createElement("a");
+      ga.className = "ghlink";
+      ga.href = m.ghIssue.url;
+      ga.target = "_blank";
+      ga.rel = "noopener";
+      ga.setAttribute("data-ghissue", String(m.ghIssue.number));
+      ga.textContent = "🚀 피클팀 작업공간(#" + m.ghIssue.number + ")에 자동 전달됨 ↗";
+      ghrow.appendChild(ga);
+    } else if(m.ghPending){
+      ghrow.appendChild(el("span", "ghtip", "⏳ 공용 작업공간에 전달 중…"));
+    } else if(ap === "ok"){
+      if(!teamToken()){
+        ghrow.appendChild(el("span", "ghtip", "승인 저장됨 · team.html에 GitHub 토큰을 넣으면 자동 전달됩니다"));
+      } else if(m.ghError){
+        ghrow.appendChild(el("span", "ghtip err", "자동 전달 실패 · " + m.ghError));
+        var rb = el("button", "ghbtn", "🔁 다시 전달");
+        rb.type = "button";
+        rb.addEventListener("click", function(){
+          m.ghError = "";
+          saveMeet(); renderChat();
+          sendToTeamWorkspace(m);
+        });
+        ghrow.appendChild(rb);
+      }
+    }
+    card.appendChild(ghrow);
 
     var row = el("div", "row");
     var b = el("button", "btn sm" + (ap === "ok" ? " primary copy-hot" : ""), "📋 피클 채팅에 넘길 실행 요약 복사");
@@ -3875,8 +4078,11 @@
       if(m.kind === "err"){ out.push("[" + src + ((AI_BY[m.who] || {}).name || m.who) + " · 오류]", m.text, ""); return; }
       if(m.kind === "pickle"){
         var ap = approvalOf(m);
-        out.push("[🥒 피클 · 총괄 운영실장 요약 · " + src + m.round + "라운드 · " + (AP_LABEL[ap] || AP_LABEL[""]) + "]",
-          m.text || "", "");
+        var nline = String((m.note) || "").trim();
+        out.push("[🥒 피클 · 총괄 운영실장 요약 · " + src + m.round + "라운드 · " + (AP_LABEL[ap] || AP_LABEL[""]) +
+                 (nline ? " · 대표 의견 있음" : "") + "]",
+          (m.text || "") + (nline ? "\n· 대표 의견: " + nline : ""), "");
+        if(m.ghIssue && m.ghIssue.number) out.push("전달: " + m.ghIssue.url, "");
         return;
       }
     });
