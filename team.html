@@ -2429,15 +2429,19 @@
     var reopenP = Promise.resolve(null);
     if (r.closed){
       var iss = findIssue(n);
-      var names = ((iss && iss.labels) || []).map(function(l){ return typeof l === 'string' ? l : (l && l.name); })
-        .filter(Boolean);
-      var hasStatus = false;
-      var next = names.map(function(x){
-        if (/^status:/.test(x)){ hasStatus = true; return 'status:todo'; }
-        return x;
-      });
-      if (!hasStatus) next.push('status:todo');
-      reopenP = gh('/repos/' + REPO + '/issues/' + n, {method:'PATCH', body:{state:'open', labels:next}})
+      var patch = {state:'open'};
+      if (iss){
+        var names = ((iss.labels) || []).map(function(l){ return typeof l === 'string' ? l : (l && l.name); })
+          .filter(Boolean);
+        var hasStatus = false;
+        var next = names.map(function(x){
+          if (/^status:/.test(x)){ hasStatus = true; return 'status:todo'; }
+          return x;
+        });
+        if (!hasStatus) next.push('status:todo');
+        patch.labels = next;
+      }
+      reopenP = gh('/repos/' + REPO + '/issues/' + n, {method:'PATCH', body: patch})
         .then(function(){ return {ok:true}; }, function(e){ return {ok:false, e:e}; });
     }
 
