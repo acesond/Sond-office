@@ -776,9 +776,9 @@
           <label for="agendaIn">대표님 안건</label>
           <div class="field-row">
             <textarea id="agendaIn" maxlength="2000" placeholder="회사 방향이나 안건을 적으세요. 예: 무인 AI 디지털 상품 회사로 갈 건데 수익 모델 1개만 정해줘"></textarea>
-            <button class="attach-btn" type="button" id="attachBtn" title="파일·이미지 첨부 (이미지·텍스트·PDF)" aria-label="파일·이미지 첨부"><span aria-hidden="true">📎</span><span class="attach-n" id="attachN" hidden>0</span></button>
+            <button class="attach-btn" type="button" id="attachBtn" title="파일·이미지 첨부 (이미지·텍스트·PDF·엑셀·PPT)" aria-label="파일·이미지 첨부"><span aria-hidden="true">📎</span><span class="attach-n" id="attachN" hidden>0</span></button>
           </div>
-          <input type="file" id="fileIn" hidden multiple accept="image/*,.txt,.md,.csv,.json,.js,.ts,.py,.html,.htm,.css,.pdf,.log,.yml,.yaml,.xml">
+          <input type="file" id="fileIn" hidden multiple accept="image/*,.txt,.md,.csv,.json,.js,.ts,.py,.html,.htm,.css,.pdf,.log,.yml,.yaml,.xml,.xlsx,.xls,.pptx,.ppt">
         </div>
         <div class="btnrow">
           <p class="costline" id="meetCostHint">💡 현재 선택 모델 기준 1라운드 예상 비용을 계산 중…</p>
@@ -2538,6 +2538,7 @@
   var ATT_TEXT_CHARS = 12000;      /* 텍스트 파일당 전달 글자 수 */
   var ATT_IMG_MAX = 8 * 1024 * 1024;
   var ATT_PDF_MAX = 12 * 1024 * 1024;
+  var ATT_DOC_MAX = 20 * 1024 * 1024;   /* 엑셀·PPT 상한 */
   var attach = [];                 /* 입력창에 붙어 있는 첨부(전송 대기) */
   var attachStore = {};            /* run 번호별 첨부 원본 — base64는 메모리에만 둔다 */
 
@@ -2546,6 +2547,10 @@
     var mime = String((file && file.type) || "").toLowerCase();
     if(/^image\//.test(mime) || /\.(png|jpe?g|webp|gif)$/.test(name)) return "image";
     if(mime === "application/pdf" || /\.pdf$/.test(name)) return "pdf";
+    /* 엑셀·파워포인트: 브라우저에서 본문을 텍스트로 뽑아 3사에 전달한다 */
+    if(/\.(xlsx|xls)$/.test(name) || /spreadsheetml|ms-excel/.test(mime)) return "sheet";
+    if(/\.pptx$/.test(name) || /presentationml/.test(mime)) return "slides";
+    if(/\.ppt$/.test(name) || mime === "application/vnd.ms-powerpoint") return "ppt";
     if(/^text\//.test(mime) || /\.(txt|md|markdown|csv|tsv|json|js|mjs|ts|jsx|tsx|py|html|htm|css|log|yml|yaml|xml|sql|sh|ini|conf|env)$/.test(name)) return "text";
     return "";
   }
@@ -2570,6 +2575,131 @@
       r.onerror = function(){ rej(r.error || new Error("파일을 읽지 못했습니다")); };
       r.readAsDataURL(file);
     });
+  }
+  function readAsArrayBuffer(file){
+    return new Promise(function(res, rej){
+      var r = new FileReader();
+      r.onload = function(){ res(r.result); };
+      r.onerror = function(){ rej(r.error || new Error("파일을 읽지 못했습니다")); };
+      r.readAsArrayBuffer(file);
+    });
+  }
+  /* ---------- 엑셀·PPT: 필요할 때만 CDN에서 라이브러리를 불러와 본문을 텍스트로 뽑습니다 ---------- */
+  var LIB_SRC = {
+    xlsx: ["https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js",
+           "https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js",
+           "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"],
+    jszip: ["https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js",
+            "https://unpkg.com/jszip@3.10.1/dist/jszip.min.js",
+            "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"]
+  };
+  var libJobs = {};
+  function libReady(name){ return name === "xlsx" ? !!window.XLSX : !!window.JSZip; }
+  function loadLib(name){
+    if(libReady(name)) return Promise.resolve(name === "xlsx" ? window.XLSX : window.JSZip);
+    if(libJobs[name]) return libJobs[name];
+    var urls = (LIB_SRC[name] || []).slice(), i = 0;
+    var job = new Promise(function(res, rej){
+      function next(){
+        if(i >= urls.length){ rej(new Error(name + " 라이브러리를 불러오지 못했습니다(인터넷 연결 확인)")); return; }
+        var s = document.createElement("script");
+        s.src = urls[i++]; s.async = true;
+        s.onload = function(){
+          if(libReady(name)) res(name === "xlsx" ? window.XLSX : window.JSZip);
+          else next();
+        };
+        s.onerror = function(){ next(); };
+        document.head.appendChild(s);
+      }
+      next();
+    });
+    libJobs[name] = job;
+    job.catch(function(){ if(libJobs[name] === job) delete libJobs[name]; });
+    return job;
+  }
+  /* XML 엔티티·수치 문자 참조 복원 */
+  function xmlUnescape(s){
+    return String(s == null ? "" : s)
+      .replace(/&#x([0-9a-fA-F]+);/g, function(_, h){ try{ return String.fromCodePoint(parseInt(h, 16)); }catch(e){ return ""; } })
+      .replace(/&#(\d+);/g, function(_, d){ try{ return String.fromCodePoint(parseInt(d, 10)); }catch(e){ return ""; } })
+      .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, "\"").replace(/&apos;/g, "'").replace(/&amp;/g, "&");
+  }
+  /* 엑셀: 시트별 CSV 텍스트 */
+  function sheetToText(wb){
+    var XLSX = window.XLSX;
+    var names = (wb && wb.SheetNames) || [];
+    var parts = [], limit = 12;
+    names.forEach(function(nm, i){
+      if(i >= limit){ parts.push("… 남은 시트 " + (names.length - limit) + "개는 전달하지 않았습니다"); return; }
+      var csv = "";
+      try{ csv = XLSX.utils.sheet_to_csv(wb.Sheets[nm], { blankrows:false }); }catch(e){ csv = ""; }
+      csv = String(csv || "").replace(/\r/g, "").replace(/\n{3,}/g, "\n\n").trim();
+      parts.push("--- Sheet " + (i + 1) + ": " + nm + " ---\n" + (csv || "(빈 시트)"));
+    });
+    return { text: parts.join("\n\n"), count: names.length };
+  }
+  function xlsxToText(buf){
+    return loadLib("xlsx").then(function(XLSX){
+      var wb = XLSX.read(new Uint8Array(buf), { type:"array" });
+      if(!wb || !(wb.SheetNames || []).length) throw new Error("시트를 찾지 못했습니다");
+      return sheetToText(wb);
+    });
+  }
+  /* PPTX: ppt/slides/slideN.xml 의 문단(<a:p>)별 <a:t> 텍스트를 슬라이드 순서대로 */
+  function slideParagraphs(xml){
+    var src = String(xml || ""), out = [];
+    var pr = /<a:p(?:\s[^>]*)?>([\s\S]*?)<\/a:p>/g, pm;
+    while((pm = pr.exec(src))){
+      var inner = pm[1], runs = [], tr = /<a:t(?:\s[^>]*)?>([\s\S]*?)<\/a:t>/g, tm;
+      while((tm = tr.exec(inner))) runs.push(xmlUnescape(tm[1]));
+      var line = runs.join("").replace(/[\t ]+$/g, "");
+      if(line.trim()) out.push(line);
+    }
+    if(!out.length){
+      var tr2 = /<a:t(?:\s[^>]*)?>([\s\S]*?)<\/a:t>/g, tm2;
+      while((tm2 = tr2.exec(src))){ var t = xmlUnescape(tm2[1]); if(t.trim()) out.push(t); }
+    }
+    return out;
+  }
+  function pptxToText(buf){
+    return loadLib("jszip").then(function(Zip){
+      return Zip.loadAsync(buf);
+    }).then(function(zip){
+      var names = [];
+      zip.forEach(function(path, entry){
+        if(!entry.dir && /^ppt\/slides\/slide\d+\.xml$/.test(path)) names.push(path);
+      });
+      if(!names.length) throw new Error("슬라이드를 찾지 못했습니다");
+      var num = function(p){ var m = /slide(\d+)\.xml$/.exec(p); return m ? parseInt(m[1], 10) : 0; };
+      names.sort(function(a, b){ return num(a) - num(b); });
+      return Promise.all(names.map(function(p){
+        return zip.file(p).async("string").then(function(xml){
+          return { no:num(p), paras:slideParagraphs(xml) };
+        }).catch(function(){ return { no:num(p), paras:[] }; });
+      })).then(function(slides){
+        slides.sort(function(a, b){ return a.no - b.no; });
+        var parts = slides.map(function(s){
+          return "--- Slide " + s.no + " ---\n" + (s.paras.length ? s.paras.join("\n") : "(텍스트 없음)");
+        });
+        return { text: parts.join("\n\n"), count: slides.length };
+      });
+    });
+  }
+  /* 엑셀·PPT에서 뽑은 본문을 12,000자 상한으로 잘라 칩 항목에 담는다(가능하면 줄 경계에서) */
+  function applyParsed(item, text, count){
+    var full = String(text || "");
+    if(!full.trim()) full = "(내용이 비어 있습니다)";
+    item.chars = full.length;
+    item.truncated = full.length > ATT_TEXT_CHARS;
+    if(item.truncated){
+      var cut = full.slice(0, ATT_TEXT_CHARS), nl = cut.lastIndexOf("\n");
+      item.text = (nl > ATT_TEXT_CHARS * 0.7) ? cut.slice(0, nl) : cut;
+    } else {
+      item.text = full;
+    }
+    if(item.kind === "sheet") item.sheets = Number(count) || 0;
+    if(item.kind === "slides") item.slides = Number(count) || 0;
+    attach.push(item);
   }
   /* 큰 이미지는 긴 변 1400px·JPEG로 줄여 전송량과 저장 용량을 맞춘다 */
   function shrinkImage(dataURL, mime){
@@ -2625,9 +2755,14 @@
         return;
       }
       var kind = attKind(file);
+      if(kind === "ppt"){
+        toast("📎 구형 .ppt는 내용을 읽을 수 없어 .pptx 또는 .pdf로 저장해 올려 주세요: " + (file.name || "파일"), { error:true, duration:5600 });
+        return;
+      }
       if(!kind){ toast("📎 지원하지 않는 형식입니다: " + (file.name || "파일"), { error:true, duration:3600 }); return; }
       if(kind === "image" && file.size > ATT_IMG_MAX){ toast("📎 이미지는 8MB까지 첨부됩니다: " + file.name, { error:true }); return; }
       if(kind === "pdf" && file.size > ATT_PDF_MAX){ toast("📎 PDF는 12MB까지 첨부됩니다: " + file.name, { error:true }); return; }
+      if((kind === "sheet" || kind === "slides") && file.size > ATT_DOC_MAX){ toast("📎 엑셀·PPT는 20MB까지 첨부됩니다: " + file.name, { error:true }); return; }
       added++;
       var item = { id:uid(), name:file.name || "붙여넣은 이미지", size:file.size || 0,
                    mime:file.type || "", kind:kind, truncated:false, chars:0, thumb:"" };
@@ -2646,6 +2781,22 @@
           item.data = String(url).split(",")[1] || "";
           attach.push(item);
         }).catch(function(){ toast("📎 PDF를 읽지 못했습니다: " + item.name, { error:true }); }));
+      } else if(kind === "sheet"){
+        jobs.push(readAsArrayBuffer(file).then(function(buf){
+          return xlsxToText(buf);
+        }).then(function(r){
+          applyParsed(item, r.text, r.count);
+        }).catch(function(err){
+          toast("📎 엑셀을 읽지 못했습니다: " + item.name + (err && err.message ? " — " + err.message : ""), { error:true, duration:4600 });
+        }));
+      } else if(kind === "slides"){
+        jobs.push(readAsArrayBuffer(file).then(function(buf){
+          return pptxToText(buf);
+        }).then(function(r){
+          applyParsed(item, r.text, r.count);
+        }).catch(function(err){
+          toast("📎 파워포인트를 읽지 못했습니다: " + item.name + (err && err.message ? " — " + err.message : " — .pptx로 저장해 올려 주세요"), { error:true, duration:4600 });
+        }));
       } else {
         jobs.push(readAsText(file).then(function(t){
           var full = String(t || "");
@@ -2673,7 +2824,7 @@
         var im = document.createElement("img"); im.src = it.thumb; im.alt = ""; im.decoding = "async";
         chip.appendChild(im);
       } else {
-        chip.appendChild(el("span", "ico", it.kind === "pdf" ? "📄" : "📃"));
+        chip.appendChild(el("span", "ico", attIcon(it)));
       }
       chip.appendChild(el("span", "nm", it.name));
       chip.appendChild(el("span", "sz", attSize(it.size)));
@@ -2688,14 +2839,16 @@
       });
       chip.appendChild(x);
       chip.title = it.name + " · " + attSize(it.size) +
-        (it.kind === "text" ? " · " + Number(it.chars || 0).toLocaleString() + "자" : "") +
+        (it.sheets ? " · 시트 " + it.sheets + "개" : "") +
+        (it.slides ? " · 슬라이드 " + it.slides + "장" : "") +
+        (it.text ? " · " + Number(it.chars || 0).toLocaleString() + "자" : "") +
         (it.truncated ? " (앞 12,000자만 전달)" : "");
       host.appendChild(chip);
     });
     if(bar) bar.hidden = attach.length === 0;
     if(n){ n.hidden = attach.length === 0; n.textContent = String(attach.length); }
     if(note) note.textContent = attach.length
-      ? "이미지·PDF는 3사에 원본으로, 텍스트 파일은 앞 12,000자까지 전달됩니다."
+      ? "이미지·PDF는 원본으로, 텍스트·엑셀·PPT는 앞 12,000자까지 전달됩니다."
       : "";
   }
 
@@ -2714,10 +2867,37 @@
     });
   }
 
+  function attIcon(it){
+    if(!it) return "📃";
+    if(it.kind === "pdf") return "📄";
+    if(it.kind === "sheet") return "📊";
+    if(it.kind === "slides") return "📽️";
+    if(it.kind === "image") return "🖼";
+    return "📃";
+  }
   function attTextBlock(it){
     return "[첨부 텍스트 파일: " + it.name + " · " + attSize(it.size) +
       (it.truncated ? " · 앞 12,000자만" : "") + "]\n<<<파일 시작>>>\n" +
       String(it.text || "") + "\n<<<파일 끝>>>";
+  }
+  function attSlideBlock(it){
+    return "[첨부 파워포인트 파일: " + it.name + " · " + attSize(it.size) +
+      (it.slides ? " · 슬라이드 " + it.slides + "장" : "") +
+      (it.truncated ? " · 앞 12,000자만" : "") + " · 슬라이드별 텍스트]\n<<<파일 시작>>>\n" +
+      String(it.text || "") + "\n<<<파일 끝>>>";
+  }
+  function attSheetBlock(it){
+    return "[첨부 엑셀 파일: " + it.name + " · " + attSize(it.size) +
+      (it.sheets ? " · 시트 " + it.sheets + "개" : "") +
+      (it.truncated ? " · 앞 12,000자만" : "") + " · 시트별 CSV]\n<<<파일 시작>>>\n" +
+      String(it.text || "") + "\n<<<파일 끝>>>";
+  }
+  /* 텍스트 계열(텍스트·엑셀·PPT)은 모두 추출한 본문을 텍스트 블록으로 전달 */
+  function isDocKind(k){ return k === "text" || k === "sheet" || k === "slides"; }
+  function attBlock(it){
+    if(it.kind === "sheet") return attSheetBlock(it);
+    if(it.kind === "slides") return attSlideBlock(it);
+    return attTextBlock(it);
   }
   function attImageNote(it){
     return "[첨부 이미지: " + it.name + " · " + attSize(it.size) + "]";
@@ -2735,8 +2915,8 @@
           blocks.push({ type:"image", source:{ type:"base64", media_type:f.mime || "image/jpeg", data:f.data } });
         } else if(f.kind === "pdf" && f.data){
           blocks.push({ type:"document", source:{ type:"base64", media_type:"application/pdf", data:f.data } });
-        } else if(f.kind === "text"){
-          blocks.push({ type:"text", text:attTextBlock(f) });
+        } else if(isDocKind(f.kind)){
+          blocks.push({ type:"text", text:attBlock(f) });
         } else {
           blocks.push({ type:"text", text:(f.kind === "pdf" ? attPdfNote(f) : attImageNote(f)) + " (이 파일은 이번 요청에 담지 못했습니다)" });
         }
@@ -2758,7 +2938,7 @@
         } else if(f.kind === "pdf"){
           content.push({ type:"text", text:attPdfNote(f) + " — 이 모델은 PDF 원문을 읽지 못합니다. 안건과 파일명을 참고하세요." });
         } else {
-          content.push({ type:"text", text:attTextBlock(f) });
+          content.push({ type:"text", text:attBlock(f) });
         }
       });
       return content;
@@ -2767,8 +2947,8 @@
     files.forEach(function(f){
       if((f.kind === "image" || f.kind === "pdf") && f.data){
         parts.push({ inlineData:{ mimeType:f.kind === "pdf" ? "application/pdf" : (f.mime || "image/jpeg"), data:f.data } });
-      } else if(f.kind === "text"){
-        parts.push({ text:attTextBlock(f) });
+      } else if(isDocKind(f.kind)){
+        parts.push({ text:attBlock(f) });
       } else {
         parts.push({ text:f.kind === "pdf" ? attPdfNote(f) : attImageNote(f) });
       }
@@ -2795,7 +2975,7 @@
         var im = document.createElement("img"); im.src = f.thumb; im.alt = ""; im.decoding = "async";
         chip.appendChild(im);
       } else {
-        chip.appendChild(el("span", "ico", f.kind === "pdf" ? "📄" : (f.kind === "image" ? "🖼" : "📃")));
+        chip.appendChild(el("span", "ico", attIcon(f)));
       }
       chip.appendChild(el("span", "nm", f.name));
       chip.appendChild(el("span", "sz", attSize(f.size)));
