@@ -278,6 +278,59 @@
   .react.on{background:var(--violet-soft);border-color:var(--violet-line);color:var(--violet-ink)}
   .react.on b{color:var(--violet-deep)}
 
+  /* ↩ 답장 버튼 (말풍선 하단) + 답장 대상 배너 */
+  .rply{display:flex;gap:4px;margin-top:1px;padding-left:2px}
+  .msg.me .rply{justify-content:flex-end;padding:0 2px 0 0}
+  .rbtn{
+    border:1px solid transparent;background:transparent;
+    color:#A29EB2;font-size:9.6px;font-weight:800;letter-spacing:-.01em;
+    border-radius:999px;padding:2px 7px 2px 6px;line-height:1.45;
+    transition:background .12s, color .12s, border-color .12s;
+  }
+  .rbtn:active{background:var(--violet-soft);border-color:var(--violet-line);color:var(--violet-ink)}
+  @media (hover:hover){
+    .rbtn{opacity:.6}
+    .msg:hover .rbtn, .rbtn:focus-visible{opacity:1}
+    .rbtn:hover{background:#F4F1FF;color:var(--violet-deep);border-color:var(--violet-line);opacity:1}
+  }
+  .rpb{
+    display:flex;align-items:stretch;gap:6px;
+    background:linear-gradient(180deg,#FAF7FF,#F4EEFF);
+    border:1px solid var(--violet-line);border-left:3px solid var(--violet);
+    border-radius:13px;padding:6px 6px 6px 8px;
+    box-shadow:0 2px 9px rgba(108,77,255,.09);
+    animation:rpbIn .14s ease-out;
+  }
+  @keyframes rpbIn{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+  .rpb-ic{
+    flex:0 0 auto;width:20px;height:20px;border-radius:7px;
+    display:grid;place-items:center;font-size:11px;line-height:1;
+    background:#fff;color:var(--violet-deep);align-self:flex-start;margin-top:1px;
+    box-shadow:0 1px 3px rgba(108,77,255,.14);
+  }
+  .rpb-tx{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;gap:1px}
+  .rpb-h{display:flex;align-items:center;gap:4px;min-width:0}
+  .rpb-n{flex:0 0 auto;font-size:10.4px;font-weight:800;color:var(--violet-ink);letter-spacing:-.02em}
+  .rpb-t{
+    min-width:0;flex:1 1 auto;font-size:10.4px;font-weight:700;color:#4A3B7A;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .rpb-to{flex:0 0 auto;font-size:9.6px;font-weight:700;color:#8A7FB8;white-space:nowrap}
+  .rpb-done{
+    flex:0 0 auto;font-size:8.8px;font-weight:800;color:#0B7A3F;background:#E4F6EC;
+    border:1px solid #C6EAD7;border-radius:999px;padding:0 5px;line-height:1.6;white-space:nowrap;
+  }
+  .rpb-x{
+    flex:0 0 auto;margin-left:auto;width:19px;height:19px;border:0;border-radius:50%;
+    background:#fff;color:#7A6BA8;font-size:9.5px;font-weight:800;line-height:1;
+    box-shadow:0 1px 3px rgba(108,77,255,.16);
+  }
+  .rpb-x:active{background:var(--violet-soft)}
+  .rpb-q{
+    font-size:10.2px;color:#6F688A;line-height:1.4;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+
   /* chips inside bubbles */
   .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:9px}
   .chip{
@@ -718,6 +771,19 @@
 
   <!-- ── composer ── -->
   <footer class="cmp">
+    <div class="rpb" id="replyBar" hidden>
+      <span class="rpb-ic" aria-hidden="true">↩</span>
+      <div class="rpb-tx">
+        <div class="rpb-h">
+          <b class="rpb-n" id="replyNo">#0</b>
+          <span class="rpb-t" id="replyTitle"></span>
+          <span class="rpb-to">에 답장 중</span>
+          <span class="rpb-done" id="replyDone" title="완료된 이슈 — 답장하면 다시 열립니다" hidden>완료 · 다시 열림</span>
+          <button class="rpb-x" id="replyCancel" type="button" aria-label="답장 취소">✕</button>
+        </div>
+        <div class="rpb-q" id="replyQuote"></div>
+      </div>
+    </div>
     <div class="pill">
       <span class="selchip">
         <select id="selTarget" aria-label="대상 피클">
@@ -856,6 +922,7 @@
     live: null,
     loading: false,
     filter: null,
+    reply: null,
     conn: 'snapshot',
     items: [],
     localItems: [],
@@ -1362,6 +1429,14 @@
     var m = /\/issues\/(\d+)(?:\/comments)?$/.exec((cm && cm.issue_url) || '');
     return m ? m[1] : '';
   }
+  /* 이슈가 끝난 상태인가 (closed 이거나 status:done) */
+  function closedOfIssue(i){
+    if (!i) return false;
+    if (String(i.state || '') === 'closed') return true;
+    return statusOfIssue(i) === 'done';
+  }
+  /* ↩ 답장으로 단 성훈님 댓글 — 타임라인에서는 오른쪽(성훈님) 말풍선으로 보인다 */
+  var USER_REPLY_RE = /^\s*[\[\(（]\s*(?:성훈님|성훈)(?:\s*답장)?\s*[\]\)）]/;
   function itemTs(it){
     var v = (it && it.t) ? new Date(it.t).getTime() : 0;
     return isNaN(v) ? 0 : v;
@@ -1414,19 +1489,32 @@
       byNum[String(i.number)] = i;
       items.push({
         kind:'me', who:'sonseonghun1', t:i.created_at, live:!!live,
-        ref:i.number, full:i.title, text:issueSay(i)
+        ref:i.number, full:i.title, text:issueSay(i), closed:closedOfIssue(i)
       });
     });
     (comments || []).forEach(function(cm){
       var num = commentIssueNo(cm);
       var iss = num ? (byNum[num] || null) : null;
+      var body = String((cm && cm.body) || '');
+      // ↩ 답장으로 성훈님이 단 댓글 → 성훈님 말풍선으로 이어 붙인다
+      if (USER_REPLY_RE.test(body)){
+        var utext = plainFromMd(body.replace(USER_REPLY_RE, '')).trim();
+        if (!utext) return;
+        items.push({
+          kind:'me', who:'sonseonghun1', t:cm.created_at, live:!!live,
+          ref: num ? Number(num) : 0,
+          full: iss ? iss.title : '',
+          text: utext, closed: closedOfIssue(iss)
+        });
+        return;
+      }
       var text = commentSay(cm.body);
       if (!text) return;
       items.push({
         kind:'msg', who:whoFromComment(cm.body, iss), t:cm.created_at, live:!!live,
         mark: markOfComment(cm.body),
         text: text,
-        tag: num ? {n:Number(num), title: iss ? stripHead(iss.title) : ''} : null
+        tag: num ? {n:Number(num), title: iss ? stripHead(iss.title) : '', closed: closedOfIssue(iss)} : null
       });
     });
     return items;
@@ -1459,7 +1547,7 @@
   function plainFromMd(md){
     var out = String(md || '')
       .replace(/```[\s\S]*?```/g, ' ')
-      .replace(/^#{1,6}\s*/gm, '')
+      .replace(/^(?:#{2,6}\s*|#\s+)/gm, '')
       .replace(/\*\*([^*]+)\*\*/g, '$1')
       .replace(/`([^`]+)`/g, '$1')
       .replace(/^\s*[-*]\s+/gm, '· ')
@@ -1533,6 +1621,13 @@
         'aria-pressed="' + (r.on ? 'true' : 'false') + '" aria-label="' + esc(r.e + ' 반응') + '">' +
         '<span aria-hidden="true">' + esc(r.e) + '</span><b>' + (r.n || 0) + '</b></button>';
     }).join('') + '</div>';
+  }
+
+  function replyRowHTML(it, mi){
+    var n = issueNoOf(it);
+    if (!n) return '';
+    return '<div class="rply"><button class="rbtn" type="button" data-reply="' + mi + '" ' +
+      'aria-label="#' + n + ' 이슈에 답장"><span aria-hidden="true">↩</span> 답장</button></div>';
   }
 
   function render(){
@@ -1622,18 +1717,21 @@
                 : '') +
             '</div>' +
             reactsHTML(it, mi) +
+            replyRowHTML(it, mi) +
           '</div>' +
         '</div>');
       } else if (it.kind === 'me'){
         out.push('<div class="msg me">' +
           '<div class="bd">' +
-            '<div class="who"><b>성훈님</b><span class="t">' + esc(fmtTime(it.t)) + '</span></div>' +
+            '<div class="who"><b>성훈님</b><span class="t">' + esc(fmtTime(it.t)) + '</span>' +
+              (it.live ? '<span class="h">· 실시간</span>' : '') + '</div>' +
             '<div class="bubble" title="' + esc(it.full || '') + '">' + bubbleText(it.text) +
               (it.chips && it.chips.length
                 ? '<div class="chips">' + it.chips.map(chipHTML).join('') + '</div>'
                 : '') +
             '</div>' +
             reactsHTML(it, mi) +
+            replyRowHTML(it, mi) +
           '</div>' +
         '</div>');
       }
@@ -1734,6 +1832,12 @@
   function renderHint(){
     var hint = $('cmpHint');
     if (!hint) return;
+    if (state.reply){
+      hint.classList.remove('multi');
+      hint.innerHTML = '<b>↩ #' + esc(state.reply.n) + '</b> 답장 · 새 이슈 없이 이 이슈에 댓글로 달립니다' +
+        (state.reply.closed ? ' · 완료라서 다시 엽니다' : '');
+      return;
+    }
     var target = $('selTarget') ? $('selTarget').value : 'all';
     if (target === 'auto'){
       var pick = autoPick();
@@ -2242,6 +2346,160 @@
   }
 
   /* =========================================================
+     ↩ 답장 — 말풍선이 연결된 이슈(#N)에 그대로 댓글 달기
+     ========================================================= */
+  function issueNoOf(it){
+    if (!it) return 0;
+    if (it.ref) return Number(it.ref) || 0;
+    if (it.tag && it.tag.n) return Number(it.tag.n) || 0;
+    return 0;
+  }
+  function replyTargetOf(it){
+    var n = issueNoOf(it);
+    if (!n) return null;
+    var title = (it.kind === 'me')
+      ? String(it.full || it.text || '')
+      : String((it.tag && it.tag.title) || '');
+    return {
+      n: n,
+      title: stripHead(title) || ('#' + n),
+      closed: !!(it.kind === 'me' ? it.closed : (it.tag && it.tag.closed)),
+      quote: oneLine(it.text || title)
+    };
+  }
+  function findIssue(n){
+    var list = (state.live && state.live.issues) || [];
+    for (var i = 0; i < list.length; i++){
+      if (Number(list[i].number) === Number(n)) return list[i];
+    }
+    return null;
+  }
+  function openReply(t){
+    if (!t) return;
+    state.reply = t;
+    renderReplyBar();
+    var m = $('msg');
+    if (m) m.focus();
+  }
+  function cancelReply(quiet){
+    if (!state.reply) return;
+    state.reply = null;
+    renderReplyBar();
+    if (!quiet) toast('↩ 답장을 취소했습니다');
+  }
+  function renderReplyBar(){
+    var bar = $('replyBar');
+    if (!bar) return;
+    var r = state.reply;
+    var m = $('msg');
+    if (!r){
+      bar.hidden = true;
+      if (m) m.setAttribute('placeholder', '지시를 입력하세요');
+      renderHint();
+      return;
+    }
+    bar.hidden = false;
+    $('replyNo').textContent = '#' + r.n;
+    $('replyTitle').textContent = r.title;
+    $('replyTitle').title = r.title;
+    $('replyDone').hidden = !r.closed;
+    $('replyQuote').textContent = '“' + r.quote + '”';
+    $('replyQuote').title = r.quote;
+    if (m) m.setAttribute('placeholder', '#' + r.n + '에 답장을 입력하세요');
+    renderHint();
+  }
+
+  function sendReply(){
+    var r = state.reply;
+    if (!r) return;
+    var text = $('msg').value.trim();
+    if (!text){ toast('답장 내용을 입력해 주세요'); $('msg').focus(); return; }
+    if (!state.token){
+      toast('GitHub 토큰을 연결하면 이슈에 바로 답장할 수 있어요');
+      openToken();
+      return;
+    }
+
+    var n = r.n;
+    var btn = $('btnSend');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner">↻</span>';
+
+    // 끝난 이슈에 답장하면 다시 열어 피클이 이어서 처리할 수 있게 한다
+    var reopenP = Promise.resolve(null);
+    if (r.closed){
+      var iss = findIssue(n);
+      var names = ((iss && iss.labels) || []).map(function(l){ return typeof l === 'string' ? l : (l && l.name); })
+        .filter(Boolean);
+      var hasStatus = false;
+      var next = names.map(function(x){
+        if (/^status:/.test(x)){ hasStatus = true; return 'status:todo'; }
+        return x;
+      });
+      if (!hasStatus) next.push('status:todo');
+      reopenP = gh('/repos/' + REPO + '/issues/' + n, {method:'PATCH', body:{state:'open', labels:next}})
+        .then(function(){ return {ok:true}; }, function(e){ return {ok:false, e:e}; });
+    }
+
+    reopenP.then(function(re){
+      return gh('/repos/' + REPO + '/issues/' + n + '/comments',
+        {method:'POST', body:{body:'[성훈님 답장] ' + text}})
+        .then(function(cm){ return {cm:cm, re:re}; });
+    }).then(function(res){
+      var reopened = !!(res.re && res.re.ok);
+      var reopenFail = !!(res.re && !res.re.ok);
+
+      state.reply = null;
+      renderReplyBar();
+      $('msg').value = '';
+      autoGrow();
+
+      // 보낸 답장을 바로 타임라인에 이어 붙인다
+      if (state.live){
+        if (res.cm && res.cm.id != null) state.live.comments.push(res.cm);
+        if (reopened){
+          state.live.issues.forEach(function(i){
+            if (Number(i.number) !== n) return;
+            i.state = 'open';
+            i.labels = (i.labels || []).map(function(l){
+              var nm = typeof l === 'string' ? l : (l && l.name);
+              return /^status:/.test(nm || '') ? {name:'status:todo'} : l;
+            });
+          });
+        }
+        buildItems();
+        render();
+        renderMembers();
+      } else {
+        var me = {kind:'me', who:'sonseonghun1', t:nowISO(), text:text, ref:n, full:''};
+        state.localItems.push(me);
+        state.items.push(me);
+        render();
+      }
+      scrollBottom(true);
+
+      var okMsg = '✅ #' + n + '에 답장을 등록했습니다';
+      if (reopened) okMsg += ' · 완료 이슈를 다시 열었습니다';
+      if (reopenFail) okMsg += ' · 이슈 다시 열기는 실패했어요';
+      toast(okMsg, reopenFail ? 'err' : 'ok');
+
+      if (state.live) loadLive(true);
+    }).catch(function(e){
+      var m = '답장 등록 실패';
+      if (e.status === 401) m = '토큰이 유효하지 않습니다. 🔑에서 다시 설정해 주세요.';
+      else if (e.status === 403) m = '권한 또는 호출 한도 문제입니다(403).';
+      else if (e.status === 404) m = '이슈 #' + n + '를 찾을 수 없습니다(404).';
+      else if (e.status === 422) m = '답장이 거부되었습니다(422). 잠시 후 다시 시도해 주세요.';
+      else if (e.message) m = '답장 등록 실패 · ' + e.message;
+      toast(m, 'err');
+      if (e.status === 401) openToken();
+    }).then(function(){
+      btn.disabled = false;
+      btn.textContent = '↑';
+    });
+  }
+
+  /* =========================================================
      이슈 만들기
      ========================================================= */
   function composePayload(text, target, project){
@@ -2278,6 +2536,7 @@
   }
 
   function sendInstruction(){
+    if (state.reply){ sendReply(); return; }
     var text = $('msg').value.trim();
     var sel = $('selTarget').value;
     var autoInfo = (sel === 'auto') ? autoPick() : null;
@@ -2327,7 +2586,7 @@
     // 방금 보낸 지시는 성훈님 말풍선 하나로만 남긴다 (이슈 카드·접수 카드 없음)
     // 실시간 동기화에서 같은 이슈가 확인되면 이 반향 말풍선은 접힌다
     var me = {
-      kind:'me', t:t, text:text, echoOf:issue.number, full:issue.title || '',
+      kind:'me', t:t, text:text, echoOf:issue.number, ref:issue.number, full:issue.title || '',
       chips:[{type:'issue', n:issue.number, title:'올라감'}]
     };
     state.localItems.push(me);
@@ -2378,6 +2637,7 @@
   });
 
   $('btnSend').addEventListener('click', sendInstruction);
+  $('replyCancel').addEventListener('click', function(){ cancelReply(false); });
 
   $('selTarget').addEventListener('change', function(){
     savePrefs();
@@ -2519,13 +2779,21 @@
     ta.focus(); ta.select();
   }
 
-  // Esc
+  // Esc — 시트를 열었으면 시트를, 아니면 답장 모드를 닫는다
   document.addEventListener('keydown', function(e){
-    if (e.key === 'Escape' && !$('sheet').hidden) closeSheet();
+    if (e.key !== 'Escape') return;
+    if (!$('sheet').hidden){ closeSheet(); return; }
+    if (state.reply) cancelReply(false);
   });
 
   // 타임라인 안의 안내 카드 버튼 위임
   $('timeline').addEventListener('click', function(e){
+    var rp = e.target.closest('[data-reply]');
+    if (rp){
+      var rmi = Number(rp.getAttribute('data-reply'));
+      openReply(replyTargetOf(state.items[rmi]));
+      return;
+    }
     var r = e.target.closest('[data-ri]');
     if (r){
       var mi = Number(r.getAttribute('data-mi'));
