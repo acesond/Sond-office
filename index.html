@@ -406,6 +406,53 @@
   .toggle input:checked::after{transform:translateX(14px)}
 
   .meet-room{padding:0;overflow:hidden}
+  /* ---------- 회의방 목록(다중 회의방) ---------- */
+  .roombar{
+    padding:10px 13px 9px;border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#ffffff,#f7f9ff);min-width:0;
+  }
+  .roombar-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+  .roombar-ttl{
+    display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:12.5px;
+    color:var(--text);white-space:nowrap;
+  }
+  .roombar-ttl .badge{font-size:10.5px}
+  .roombar-new{margin-left:auto;flex:0 0 auto;white-space:nowrap}
+  .roomchips{
+    display:flex;align-items:center;gap:6px;margin-top:8px;
+    max-width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;
+    padding-bottom:3px;overscroll-behavior-x:contain;scrollbar-width:thin;
+  }
+  .roomchips::-webkit-scrollbar{height:5px}
+  .roomchips::-webkit-scrollbar-thumb{background:var(--line2);border-radius:3px}
+  .roomchip{
+    display:inline-flex;align-items:stretch;flex:0 0 auto;max-width:210px;
+    border:1px solid var(--line2);background:#fff;border-radius:999px;overflow:hidden;
+  }
+  .roomchip.active{
+    background:var(--violet-soft);border-color:#c9bff2;
+    box-shadow:0 0 0 2px rgba(98,80,200,.10);
+  }
+  .roomchip-main{
+    display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;
+    padding:6px 4px 6px 10px;min-width:0;max-width:176px;text-align:left;
+  }
+  .roomchip-main .rc-t{
+    font-size:11.5px;font-weight:800;color:var(--muted);white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;min-width:0;
+  }
+  .roomchip.active .roomchip-main .rc-t{color:#4b3aa0}
+  .roomchip-main .rc-n{
+    font-size:9.5px;font-weight:800;color:var(--muted2);background:#eef2f9;
+    border-radius:999px;padding:0 5px;line-height:1.7;flex:0 0 auto;
+  }
+  .roomchip.active .roomchip-main .rc-n{background:#fff;color:#5b4a86}
+  .roomchip-x{
+    border:0;border-left:1px solid rgba(211,220,234,.7);background:transparent;
+    color:#94a3b8;font-size:12px;line-height:1;padding:0 8px 0 5px;
+    display:grid;place-items:center;flex:0 0 auto;
+  }
+  .roomchip-x:hover{color:var(--red-ink);background:var(--red-soft)}
   .meet-head{
     display:flex;align-items:center;gap:8px;flex-wrap:wrap;
     padding:11px 13px;border-bottom:1px solid var(--line);background:#f8faff;
@@ -649,6 +696,10 @@
     .item{grid-template-columns:auto minmax(0,1fr) auto}
     .aikey .row-in{grid-template-columns:minmax(0,1fr) 116px}
     .meet-head{padding:10px 11px}
+    .roombar{padding:9px 11px 8px}
+    .roombar-new{padding:7px 10px;font-size:11.5px}
+    .roomchip-main{max-width:150px}
+    .roomchip-main .rc-t{font-size:11px}
     .chat{padding:11px;max-height:58vh}
     .composer{padding:10px 11px}
     .att .nm{max-width:104px}
@@ -755,6 +806,13 @@
     </div>
 
     <div class="card meet-room" style="margin-top:10px">
+      <div class="roombar" id="roomBar">
+        <div class="roombar-head">
+          <span class="roombar-ttl">💬 회의방 <span class="badge" id="roomCount">1</span></span>
+          <button class="btn sm primary roombar-new" type="button" id="newRoomBtn" title="지금 회의방은 그대로 두고 새 회의를 엽니다">➕ 다른 안건 (새 회의)</button>
+        </div>
+        <div class="roomchips" id="roomChips" role="tablist" aria-label="저장된 회의방 목록"></div>
+      </div>
       <div class="stage" id="stage">
         <div class="stage-hud"><span aria-hidden="true">🏢</span> SOND-OFFICE 임원 회의실 <span class="stage-state" id="stageState">대기 중</span></div>
         <div id="seats"></div>
@@ -1676,7 +1734,8 @@
 
   /* ================= 단체회의 (실시간 AI 회의실) ================= */
   var KEYS_KEY = "sond-office-ai-keys-v1";
-  var MEET_KEY = "sond-office-meeting-v1";
+  var MEET_KEY = "sond-office-meeting-v1";            /* 예전 단일 회의(마이그레이션 원본, 읽기만) */
+  var ROOMS_KEY = "sond-office-meeting-rooms-v1";     /* 여러 회의방 저장소 */
 
   var AIS = [
     { id:"anthropic", name:"클로드", emoji:"🧠", role:"수석 기획자 · 사업 구조 설계",
@@ -2064,24 +2123,236 @@
     renderCostHints();
   }
 
-  function loadMeet(){
+  /* ---------- 회의방(다중) 저장소 ----------
+     rooms: [{ id, seq, title, createdAt, updatedAt, msgs, round, run, agenda, lastAttachmentsSummary }] */
+  var rooms = { rooms: [], activeRoomId: "", seq: 0 };
+  var lastRoomSig = "";
+
+  function roomIdNew(){ return "rm" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function roomRecNew(seq){
+    return { id: roomIdNew(), seq: seq, title: "", createdAt: Date.now(), updatedAt: Date.now(),
+             msgs: [], round: 0, run: 0, agenda: "", lastAttachmentsSummary: "" };
+  }
+  function normRoom(r, i){
+    if(!r || typeof r !== "object") return null;
+    var out = roomRecNew(0);
+    out.id = (typeof r.id === "string" && r.id) ? r.id : roomIdNew();
+    out.seq = (typeof r.seq === "number" && r.seq > 0) ? r.seq : (i + 1);
+    out.title = typeof r.title === "string" ? r.title : "";
+    out.createdAt = typeof r.createdAt === "number" ? r.createdAt : Date.now();
+    out.updatedAt = typeof r.updatedAt === "number" ? r.updatedAt : out.createdAt;
+    out.msgs = Array.isArray(r.msgs) ? r.msgs.filter(function(m){ return m && m.kind && typeof m.text === "string"; }).slice(-80) : [];
+    out.round = typeof r.round === "number" ? r.round : 0;
+    out.run = typeof r.run === "number" ? r.run : 0;
+    out.agenda = typeof r.agenda === "string" ? r.agenda : "";
+    out.lastAttachmentsSummary = typeof r.lastAttachmentsSummary === "string" ? r.lastAttachmentsSummary : "";
+    return out;
+  }
+  function activeRoom(){
+    var found = null;
+    rooms.rooms.forEach(function(r){ if(r.id === rooms.activeRoomId) found = r; });
+    return found;
+  }
+  function roomTitleText(r){
+    var src = String((r && r.agenda) || "").replace(/\s+/g, " ").trim();
+    if(!src){
+      var ms = (r && r.msgs) || [];
+      for(var i = 0; i < ms.length; i++){
+        if(ms[i].kind === "user" && ms[i].text){ src = String(ms[i].text).replace(/\s+/g, " ").trim(); break; }
+      }
+    }
+    if(!src) return "";
+    return src.length > 18 ? src.slice(0, 18) + "…" : src;
+  }
+  function roomLabel(r){
+    return roomTitleText(r) || (r && r.title) || ("새 회의 #" + ((r && r.seq) || 1));
+  }
+  function attachSummaryOf(r){
+    var n = 0, names = [];
+    ((r && r.msgs) || []).forEach(function(m){
+      if(!m || !m.files || !m.files.length) return;
+      m.files.forEach(function(f){ n++; if(names.length < 2) names.push(f.name || "파일"); });
+    });
+    if(!n) return "";
+    return "📎 " + n + "개 · " + names.join(", ") + (n > names.length ? " 외" : "");
+  }
+
+  /* 안건 입력창에 아직 저장 안 된 타이핑(400ms 지연 저장)을 방을 옮기기 전에 확정한다 */
+  function syncAgendaFromInput(){
+    var v = agendaValue();
+    if(v) meet.agenda = v;
+  }
+
+  function hydrateActive(){
+    var r = activeRoom();
+    if(!r){ r = rooms.rooms[0]; if(!r) return; rooms.activeRoomId = r.id; }
+    meet.msgs = r.msgs;
+    meet.round = r.round || 0;
+    meet.run = r.run || 0;
+    meet.agenda = r.agenda || "";
+    meet.typing = null;
+    if($("agendaIn")) $("agendaIn").value = meet.agenda;
+  }
+
+  function persistRooms(){
     try{
-      var d = JSON.parse(localStorage.getItem(MEET_KEY) || "{}") || {};
-      meet.msgs = Array.isArray(d.msgs) ? d.msgs.filter(function(m){ return m && m.kind && typeof m.text === "string"; }).slice(-80) : [];
-      meet.round = typeof d.round === "number" ? d.round : 0;
-      meet.run = typeof d.run === "number" ? d.run : 0;
-      meet.agenda = typeof d.agenda === "string" ? d.agenda : "";
-      if(meet.agenda) $("agendaIn").value = meet.agenda;
-    }catch(e){ meet.msgs = []; meet.round = 0; meet.run = 0; meet.agenda = ""; }
+      /* 회의방은 최대 10개, 오래 건드리지 않은 방부터 정리(활성 방은 유지) */
+      if(rooms.rooms.length > 10){
+        var order = rooms.rooms.slice().sort(function(a, b){ return (a.updatedAt || 0) - (b.updatedAt || 0); });
+        while(rooms.rooms.length > 10 && order.length){
+          var victim = order.shift();
+          if(!victim || victim.id === rooms.activeRoomId) continue;
+          rooms.rooms = rooms.rooms.filter(function(x){ return x.id !== victim.id; });
+        }
+      }
+      localStorage.setItem(ROOMS_KEY, JSON.stringify({
+        v: 2, seq: rooms.seq, activeRoomId: rooms.activeRoomId, rooms: rooms.rooms
+      }));
+    }catch(e){ /* over quota: keep in memory */ }
+  }
+
+  function loadMeet(){
+    var saved = null;
+    try{ saved = JSON.parse(localStorage.getItem(ROOMS_KEY) || "null"); }catch(e){ saved = null; }
+    if(saved && Array.isArray(saved.rooms) && saved.rooms.length){
+      rooms.rooms = saved.rooms.map(normRoom).filter(Boolean);
+      rooms.seq = (typeof saved.seq === "number" && saved.seq > 0) ? saved.seq : rooms.rooms.length;
+      rooms.activeRoomId = typeof saved.activeRoomId === "string" ? saved.activeRoomId : "";
+      if(!activeRoom()) rooms.activeRoomId = rooms.rooms[0].id;
+    } else {
+      /* 예전 단일 회의 데이터가 있으면 첫 번째 방으로 옮겨 유실을 막는다 */
+      var old = null;
+      try{ old = JSON.parse(localStorage.getItem(MEET_KEY) || "null"); }catch(e){ old = null; }
+      var first = roomRecNew(1);
+      if(old && (Array.isArray(old.msgs) || typeof old.agenda === "string")){
+        var migrated = normRoom({ id: first.id, seq: 1, msgs: old.msgs, round: old.round, run: old.run,
+                                  agenda: old.agenda, createdAt: old.at || first.createdAt }, 0);
+        if(migrated){ migrated.id = first.id; migrated.seq = 1; first = migrated; }
+      }
+      rooms.rooms = [first];
+      rooms.activeRoomId = first.id;
+      rooms.seq = 1;
+    }
+    hydrateActive();
+    renderRoomBar();
   }
 
   function saveMeet(){
     try{
+      var r = activeRoom();
+      if(!r) return;
       if(meet.msgs.length > 80) meet.msgs = meet.msgs.slice(-80);
-      localStorage.setItem(MEET_KEY, JSON.stringify({
-        msgs: meet.msgs, round: meet.round, run: meet.run, agenda: meet.agenda
-      }));
+      r.msgs = meet.msgs;
+      r.round = meet.round || 0;
+      r.run = meet.run || 0;
+      r.agenda = meet.agenda || "";
+      r.updatedAt = Date.now();
+      var t = roomTitleText(r);
+      if(t) r.title = t;
+      r.lastAttachmentsSummary = attachSummaryOf(r);
+      persistRooms();
+      renderRoomBar();
     }catch(e){ /* over quota: keep in memory */ }
+  }
+
+  /* ---------- 회의방 UI ---------- */
+  function renderRoomBar(){
+    var host = $("roomChips");
+    if(!host) return;
+    if($("roomCount")) $("roomCount").textContent = rooms.rooms.length;
+    var sig = rooms.activeRoomId + "|" + rooms.rooms.map(function(r){
+      return r.id + "~" + r.msgs.length + "~" + roomLabel(r);
+    }).join("|");
+    if(sig === lastRoomSig) return;
+    lastRoomSig = sig;
+    host.innerHTML = "";
+    rooms.rooms.forEach(function(r){
+      var isOn = r.id === rooms.activeRoomId;
+      var chip = el("div", "roomchip" + (isOn ? " active" : ""));
+      var main = el("button", "roomchip-main");
+      main.type = "button";
+      main.setAttribute("role", "tab");
+      main.setAttribute("aria-selected", isOn ? "true" : "false");
+      main.setAttribute("data-room", r.id);
+      main.title = roomLabel(r) + " · 메시지 " + r.msgs.length + "개" +
+        (r.lastAttachmentsSummary ? " · " + r.lastAttachmentsSummary : "") +
+        " · " + new Date(r.updatedAt || r.createdAt || Date.now()).toLocaleString("ko-KR");
+      main.appendChild(el("span", "rc-t", roomLabel(r)));
+      main.appendChild(el("span", "rc-n" + "", String(r.msgs.length)));
+      main.addEventListener("click", function(){ switchRoom(r.id); });
+      chip.appendChild(main);
+      var x = el("button", "roomchip-x", "×");
+      x.type = "button";
+      x.setAttribute("aria-label", roomLabel(r) + " 회의방 삭제");
+      x.title = "이 회의방만 삭제";
+      x.addEventListener("click", function(ev){ ev.stopPropagation(); deleteRoom(r.id); });
+      chip.appendChild(x);
+      host.appendChild(chip);
+    });
+    var act = host.querySelector(".roomchip.active");
+    if(act){
+      var l = act.offsetLeft, w = act.offsetWidth;
+      if(l < host.scrollLeft || l + w > host.scrollLeft + host.clientWidth){
+        host.scrollLeft = Math.max(0, l - 8);
+      }
+    }
+  }
+
+  function switchRoom(id){
+    if(id === rooms.activeRoomId) return;
+    if(meet.running){ toast("회의가 진행 중입니다 — 끝난 뒤에 회의방을 바꿔 주세요", { error:true }); return; }
+    var target = null;
+    rooms.rooms.forEach(function(r){ if(r.id === id) target = r; });
+    if(!target) return;
+    syncAgendaFromInput();
+    saveMeet();
+    rooms.activeRoomId = target.id;
+    hydrateActive();
+    persistRooms();
+    renderRoomBar();
+    renderChat(); renderMeetStats(); syncButtons();
+    setMeetState(meet.msgs.length ? (meet.round >= 2 ? "2라운드 완료 · 1위 확정" : "1라운드 완료") : "대기 중");
+    toast("🗂 회의방 전환: " + roomLabel(target) + " · 메시지 " + target.msgs.length + "개");
+  }
+
+  function newRoom(){
+    if(meet.running){ toast("회의가 진행 중입니다 — 끝난 뒤에 새 회의를 열어 주세요", { error:true }); return; }
+    syncAgendaFromInput();
+    saveMeet();                        /* 현재 회의방은 그대로 스테이 */
+    rooms.seq = (rooms.seq || 0) + 1;
+    var r = roomRecNew(rooms.seq);
+    rooms.rooms.push(r);
+    rooms.activeRoomId = r.id;
+    hydrateActive();
+    persistRooms();
+    renderRoomBar();
+    renderChat(); renderMeetStats(); syncButtons();
+    setMeetState("대기 중");
+    try{ $("agendaIn").focus(); }catch(e){}
+    toast("➕ 새 회의방을 열었습니다 · 이전 회의는 위 목록에 그대로 있습니다", { duration:2600 });
+  }
+
+  function deleteRoom(id){
+    if(meet.running){ toast("회의가 진행 중입니다 — 끝난 뒤에 지워 주세요", { error:true }); return; }
+    if(rooms.rooms.length <= 1){ toast("회의방은 최소 1개가 있어야 합니다", { error:true }); return; }
+    var idx = -1, victim = null;
+    rooms.rooms.forEach(function(r, i){ if(r.id === id){ idx = i; victim = r; } });
+    if(idx < 0) return;
+    var snapRooms = rooms.rooms.slice(), snapActive = rooms.activeRoomId;
+    var wasActive = id === rooms.activeRoomId;
+    rooms.rooms = rooms.rooms.filter(function(r){ return r.id !== id; });
+    if(wasActive){
+      var next = rooms.rooms[Math.min(idx, rooms.rooms.length - 1)];
+      rooms.activeRoomId = next.id;
+      hydrateActive();
+      renderChat(); renderMeetStats(); syncButtons(); setMeetState("대기 중");
+    }
+    persistRooms(); renderRoomBar();
+    toast("🗂 회의방을 지웠습니다: " + roomLabel(victim), { actionLabel:"되돌리기", duration:6000, onAction:function(){
+      rooms.rooms = snapRooms; rooms.activeRoomId = snapActive;
+      hydrateActive(); persistRooms(); renderRoomBar();
+      renderChat(); renderMeetStats(); syncButtons();
+    } });
   }
 
   function renderChat(){
@@ -2540,7 +2811,8 @@
   var ATT_PDF_MAX = 12 * 1024 * 1024;
   var ATT_DOC_MAX = 20 * 1024 * 1024;   /* 엑셀·PPT 상한 */
   var attach = [];                 /* 입력창에 붙어 있는 첨부(전송 대기) */
-  var attachStore = {};            /* run 번호별 첨부 원본 — base64는 메모리에만 둔다 */
+  var attachStore = {};            /* '회의방id:run' 별 첨부 원본 — base64는 메모리에만 둔다 */
+  function attKey(run){ return (rooms.activeRoomId || "room") + ":" + run; }
 
   function attKind(file){
     var name = String((file && file.name) || "").toLowerCase();
@@ -3018,10 +3290,11 @@
     meet.run = (meet.run || 0) + 1;
     meet.round = Math.max(meet.round || 0, round);
     if(round === 1){
-      attachStore[meet.run] = pending;
+      attachStore[attKey(meet.run)] = pending;
       /* 메모리 절약: 최근 3개 회의의 첨부만 들고 있는다 */
-      var keep = Object.keys(attachStore).map(Number).sort(function(a, b){ return b - a; }).slice(3);
-      keep.forEach(function(k){ delete attachStore[k]; });
+      Object.keys(attachStore).sort(function(a, b){
+        return (Number(String(b).split(":").pop()) || 0) - (Number(String(a).split(":").pop()) || 0);
+      }).slice(3).forEach(function(k){ delete attachStore[k]; });
       meet.msgs.push({ id:uid(), kind:"user", text:ask, files:slimFiles(pending),
                        round:1, run:meet.run, at:Date.now() });
       meet.round = 1;
@@ -3040,7 +3313,7 @@
     if(round === 2){
       var r1run = 0;
       meet.msgs.forEach(function(m){ if(m.kind === "ai" && m.round === 1 && m.run > r1run) r1run = m.run; });
-      files = (attachStore[r1run] || []).concat(files);
+      files = (attachStore[attKey(r1run)] || []).concat(files);
     }
     for(var i = 0; i < actives.length; i++){
       var ai = actives[i];
@@ -3220,6 +3493,7 @@
   });
   $("startRound1").addEventListener("click", function(){ startRound(1); });
   $("startRound2").addEventListener("click", function(){ startRound(2); });
+  if($("newRoomBtn")) $("newRoomBtn").addEventListener("click", newRoom);
   $("copyMinutes").addEventListener("click", function(){
     if(!meet.msgs.length){ toast("회의록이 비어 있습니다", { error:true }); return; }
     copyWithToast(buildMinutes(), "전체 회의록 복사 완료 (드라이브 바로가기 포함)");
@@ -3305,17 +3579,27 @@
 
   // expose a tiny read-only hook for automated checks (no secrets, no writes)
   window.__office = {
-    version: 2,
+    version: 3,
     counts: function(){
       return { candidates: state.candidates.length, agenda: state.agenda.length,
                top: state.candidates.filter(function(c){ return c.status === "1순위"; }).length };
     },
     meeting: function(){
       return { msgs: meet.msgs.length, round: meet.round, running: meet.running,
+               roomId: rooms.activeRoomId, rooms: rooms.rooms.length,
                keys: AIS.filter(hasKey).length,
                joined: activeAIs().map(function(a){ return a.id; }),
                bubbles: document.querySelectorAll("#chat .msg").length,
                pickleCards: document.querySelectorAll("#chat .pickle").length };
+    },
+    rooms: function(){
+      return { activeRoomId: rooms.activeRoomId,
+        list: rooms.rooms.map(function(r){
+          return { id: r.id, seq: r.seq, title: roomLabel(r), msgs: r.msgs.length,
+                   round: r.round || 0, run: r.run || 0,
+                   attachments: r.lastAttachmentsSummary || "",
+                   active: r.id === rooms.activeRoomId };
+        }) };
     },
     models: function(){
       return AIS.map(function(a){ var v = modelOf(a);
