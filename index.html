@@ -488,6 +488,10 @@
     padding:0 5px;border-radius:999px;line-height:1.6;white-space:nowrap;flex:0 0 auto;
   }
   .msg .who .mchip.hi{color:#8a4c00;background:#fff4e0;border-color:#f3d49a}
+  .srctag{
+    font-size:9px;font-weight:900;color:#5b4a86;background:#f4f1ff;border:1px solid #ddd3f8;
+    padding:0 4px;border-radius:6px;line-height:1.7;white-space:nowrap;flex:0 0 auto;
+  }
   .bubble{
     background:#fff;border:1px solid var(--line);
     border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.62;color:#1e293b;
@@ -499,7 +503,17 @@
     border-color:#f3d49a;color:#4a3208;
   }
   .msg.errmsg .bubble{background:var(--red-soft);border-color:#f0c0ba;color:var(--red-ink);box-shadow:none}
-  .msg-act{display:flex;gap:6px;flex-wrap:wrap}
+  .msg-act{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  /* 말풍선·요약카드 개별 삭제(🗑) — 이름줄 오른쪽 끝에 작게 */
+  .delbtn{
+    flex:0 0 auto;border:1px solid var(--line2);background:#fff;color:var(--muted2);
+    font-size:11px;line-height:1;padding:3px 5px;border-radius:7px;opacity:.7;cursor:pointer;
+  }
+  .delbtn:hover{opacity:1;color:var(--red-ink);border-color:rgba(217,70,58,.32);background:var(--red-soft)}
+  .delbtn:active{transform:translateY(1px)}
+  .delbtn:disabled,.delbtn.busy{opacity:.35;cursor:not-allowed}
+  .msg .who .delbtn{margin-left:auto}
+  .msg .who .meta + .delbtn{margin-left:4px}
   .mini{
     border:1px solid var(--line2);background:#f4f7fc;color:var(--muted);
     font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:8px;line-height:1.5;
@@ -519,6 +533,28 @@
   .pickle h4 .tiny{margin-left:auto;font-weight:600}
   .pickle-t{font-size:12.5px;font-weight:800;color:#0a6b5b}
   .pickle ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:12px;line-height:1.55;color:#33465a}
+  /* 피클 요약 카드 — 대표 승인 여부(승인·보류·반려) */
+  .pickle.p-approved{border-color:#7dd6bd;box-shadow:0 6px 18px rgba(10,107,91,.12)}
+  .pickle h4 .delbtn{margin-left:4px}
+  .pickle .aprow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;border-top:1px dashed #cfe9e1;padding-top:8px}
+  .pickle .apbadge{
+    font-size:10.5px;font-weight:900;padding:3px 9px;border-radius:999px;white-space:nowrap;
+    border:1px solid var(--line2);background:#fff;color:var(--muted);
+  }
+  .pickle .apbadge.ok{color:#0a6b5b;background:#e6fbf3;border-color:#9fdfc9}
+  .pickle .apbadge.hold{color:#8a4c00;background:#fff4e0;border-color:#f3d49a}
+  .pickle .apbadge.no{color:var(--red-ink);background:var(--red-soft);border-color:#f0c0ba}
+  .pickle .ap-btn{
+    border:1px solid var(--line2);background:#fff;color:var(--muted);font-size:11px;font-weight:800;
+    padding:5px 9px;border-radius:9px;line-height:1.3;white-space:nowrap;cursor:pointer;
+  }
+  .pickle .ap-btn:active{transform:translateY(1px)}
+  .pickle .ap-btn:disabled,.pickle .ap-btn.busy{opacity:.45;cursor:not-allowed}
+  .pickle .ap-btn.ok[aria-pressed="true"]{background:#e6fbf3;border-color:#7dd6bd;color:#0a6b5b;box-shadow:inset 0 0 0 1px #7dd6bd}
+  .pickle .ap-btn.hold[aria-pressed="true"]{background:#fff4e0;border-color:#f3d49a;color:#8a4c00;box-shadow:inset 0 0 0 1px #f3d49a}
+  .pickle .ap-btn.no[aria-pressed="true"]{background:var(--red-soft);border-color:#f0c0ba;color:var(--red-ink);box-shadow:inset 0 0 0 1px #f0c0ba}
+  .pickle .copy-hot{animation:approveGlow 1.7s ease-in-out infinite}
+  @keyframes approveGlow{0%,100%{box-shadow:0 0 0 0 rgba(242,181,68,.55)}50%{box-shadow:0 0 0 6px rgba(242,181,68,0)}}
   .composer{padding:11px 13px;border-top:1px solid var(--line);background:#f8faff;display:grid;gap:9px}
   .composer textarea{min-height:64px;max-height:150px;font-size:13px}
   .chips{display:flex;gap:6px;flex-wrap:wrap}
@@ -529,6 +565,21 @@
   .chip-ex:active{transform:translateY(1px)}
   .btnrow{display:grid;gap:7px}
   .btn:disabled{opacity:.5;cursor:not-allowed}
+
+  /* ---------- 🔗 회의 합치기 모달 ---------- */
+  .merge-bar{display:flex;gap:6px;align-items:center;margin-top:8px}
+  .merge-all{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+  .mergelist{display:grid;gap:6px;max-height:min(46vh,330px);overflow-y:auto}
+  .mrow{
+    display:flex;gap:8px;align-items:center;border:1px solid var(--line2);background:#fff;
+    border-radius:10px;padding:8px 10px;font-size:12px;color:var(--text);cursor:pointer;min-width:0;
+  }
+  .mrow.on{border-color:#9fdfc9;background:#eefaf5}
+  .mrow input{flex:0 0 auto;width:16px;height:16px}
+  .mrow .mseq{font-size:10.5px;font-weight:900;color:#5b4a86;background:#f4f1ff;border:1px solid #ddd3f8;border-radius:6px;padding:1px 5px;white-space:nowrap;flex:0 0 auto}
+  .mrow .mt{flex:1 1 auto;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mrow .mc{font-size:10.5px;color:var(--muted);white-space:nowrap;flex:0 0 auto}
+  .mrow:active{transform:translateY(1px)}
 
   /* ---------- 📎 파일·이미지 첨부 ---------- */
   .field-row{display:flex;gap:8px;align-items:flex-end}
@@ -809,6 +860,7 @@
       <div class="roombar" id="roomBar">
         <div class="roombar-head">
           <span class="roombar-ttl">💬 회의방 <span class="badge" id="roomCount">1</span></span>
+          <button class="btn sm" type="button" id="mergeBtn" title="저장된 여러 회의방의 대화를 하나로 합쳐 새 회의를 엽니다">🔗 합치기</button>
           <button class="btn sm primary roombar-new" type="button" id="newRoomBtn" title="지금 회의방은 그대로 두고 새 회의를 엽니다">➕ 다른 안건 (새 회의)</button>
         </div>
         <div class="roomchips" id="roomChips" role="tablist" aria-label="저장된 회의방 목록"></div>
@@ -952,6 +1004,25 @@
     <div class="row" style="margin-top:10px">
       <span class="spacer"></span>
       <button class="btn primary" type="button" id="modalClose">닫기</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="mergeModal" hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="mergeTitle">
+    <h3 id="mergeTitle">🔗 회의 합치기</h3>
+    <p class="tiny" style="margin:0 0 9px">합칠 회의방을 골라 주세요. <b style="color:#334155">원본 방은 그대로 남고</b>, 고른 방들의 대화(질문·AI 발언·피클 요약)가 방 번호·시간 순으로 합쳐진 <b style="color:#334155">새 회의방</b>이 열립니다. 합친 방에서 회의를 이어서 돌리면 이전 내용이 모두 AI에게 전달됩니다.</p>
+    <div class="merge-all">
+      <button class="btn sm" type="button" id="mergeAll">전체 선택</button>
+      <button class="btn sm" type="button" id="mergeNone">전체 해제</button>
+      <span class="spacer"></span>
+      <span class="tiny" id="mergeCount">0개 선택</span>
+    </div>
+    <div class="mergelist" id="mergeList" role="group" aria-label="합칠 회의방 목록"></div>
+    <div class="row" style="margin-top:11px">
+      <span class="spacer"></span>
+      <button class="btn" type="button" id="mergeCancel">취소</button>
+      <button class="btn primary" type="button" id="mergeGo" disabled>선택한 0개 방 합쳐서 새 회의 만들기</button>
     </div>
   </div>
 </div>
@@ -1730,6 +1801,7 @@
   $("modal").addEventListener("click", function(ev){ if(ev.target === $("modal")) $("modal").hidden = true; });
   document.addEventListener("keydown", function(ev){
     if(ev.key === "Escape" && !$("modal").hidden) $("modal").hidden = true;
+    if(ev.key === "Escape" && $("mergeModal") && !$("mergeModal").hidden) $("mergeModal").hidden = true;
   });
 
   /* ================= 단체회의 (실시간 AI 회의실) ================= */
@@ -2129,6 +2201,12 @@
   var lastRoomSig = "";
 
   function roomIdNew(){ return "rm" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  /* 새 방 번호는 지금 있는 방 중 가장 큰 번호 + 1 (지운 방 번호는 다시 쓰지 않는다) */
+  function nextRoomSeq(){
+    var mx = 0;
+    rooms.rooms.forEach(function(r){ if((r.seq || 0) > mx) mx = r.seq || 0; });
+    return mx + 1;
+  }
   function roomRecNew(seq){
     return { id: roomIdNew(), seq: seq, title: "", createdAt: Date.now(), updatedAt: Date.now(),
              msgs: [], round: 0, run: 0, agenda: "", lastAttachmentsSummary: "" };
@@ -2142,10 +2220,15 @@
     out.createdAt = typeof r.createdAt === "number" ? r.createdAt : Date.now();
     out.updatedAt = typeof r.updatedAt === "number" ? r.updatedAt : out.createdAt;
     out.msgs = Array.isArray(r.msgs) ? r.msgs.filter(function(m){ return m && m.kind && typeof m.text === "string"; }).slice(-80) : [];
+    out.msgs.forEach(function(m){
+      if(!m.id) m.id = uid();
+      if(m.kind === "pickle") m.approval = approvalOf(m);
+    });
     out.round = typeof r.round === "number" ? r.round : 0;
     out.run = typeof r.run === "number" ? r.run : 0;
     out.agenda = typeof r.agenda === "string" ? r.agenda : "";
     out.lastAttachmentsSummary = typeof r.lastAttachmentsSummary === "string" ? r.lastAttachmentsSummary : "";
+    out.mergedFrom = Array.isArray(r.mergedFrom) ? r.mergedFrom : null;
     return out;
   }
   function activeRoom(){
@@ -2165,7 +2248,9 @@
     return src.length > 18 ? src.slice(0, 18) + "…" : src;
   }
   function roomLabel(r){
-    return roomTitleText(r) || (r && r.title) || ("새 회의 #" + ((r && r.seq) || 1));
+    var base = roomTitleText(r) || (r && r.title) || ("새 회의 #" + ((r && r.seq) || 1));
+    if(r && r.mergedFrom && r.mergedFrom.length && base.indexOf("합침") < 0) return "🔗 합침 · " + base;
+    return base;
   }
   function attachSummaryOf(r){
     var n = 0, names = [];
@@ -2255,6 +2340,118 @@
     }catch(e){ /* over quota: keep in memory */ }
   }
 
+  /* ---------- 🔗 회의 합치기 ----------
+     고른 방들의 대화를 방 번호·시간 순으로 복사해 새 회의방을 만들고, 원본 방은 그대로 둔다.
+     복사된 말풍선에는 출처 방 번호(srcSeq)를 달아 합친 뒤에도 맥락이 섞이지 않게 한다. */
+  var mergeSel = {};
+
+  function openMerge(){
+    if(meet.running){ toast("회의가 진행 중입니다 — 끝난 뒤에 합쳐 주세요", { error:true }); return; }
+    if(rooms.rooms.length < 2){
+      toast("합치려면 회의방이 2개 이상 있어야 합니다 — ‘➕ 다른 안건’으로 방을 먼저 만들어 주세요", { error:true, duration:3200 });
+      return;
+    }
+    syncAgendaFromInput();
+    saveMeet();                       /* 지금 방의 타이핑·대화를 먼저 저장해 목록에 반영 */
+    mergeSel = {};
+    renderMergeList();
+    $("mergeModal").hidden = false;
+  }
+  function closeMerge(){ $("mergeModal").hidden = true; }
+
+  function mergeSelectedIds(){
+    return rooms.rooms.filter(function(r){ return !!mergeSel[r.id]; }).map(function(r){ return r.id; });
+  }
+  function updateMergeCount(){
+    var n = mergeSelectedIds().length;
+    if($("mergeCount")) $("mergeCount").textContent = n + "개 선택";
+    var go = $("mergeGo");
+    if(go){
+      go.textContent = "선택한 " + n + "개 방 합쳐서 새 회의 만들기";
+      go.disabled = n < 2;
+    }
+  }
+  function renderMergeList(){
+    var host = $("mergeList");
+    if(!host) return;
+    host.innerHTML = "";
+    rooms.rooms.forEach(function(r){
+      var row = el("label", "mrow" + (mergeSel[r.id] ? " on" : ""));
+      row.setAttribute("data-room", r.id);
+      var cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = !!mergeSel[r.id];
+      cb.setAttribute("data-merge-room", r.id);
+      cb.setAttribute("aria-label", roomLabel(r) + " 합치기에 선택");
+      cb.addEventListener("change", function(){
+        if(cb.checked) mergeSel[r.id] = true; else delete mergeSel[r.id];
+        row.classList.toggle("on", cb.checked);
+        updateMergeCount();
+      });
+      row.appendChild(cb);
+      row.appendChild(el("span", "mseq", r.seq + "번"));
+      var t = el("span", "mt", roomLabel(r));
+      t.title = roomLabel(r);
+      row.appendChild(t);
+      row.appendChild(el("span", "mc", "메시지 " + r.msgs.length + "개"));
+      host.appendChild(row);
+    });
+    updateMergeCount();
+  }
+
+  function doMerge(){
+    if(meet.running){ toast("회의가 진행 중입니다 — 끝난 뒤에 합쳐 주세요", { error:true }); return; }
+    var picked = rooms.rooms.filter(function(r){ return !!mergeSel[r.id]; });
+    if(picked.length < 2){ toast("합칠 회의방을 2개 이상 골라 주세요", { error:true }); return; }
+    syncAgendaFromInput();
+    saveMeet();
+    var seqs = picked.map(function(r){ return r.seq; }).sort(function(a, b){ return a - b; });
+    var allPicked = picked.length === rooms.rooms.length;
+    var tag = allPicked ? ("전체 " + picked.length + "개") : (seqs.join("·") + "번");
+    var agendas = picked.map(function(r){
+      return roomTitleText(r) || String(r.agenda || "").slice(0, 40) || ("회의 " + r.seq + "번");
+    });
+
+    rooms.seq = nextRoomSeq();
+    var merged = roomRecNew(rooms.seq);
+    var msgs = [];
+    picked.forEach(function(r){
+      (r.msgs || []).forEach(function(m){
+        var c = {};
+        for(var k in m){ if(Object.prototype.hasOwnProperty.call(m, k)) c[k] = m[k]; }
+        c.id = uid();
+        c.srcSeq = r.seq;
+        c.srcRoom = roomLabel(r);
+        c.run = 1;    /* 이전 회의 전체를 ‘직전 라운드’로 보고 다음 회의 컨텍스트에 모두 넣는다 */
+        c.merged = true;
+        if(c.kind === "pickle"){ c.approval = ""; delete c.approvedAt; }   /* 합친 요약은 승인 다시 */
+        msgs.push(c);
+      });
+    });
+    /* 방 번호 순 → 같은 방 안에서는 시간 순 */
+    msgs.sort(function(a, b){
+      if((a.srcSeq || 0) !== (b.srcSeq || 0)) return (a.srcSeq || 0) - (b.srcSeq || 0);
+      return (a.at || 0) - (b.at || 0);
+    });
+    merged.msgs = msgs.slice(-80);
+    merged.round = msgs.reduce(function(mx, m){ return Math.max(mx, m.round || 0); }, 0);
+    merged.run = 0;
+    merged.title = "🔗 합침: " + tag;
+    merged.agenda = "🔗 합침: " + tag + " — 통합 안건: " + agendas.join(" / ").slice(0, 150);
+    merged.lastAttachmentsSummary = "";
+    merged.mergedFrom = picked.map(function(r){ return r.seq; });
+
+    rooms.rooms.push(merged);
+    rooms.activeRoomId = merged.id;
+    hydrateActive();
+    persistRooms();
+    renderRoomBar();
+    renderChat(); renderMeetStats(); syncButtons();
+    setMeetState(merged.msgs.length ? "합친 회의 · 대화 " + merged.msgs.length + "개" : "대기 중");
+    closeMerge();
+    toast("🔗 " + tag + " 합쳐 새 회의방을 만들었습니다 · 대화 " + merged.msgs.length + "개 (원본 회의는 그대로)",
+      { duration:3400 });
+  }
   /* ---------- 회의방 UI ---------- */
   function renderRoomBar(){
     var host = $("roomChips");
@@ -2319,8 +2516,9 @@
     if(meet.running){ toast("회의가 진행 중입니다 — 끝난 뒤에 새 회의를 열어 주세요", { error:true }); return; }
     syncAgendaFromInput();
     saveMeet();                        /* 현재 회의방은 그대로 스테이 */
-    rooms.seq = (rooms.seq || 0) + 1;
-    var r = roomRecNew(rooms.seq);
+    var seqNext = nextRoomSeq();
+    var r = roomRecNew(seqNext);
+    rooms.seq = seqNext;
     rooms.rooms.push(r);
     rooms.activeRoomId = r.id;
     hydrateActive();
@@ -2370,10 +2568,65 @@
     updateSeats();
   }
 
+  /* ---------- 말풍선 개별 삭제(🗑) ---------- */
+  function msgLabel(m){
+    if(!m) return "말풍선";
+    if(m.kind === "pickle") return "피클 요약 카드";
+    if(m.kind === "err") return "오류 안내";
+    if(m.kind === "user") return "대표 질문";
+    return ((AI_BY[m.who] || {}).name || "AI") + " 발언";
+  }
+  function delBtn(m){
+    var b = el("button", "delbtn", "🗑");
+    b.type = "button";
+    b.title = "이 " + msgLabel(m) + "만 지우기 (다음 라운드·복사에서 빠집니다)";
+    b.setAttribute("aria-label", "이 " + msgLabel(m) + " 지우기");
+    if(meet.running){ b.classList.add("busy"); b.title = "회의가 진행 중입니다 — 끝난 뒤에 지울 수 있습니다"; }
+    b.addEventListener("click", function(ev){ ev.stopPropagation(); deleteMsg(m); });
+    return b;
+  }
+  function deleteMsg(m){
+    if(meet.running){ toast("회의가 진행 중입니다 — 끝난 뒤에 지울 수 있습니다", { error:true }); return; }
+    var idx = meet.msgs.indexOf(m);
+    if(idx < 0) return;
+    var snap = meet.msgs.slice(), snapAgenda = meet.agenda;
+    var attachSnap = (m.kind === "user" && m.files && m.files.length && m.run) ? attachStore[attKey(m.run)] : null;
+    meet.msgs = meet.msgs.filter(function(x){ return x !== m; });
+    if(m.kind === "user"){
+      /* 지운 질문이 마지막 안건이면 남은 마지막 질문으로 안건을 되돌린다(안건이 계속 전달되는 것 방지) */
+      var lastUser = null;
+      meet.msgs.forEach(function(x){ if(x.kind === "user") lastUser = x; });
+      meet.agenda = lastUser ? String(lastUser.text || "") : "";
+      if($("agendaIn")) $("agendaIn").value = meet.agenda;
+      if(attachSnap) delete attachStore[attKey(m.run)];
+    }
+    var maxRound = 0;
+    meet.msgs.forEach(function(x){ if((x.round || 0) > maxRound) maxRound = x.round || 0; });
+    meet.round = maxRound;
+    saveMeet(); renderChat(); renderMeetStats(); syncButtons();
+    setMeetState(meet.msgs.length ? (meet.round >= 2 ? "2라운드 완료 · 1위 확정" : "1라운드 완료") : "대기 중");
+    toast("🗑 " + msgLabel(m) + "을(를) 지웠습니다 — 다음 라운드·회의록 복사에서 빠집니다",
+      { actionLabel:"되돌리기", duration:6000, onAction:function(){
+        meet.msgs = snap;
+        meet.agenda = snapAgenda;
+        if($("agendaIn")) $("agendaIn").value = meet.agenda;
+        if(attachSnap) attachStore[attKey(m.run)] = attachSnap;
+        saveMeet(); renderChat(); renderMeetStats(); syncButtons();
+      } });
+  }
+  /* 합친 회의에서 들여온 대화의 출처 방 번호 */
+  function srcTag(m){
+    if(!m || typeof m.srcSeq !== "number") return null;
+    var t = el("span", "srctag", "[" + m.srcSeq + "번 방]");
+    t.title = (m.srcRoom || m.srcSeq + "번 방") + "에서 합쳐 온 대화";
+    return t;
+  }
+
   function msgNode(m){
     if(m.kind === "pickle") return pickleNode(m);
     var ai = AI_BY[m.who] || null;
     var wrap = el("div", "msg" + (m.kind === "user" ? " me" : "") + (m.kind === "err" ? " errmsg" : ""));
+    wrap.setAttribute("data-mid", m.id || "");
     var who = el("div", "who");
     if(ai){
       who.appendChild(avaSmall(ai.id, ai.emoji));
@@ -2388,7 +2641,10 @@
       who.appendChild(el("b", null, "손성훈 대표"));
       who.appendChild(el("span", "role", "안건"));
     }
+    var st = srcTag(m);
+    if(st) who.appendChild(st);
     if(m.round) who.appendChild(el("span", "meta", m.round + "라운드"));
+    who.appendChild(delBtn(m));
     wrap.appendChild(who);
     wrap.appendChild(el("div", "bubble", m.text));
     if(m.kind === "user" && m.files && m.files.length) wrap.appendChild(filesNode(m.files));
@@ -2420,24 +2676,84 @@
     return wrap;
   }
 
+  /* ---------- 피클 요약 카드 — 대표 승인 여부 ---------- */
+  var AP_LABEL = { "": "대표 승인 대기", "ok": "대표 승인됨 · 실행 가능", "hold": "보류 중", "no": "반려됨" };
+  function approvalOf(m){
+    var a = m && m.approval;
+    return (a === "ok" || a === "hold" || a === "no") ? a : "";
+  }
+  function setApproval(m, v){
+    if(meet.running){ toast("회의가 진행 중입니다 — 끝난 뒤에 승인 여부를 정해 주세요", { error:true }); return; }
+    var prev = approvalOf(m);
+    m.approval = (prev === v) ? "" : v;
+    if(m.approval === "ok") m.approvedAt = Date.now();
+    saveMeet(); renderChat();
+    if(m.approval === "ok") toast("✅ 대표 승인 — 이제 아래 ‘📋 실행 요약 복사’로 피클에게 넘기면 실행 단계입니다", { duration:3000 });
+    else if(m.approval === "hold") toast("⏸ 보류로 표시했습니다 — 실행하지 않습니다", { duration:2200 });
+    else if(m.approval === "no") toast("❌ 반려로 표시했습니다 — 실행하지 않습니다", { duration:2200 });
+    else toast("승인 대기로 되돌렸습니다", { duration:1800 });
+  }
+  function approvedCopyText(m){
+    var text = String(m.copyText || m.text || "");
+    var ap = approvalOf(m);
+    if(!text) return text;
+    if(ap === "ok" && text.indexOf("대표 승인:") < 0){
+      var lines = text.split("\n");
+      lines.splice(1, 0, "· 대표 승인: ✅ 승인 (실행)" + (m.approvedAt ? " · " + new Date(m.approvedAt).toLocaleString("ko-KR") : ""));
+      text = lines.join("\n");
+    } else if(ap === "hold" && text.indexOf("대표 승인:") < 0){
+      var l2 = text.split("\n"); l2.splice(1, 0, "· 대표 승인: ⏸ 보류 (실행하지 않음)"); text = l2.join("\n");
+    } else if(ap === "no" && text.indexOf("대표 승인:") < 0){
+      var l3 = text.split("\n"); l3.splice(1, 0, "· 대표 승인: ❌ 반려 (실행하지 않음)"); text = l3.join("\n");
+    }
+    return text;
+  }
+
   function pickleNode(m){
-    var card = el("div", "pickle");
+    var ap = approvalOf(m);
+    var card = el("div", "pickle" + (ap === "ok" ? " p-approved" : ""));
+    card.setAttribute("data-mid", m.id || "");
+    card.setAttribute("data-approval", ap);
     var h = el("h4");
     var pim = document.createElement("img");
     pim.className = "pav"; pim.src = AVATARS.pickle; pim.alt = ""; pim.decoding = "async";
     h.appendChild(pim);
     h.appendChild(el("span", null, "피클 · 총괄 운영실장 요약"));
+    var st = srcTag(m);
+    if(st) h.appendChild(st);
     h.appendChild(el("span", "tiny", m.head || (m.round + "라운드")));
+    h.appendChild(delBtn(m));
     card.appendChild(h);
     if(m.title) card.appendChild(el("div", "pickle-t", m.title));
     var ul = el("ul");
     (m.items || []).forEach(function(t){ ul.appendChild(el("li", null, t)); });
     card.appendChild(ul);
+
+    /* 대표 승인 여부 — 배지 + 3버튼(승인/보류/반려). 같은 버튼을 다시 누르면 대기로. */
+    var aprow = el("div", "aprow");
+    var badge = el("span", "apbadge" + (ap ? " " + ap : ""), AP_LABEL[ap] || AP_LABEL[""]);
+    badge.setAttribute("data-ap", ap || "wait");
+    aprow.appendChild(badge);
+    [ ["ok", "✅ 승인 (실행)"], ["hold", "⏸ 보류"], ["no", "❌ 반려"] ].forEach(function(p){
+      var pb = el("button", "ap-btn " + p[0], p[1]);
+      pb.type = "button";
+      pb.setAttribute("aria-pressed", ap === p[0] ? "true" : "false");
+      pb.setAttribute("data-approve", p[0]);
+      pb.title = p[1] + (ap === p[0] ? " — 다시 누르면 대기로 되돌립니다" : "");
+      if(meet.running){ pb.classList.add("busy"); pb.title = "회의가 진행 중입니다 — 끝난 뒤에 승인 여부를 정할 수 있습니다"; }
+      pb.addEventListener("click", function(){ setApproval(m, p[0]); });
+      aprow.appendChild(pb);
+    });
+    card.appendChild(aprow);
+
     var row = el("div", "row");
-    var b = el("button", "btn sm primary", "📋 피클 채팅에 넘길 실행 요약 복사");
+    var b = el("button", "btn sm" + (ap === "ok" ? " primary copy-hot" : ""), "📋 피클 채팅에 넘길 실행 요약 복사");
     b.type = "button";
+    b.setAttribute("data-copy", "run-summary");
+    if(ap !== "ok") b.title = "대표 승인(✅) 후 넘기면 실행까지 이어집니다 — 지금도 복사는 가능합니다";
     b.addEventListener("click", function(){
-      copyWithToast(m.copyText || m.text || "", "피클에게 넘길 실행 요약 복사 완료");
+      copyWithToast(approvedCopyText(m), ap === "ok" ? "승인된 실행 요약을 복사했습니다 — 피클에게 붙여넣으세요"
+                                                      : "피클에게 넘길 실행 요약 복사 완료 (아직 대표 미승인)");
     });
     row.appendChild(b);
     card.appendChild(row);
@@ -2488,7 +2804,12 @@
     meet.msgs.forEach(function(m){
       if(m.kind === "ai" && m.round === 1 && m.run > r1run) r1run = m.run;
     });
-    var r1 = meet.msgs.filter(function(m){ return m.kind === "ai" && m.round === 1 && m.run === (round === 1 ? run : r1run); })
+    var r1 = meet.msgs.filter(function(m){
+      if(m.kind !== "ai") return false;
+      /* 합친 회의에서 들여온 이전 발언은 라운드와 관계없이 모두 다음 컨텍스트에 넣는다 */
+      if(m.merged) return true;
+      return m.round === 1 && m.run === (round === 1 ? run : r1run);
+    })
       .map(function(m){ return { name: AI_BY[m.who].name, text: m.text }; });
     var r2 = round === 2
       ? meet.msgs.filter(function(m){ return m.kind === "ai" && m.round === 2 && m.run === run; })
@@ -2773,35 +3094,128 @@
     toast("🌀 제미나이 모델이 혼잡(" + status + ") — 폴백 " + (used || GEMINI_FALLBACK) + "로 응답했습니다", { duration:3200 });
   }
 
+  /* 실패 사유를 [제목 / 이유 / 서버 원문 1줄 / 할 일]로 풀어 쓴다 */
+  function oneLine(s, max){
+    var t = String(s == null ? "" : s).replace(/\s+/g, " ").trim();
+    if(!t) return "";
+    max = max || 180;
+    return t.length > max ? t.slice(0, max) + "…" : t;
+  }
+  function errText(p){
+    var out = p.head + "\n이유: " + p.why;
+    var d = oneLine(p.detail, 180);
+    if(d) out += "\n원문: " + d;
+    if(p.fix) out += "\n→ " + p.fix;
+    if(p.extra) out += "\n→ " + p.extra;
+    return out;
+  }
+
   function koError(ai, err){
     err = err || {};
-    if(err.code === "no_key") return "🔑 " + ai.name + " API 키가 없습니다 — 위 ‘AI API 키 설정’에서 입력하세요.";
-    if(err.code === "blank_key") return "🔑 " + ai.name + " 키가 공백·줄바꿈뿐입니다 — 키를 다시 복사해 붙여넣으세요.";
-    if(err.name === "AbortError") return "⏱ " + ai.name + " 응답이 70초를 넘어 중단했습니다. 다시 시도하세요.";
-    var s = err.status;
-    var d = err.detail ? String(err.detail).slice(0, 200) : "";
+    var name = ai.name;
+    if(err.code === "no_key")
+      return errText({ head:"🔑 " + name + ": API 키가 없습니다",
+        why:"‘AI API 키 설정’에 이 AI의 키를 넣지 않았거나 지웠습니다",
+        fix:"위 ‘🔑 AI API 키 설정’을 펼쳐 키를 붙여넣으세요 (키가 있는 AI만으로도 회의는 진행됩니다)" });
+    if(err.code === "blank_key")
+      return errText({ head:"🔑 " + name + ": 키가 공백·줄바꿈뿐입니다",
+        why:"복사 과정에서 키 글자는 빠지고 빈칸·줄바꿈만 들어갔습니다",
+        fix:"키를 다시 복사해 붙여넣으세요 — 입력칸 아래 미리보기(앞 8자/끝 4자)로 확인할 수 있습니다" });
+    if(err.name === "AbortError")
+      return errText({ head:"⏱ " + name + ": 응답 시간 초과",
+        why:"70초 안에 답이 오지 않아 요청을 끊었습니다 — 모델이 붐비거나 네트워크가 느립니다",
+        detail:err.detail,
+        fix:"잠시 뒤 다시 시도하세요 (첨부가 크면 빼고 시도)" });
+
+    var s = Number(err.status) || 0;
+    var d = String(err.detail || "");
     var low = d.toLowerCase();
+    var fb = err.fallbackTried ? "폴백 모델(" + err.fallbackTried + ")도 실패했습니다" : "";
+
+    /* 상태 코드가 없으면 = fetch 자체가 막힘(네트워크·CORS·확장 프로그램·오프라인) */
+    if(!s)
+      return errText({ head:"🌐 " + name + ": 서버 연결 실패",
+        why:"브라우저에서 AI 서버로 직접 요청이 막혔습니다 — 네트워크 오류·CORS 차단·광고/추적 차단 확장·방화벽 중 하나입니다",
+        detail:d || err.message,
+        fix:"인터넷 연결을 확인하고, 광고·추적 차단 확장(예: uBlock·시크릿 모드 정책)을 끈 뒤 다시 시도하세요" });
+
     if(s === 401 || s === 403){
-      var hint = "";
-      if(/credit balance|billing|insufficient|quota|exceeded/.test(low)) hint = " (크레딧·결제 잔액 부족 가능성)";
-      else if(/invalid x-api-key|incorrect api key|api key not valid|invalid api key|api_key_invalid/.test(low)) hint = " (키 값이 틀렸거나 폐기됨 — 다시 복사)";
-      else if(/permission|not authorized|not allowed|disabled|restricted/.test(low)) hint = " (권한·API 사용 설정 확인)";
-      return "🔒 " + ai.name + ": 키가 거절되었습니다(" + s + ")" + (d ? " — " + d : "") + hint +
-             " · 입력칸 미리보기(앞 8자/끝 4자)가 실제 키와 같은지 확인하세요.";
+      var why1, fix1;
+      if(/invalid x-api-key|incorrect api key|invalid api key|api[-_ ]?key not valid|api_key_invalid|unauthenticated|invalid authentication/.test(low)){
+        why1 = "API 키 값이 틀렸거나 폐기·만료되었습니다";
+        fix1 = "발급 사이트에서 키를 다시 복사해 붙여넣으세요 (입력칸 미리보기의 앞 8자/끝 4자로 확인)";
+      } else if(/credit balance|billing|insufficient|quota|payment|exceeded/.test(low)){
+        why1 = "인증은 됐지만 결제·크레딧 잔액 문제로 호출이 막혔습니다";
+        fix1 = "발급 사이트의 결제 카드·충전 잔액을 확인하세요";
+      } else if(/permission|not authorized|not_allowed|disabled|restricted|country|region|unsupported/.test(low)){
+        why1 = "이 키에 해당 API·모델 사용 권한이 없습니다 (조직·리전 제한 포함)";
+        fix1 = "발급 사이트에서 API 사용 설정·조직 권한·결제 상태를 확인하세요";
+      } else {
+        why1 = "API 키 인증이 거절되었습니다";
+        fix1 = "키를 다시 복사해 붙여넣고, 발급 사이트에서 키 상태(활성·결제)를 확인하세요";
+      }
+      return errText({ head:"🔒 " + name + ": " + s + " 인증 실패", why:why1, detail:d, fix:fix1, extra:fb });
     }
-    if(s === 429) return "💳 " + ai.name + ": 요청·크레딧 한도를 초과했습니다(429)" + (d ? " — " + d : "") +
-      ". 잠시 뒤 다시 시도하거나 결제·한도를 확인하세요." +
-      (err.fallbackTried ? " (폴백 " + err.fallbackTried + "도 실패)" : "");
-    if(s === 503) return "🌀 " + ai.name + ": 서버가 혼잡합니다(503 high demand)" + (d ? " — " + d : "") +
-      ". 잠시 뒤 다시 시도하세요." +
-      (err.fallbackTried ? " (폴백 " + err.fallbackTried + "도 실패)" : "");
-    if(s === 400 || s === 404) return "⚙️ " + ai.name + ": 요청이 거절되었습니다(" + s + ")" +
-      (d ? " — " + d : "") +
-      (s === 400 && /temperature/i.test(d) ? " (temperature 없이 자동 재시도했습니다)" : "") +
-      (err.fallbackTried ? " (폴백 " + err.fallbackTried + "도 실패)" : "");
-    if(s === 502) return "⚠️ " + ai.name + ": 응답을 받지 못했습니다." + (d ? " — " + d : "");
-    if(!s) return "🌐 " + ai.name + ": 브라우저에서 직접 호출이 막혔거나 네트워크 오류입니다(CORS·연결). 키와 인터넷 연결을 확인하세요." + (d ? " — " + d : "");
-    return "⚠️ " + ai.name + ": 오류(" + s + ")" + (d ? " — " + d : "");
+
+    if(s === 402)
+      return errText({ head:"💳 " + name + ": 402 결제 필요",
+        why:"크레딧(잔액)이 소진되었거나 결제 수단이 등록되지 않았습니다",
+        detail:d, fix:"발급 사이트에서 크레딧을 충전하거나 결제 수단을 등록하세요", extra:fb });
+
+    if(s === 429)
+      return errText({ head:"💳 " + name + ": 429 요청·크레딧 한도 초과",
+        why: /insufficient_quota|exceeded your current quota|credit|billing|payment/.test(low)
+              ? "크레딧(잔액)·결제 한도를 모두 썼습니다"
+              : "짧은 시간에 요청이 너무 많아 분당·일일 요청 한도(RPM·TPM)를 넘었습니다",
+        detail:d,
+        fix:"1~2분 뒤 다시 시도하고, 계속되면 발급 사이트의 사용량·결제·한도를 확인하세요",
+        extra:fb });
+
+    if(s === 404)
+      return errText({ head:"⚙️ " + name + ": 404 지원하지 않는 모델명",
+        why:"선택한 모델을 이 키로 쓸 수 없습니다 — 모델이 없어졌거나 계정에 개방되지 않았습니다",
+        detail:d,
+        fix:"위 모델 선택에서 다른 모델로 바꿔 보세요" +
+            (ai.id === "anthropic" ? " (클로드는 실제 모델 목록으로 자동 복구를 시도했습니다)" : ""),
+        extra:fb });
+
+    if(s === 400){
+      var why4 = /temperature/.test(low) ? "모델이 temperature 설정을 거부했습니다 (temperature 없이 1회 자동 재시도함)"
+               : /max_tokens|max output|too many tokens|context length|too long|token/.test(low) ? "요청·첨부가 너무 길어 모델의 최대 토큰을 넘었습니다"
+               : "요청 형식이 이 모델과 맞지 않습니다";
+      return errText({ head:"⚙️ " + name + ": 400 요청 거절", why:why4, detail:d,
+        fix:/too long|tokens|context|token/.test(low) ? "첨부를 줄이거나 안건을 짧게 다시 시도하세요" : "모델 선택과 키 종류(발급사)를 확인하세요",
+        extra:fb });
+    }
+
+    if(s === 413)
+      return errText({ head:"📎 " + name + ": 413 요청 본문이 너무 큼",
+        why:"첨부 파일·이미지가 커서 서버가 받지 않았습니다",
+        detail:d, fix:"첨부를 줄이거나 이미지를 작게 줄여 다시 시도하세요" });
+
+    if(s === 429 || s === 503 || s === 529)
+      return errText({ head:"🌀 " + name + ": " + s + " 서버 혼잡",
+        why:"AI 서버가 붐벼 요청을 받지 못했습니다(high demand·overloaded)",
+        detail:d, fix:"1~2분 뒤 다시 시도하세요", extra:fb });
+
+    if(s >= 500 && s !== 502)
+      return errText({ head:"🖥 " + name + ": " + s + " 서버 오류",
+        why:"AI 회사 서버 쪽 일시 오류입니다 (키·설정 문제가 아닙니다)",
+        detail:d, fix:"잠시 뒤 다시 시도하세요", extra:fb });
+
+    if(s === 502){
+      var why5 = /빈 응답|finishReason|finish_reason|empty/.test(d + low)
+        ? "모델이 빈 답변을 돌려줬습니다 — 답변 길이 제한(max_tokens)에 걸렸거나 안전 필터에 막혔을 수 있습니다"
+        : /해석/.test(d) ? "응답이 예상한 JSON 형식이 아니어서 읽지 못했습니다 (프록시·차단 페이지가 끼어들었을 수 있음)"
+        : /안전 정책|blockReason/.test(d + low) ? "안전 정책(안전 필터)으로 답변이 차단되었습니다"
+        : "응답 본문이 비어 있거나 읽을 수 없습니다";
+      return errText({ head:"⚠️ " + name + ": 응답을 받지 못했습니다(502)", why:why5,
+        detail:d, fix:"다시 시도하거나 모델을 바꿔 보세요", extra:fb });
+    }
+
+    return errText({ head:"⚠️ " + name + ": 오류(" + s + ")",
+      why: s >= 500 ? "AI 서버 쪽 일시 오류입니다" : "예상하지 못한 응답입니다",
+      detail:d, fix:"잠시 뒤 다시 시도하세요 — 계속되면 키·모델·네트워크를 확인하세요", extra:fb });
   }
 
   /* ---------- 📎 파일·이미지 첨부 ---------- */
@@ -3342,6 +3756,7 @@
       flashSeat("pickle", 1800);
     }
     meet.running = false;
+    renderChat();          /* 진행 중 비활성해 둔 🗑·승인 버튼을 다시 살린다 */
     syncButtons();
     setMeetState(round === 1 ? "1라운드 완료" : "2라운드 완료 · 1위 확정");
     toast(okCount ? ("✅ " + round + "라운드 완료 · AI " + okCount + "명 발언")
@@ -3448,16 +3863,22 @@
     out.push("원본 보관: " + DRIVE_URL + " (01_회의실_안건·회의록)");
     out.push("");
     meet.msgs.forEach(function(m){
+      var src = (typeof m.srcSeq === "number") ? "[" + m.srcSeq + "번 방] " : "";
       if(m.kind === "user"){
-        out.push("[👑 손성훈 대표 · 안건]", m.text,
+        out.push("[👑 손성훈 대표 · 안건] " + src, m.text,
           (m.files && m.files.length)
             ? "첨부: " + m.files.map(function(f){ return f.name + " (" + attSize(f.size) + ")"; }).join(", ")
             : "", "");
         return;
       }
-      if(m.kind === "ai"){ out.push("[" + AI_BY[m.who].name + " · " + AI_BY[m.who].role + " · " + m.round + "라운드]", m.text, ""); return; }
-      if(m.kind === "err"){ out.push("[" + ((AI_BY[m.who] || {}).name || m.who) + " · 오류]", m.text, ""); return; }
-      if(m.kind === "pickle"){ out.push("[🥒 피클 · 총괄 운영실장 요약 · " + m.round + "라운드]", m.text || "", ""); return; }
+      if(m.kind === "ai"){ out.push("[" + src + AI_BY[m.who].name + " · " + AI_BY[m.who].role + " · " + m.round + "라운드]", m.text, ""); return; }
+      if(m.kind === "err"){ out.push("[" + src + ((AI_BY[m.who] || {}).name || m.who) + " · 오류]", m.text, ""); return; }
+      if(m.kind === "pickle"){
+        var ap = approvalOf(m);
+        out.push("[🥒 피클 · 총괄 운영실장 요약 · " + src + m.round + "라운드 · " + (AP_LABEL[ap] || AP_LABEL[""]) + "]",
+          m.text || "", "");
+        return;
+      }
     });
     return out.join("\n").replace(/\n{4,}/g, "\n\n\n").trim() + "\n";
   }
@@ -3494,6 +3915,19 @@
   $("startRound1").addEventListener("click", function(){ startRound(1); });
   $("startRound2").addEventListener("click", function(){ startRound(2); });
   if($("newRoomBtn")) $("newRoomBtn").addEventListener("click", newRoom);
+  /* 🔗 회의 합치기 */
+  if($("mergeBtn")) $("mergeBtn").addEventListener("click", openMerge);
+  if($("mergeCancel")) $("mergeCancel").addEventListener("click", closeMerge);
+  if($("mergeModal")) $("mergeModal").addEventListener("click", function(ev){ if(ev.target === $("mergeModal")) closeMerge(); });
+  if($("mergeAll")) $("mergeAll").addEventListener("click", function(){
+    rooms.rooms.forEach(function(r){ mergeSel[r.id] = true; });
+    renderMergeList();
+  });
+  if($("mergeNone")) $("mergeNone").addEventListener("click", function(){
+    mergeSel = {};
+    renderMergeList();
+  });
+  if($("mergeGo")) $("mergeGo").addEventListener("click", doMerge);
   $("copyMinutes").addEventListener("click", function(){
     if(!meet.msgs.length){ toast("회의록이 비어 있습니다", { error:true }); return; }
     copyWithToast(buildMinutes(), "전체 회의록 복사 완료 (드라이브 바로가기 포함)");
@@ -3590,6 +4024,12 @@
                keys: AIS.filter(hasKey).length,
                joined: activeAIs().map(function(a){ return a.id; }),
                bubbles: document.querySelectorAll("#chat .msg").length,
+               delBtns: document.querySelectorAll("#chat .delbtn").length,
+               errorBubbles: document.querySelectorAll("#chat .msg.errmsg").length,
+               errors: meet.msgs.filter(function(m){ return m.kind === "err"; }).map(function(m){ return m.text; }),
+               approvals: meet.msgs.filter(function(m){ return m.kind === "pickle"; })
+                 .map(function(m){ return { id:m.id, approval: approvalOf(m), srcSeq: m.srcSeq || null }; }),
+               srctags: Array.prototype.map.call(document.querySelectorAll("#chat .srctag"), function(e){ return e.textContent; }),
                pickleCards: document.querySelectorAll("#chat .pickle").length };
     },
     rooms: function(){
@@ -3597,6 +4037,10 @@
         list: rooms.rooms.map(function(r){
           return { id: r.id, seq: r.seq, title: roomLabel(r), msgs: r.msgs.length,
                    round: r.round || 0, run: r.run || 0,
+                   agenda: String(r.agenda || "").slice(0, 80),
+                   mergedFrom: r.mergedFrom || null,
+                   srcSeqs: r.msgs.filter(function(m){ return typeof m.srcSeq === "number"; })
+                                    .map(function(m){ return m.srcSeq; }),
                    attachments: r.lastAttachmentsSummary || "",
                    active: r.id === rooms.activeRoomId };
         }) };
