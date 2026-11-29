@@ -550,6 +550,8 @@
     flex:1 1 auto;min-width:0;display:flex;gap:5px;
     overflow-x:auto;overflow-y:hidden;padding:1px 1px 2px;
     scrollbar-width:none;-webkit-overflow-scrolling:touch;
+    -webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 16px),transparent 100%);
+    mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 16px),transparent 100%);
   }
   .dtabs::-webkit-scrollbar{display:none}
   .dtab{
@@ -3025,10 +3027,19 @@ window.addEventListener('error', function(e){ window.__errs.push(String(e.messag
     if (!m) return "";
     var t = String(m.text == null ? "" : m.text);
     if (m.kind === "pickle"){
-      if (m.title) t += "\n" + m.title;
-      if (m.head) t += "\n" + m.head;
-      if (Array.isArray(m.items)) t += "\n" + m.items.join("\n");
-      if (m.note) t += "\n" + m.note;
+      /* 피클 카드의 title·head·items 는 보통 text 안에 이미 들어 있다 — 빠진 것만 덧붙인다 */
+      ["title", "head"].forEach(function(k){
+        var v = String(m[k] || "");
+        if (v && t.indexOf(v) < 0) t += "\n" + v;
+      });
+      if (Array.isArray(m.items)){
+        m.items.forEach(function(it){
+          var v = String(it || "");
+          if (v && t.indexOf(v) < 0) t += "\n" + v;
+        });
+      }
+      var note = String(m.note || "");
+      if (note && t.indexOf(note) < 0) t += "\n· 대표 의견: " + note;
     }
     return t;
   }
