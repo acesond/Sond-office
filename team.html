@@ -826,6 +826,30 @@
     color:var(--violet-ink);font-size:10.4px;font-weight:800;min-height:0;
   }
   .pmn{margin-top:7px;font-size:10.2px;color:var(--muted2);font-weight:700;line-height:1.5}
+
+  /* 🔽 자세히 보기 — 긴 메시지만 기본 6줄 접힘 (원문은 그대로, 표시만) */
+  .mmsg{display:block;min-width:0}
+  .mtxt{display:block}
+  .mtxt.mcut{
+    max-height:calc(6 * 1.56em);overflow:hidden;
+    -webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 26px),rgba(0,0,0,0));
+    mask-image:linear-gradient(to bottom,#000 calc(100% - 26px),rgba(0,0,0,0));
+  }
+  .pmb .mtxt.mcut{max-height:calc(6 * 1.6em)}
+  .mfoot{display:flex;justify-content:flex-start;margin-top:7px}
+  .mfoot[hidden]{display:none}
+  .msg.me .mfoot{justify-content:flex-end}
+  .mmore{
+    display:inline-flex;align-items:center;gap:4px;
+    border:1px solid var(--line2);background:var(--surface);border-radius:999px;
+    padding:4px 10px;font-size:10.8px;font-weight:800;color:var(--violet-ink);line-height:1.35;
+  }
+  .mmore::after{content:'▾';font-size:8.5px;color:var(--violet-deep);line-height:1}
+  .mmore[aria-expanded="true"]::after{content:'▴'}
+  .mmore[hidden]{display:none}
+  .mmore:active{transform:scale(.97)}
+  .pmb .mfoot{margin-top:5px}
+  .pmb .mmore{font-size:10px;padding:3px 9px}
   .mk.mk-say{background:#F4F2FB;border-color:#E6E2F2;color:#5A5570}
 
   /* 한도 여유 설정 */
@@ -1232,6 +1256,8 @@
     search: '',
     searchOpen: false,
     hl: '',
+    /* 🔽 자세히 보기 — 펼친 메시지 키 (실시간 동기화 재렌더에도 유지) */
+    openMsg: {},
     prefs: (function(){
       try { return JSON.parse(readLS(PREF_KEY) || '{}'); } catch(e){ return {}; }
     })()
@@ -2156,6 +2182,53 @@
     }).join('');
   }
 
+  /* =========================================================
+     🔽 자세히 보기 — 긴 메시지만 기본 접힘
+     · 원문(문자열)은 자르지 않는다. 접기는 CSS 클래스로만 처리
+     · 기준: 원문 300자 초과 또는 8줄 초과 → 6줄만 보이고 버튼 표시
+     · 펼친 메시지는 state.openMsg[key]로 기억해
+       실시간 동기화(loadLive)로 다시 그려도 접히지 않게 한다
+     ========================================================= */
+  var MSG_CLIP_CHARS = 300;
+  var MSG_CLIP_LINES = 8;
+  function msgTextHTML(text, key){
+    var s = String(text == null ? '' : text);
+    return '<div class="mmsg" data-mkey="' + esc(key) + '" data-mlen="' + s.length +
+        '" data-mlines="' + s.split('\n').length + '">' +
+      '<div class="mtxt">' + bubbleText(text) + '</div>' +
+      '<div class="mfoot" hidden>' +
+        '<button class="mmore" type="button" data-act="mtoggle" data-mkey="' + esc(key) + '" ' +
+          'aria-expanded="false">자세히 보기</button>' +
+      '</div>' +
+    '</div>';
+  }
+  function msgApply(root){
+    if (!root || !root.querySelectorAll) return;
+    var list = root.querySelectorAll('.mmsg[data-mkey]');
+    Array.prototype.forEach.call(list, function(w){
+      var key = w.getAttribute('data-mkey') || '';
+      var body = w.querySelector('.mtxt');
+      var foot = w.querySelector('.mfoot');
+      var btn = w.querySelector('.mmore');
+      if (!body || !foot || !btn) return;
+      var long = (Number(w.getAttribute('data-mlen')) > MSG_CLIP_CHARS) ||
+                 (Number(w.getAttribute('data-mlines')) > MSG_CLIP_LINES);
+      var open = !!(state.openMsg && state.openMsg[key]);
+      if (long && !open) body.classList.add('mcut'); else body.classList.remove('mcut');
+      foot.hidden = !long;
+      var exp = long && open;
+      btn.setAttribute('aria-expanded', exp ? 'true' : 'false');
+      btn.setAttribute('aria-label', exp ? '메시지 본문 접기' : '메시지 본문 전체 보기');
+      btn.textContent = exp ? '접기' : '자세히 보기';
+    });
+  }
+  function msgToggle(key){
+    if (!key) return;
+    state.openMsg[key] = !state.openMsg[key];
+    msgApply($('timeline'));
+    msgApply($('sheetBody'));
+  }
+
   function reactsHTML(it, mi){
     if (!it.react || !it.react.length) return '';
     return '<div class="reacts">' + it.react.map(function(r, ri){
@@ -2582,7 +2655,7 @@
                     (it.mark ? '<span class="mk mk-' + it.mark.k + '">' + esc(it.mark.label) + '</span>' : '') +
                   '</div>'
                 : '') +
-              bubbleText(it.text) +
+              msgTextHTML(it.text, itemKeyOf(it)) +
               attsHTML(it) +
               (it.chips && it.chips.length
                 ? '<div class="chips">' + it.chips.map(chipHTML).join('') + '</div>'
@@ -2597,7 +2670,7 @@
           '<div class="bd">' +
             '<div class="who"><b>성훈님</b><span class="t">' + esc(fmtTime(it.t)) + '</span>' +
               (it.live ? '<span class="h">· 실시간</span>' : '') + '</div>' +
-            '<div class="bubble" title="' + esc(it.full || '') + '">' + bubbleText(it.text) +
+            '<div class="bubble" title="' + esc(it.full || '') + '">' + msgTextHTML(it.text, itemKeyOf(it)) +
               attsHTML(it) +
               (it.chips && it.chips.length
                 ? '<div class="chips">' + it.chips.map(chipHTML).join('') + '</div>'
@@ -2611,6 +2684,7 @@
     });
 
     tl.innerHTML = out.join('');
+    msgApply(tl);
     renderFilterBar();
     renderReadFab(ri);
     renderDayBar();
@@ -2769,6 +2843,7 @@
     $('veil').hidden = false;
     $('sheet').hidden = false;
     document.body.style.overflow = 'hidden';
+    msgApply($('sheetBody'));
     setTimeout(function(){
       var f = $('sheetBody').querySelector('input, button');
       if (f) f.focus({preventScroll:true});
@@ -2867,6 +2942,8 @@
       if (!text) return;
       list.push({
         t: cm.created_at,
+        /* 타임라인 말풍선과 같은 키 — 한쪽에서 펼치면 다른 쪽도 펼쳐진다 */
+        key: 'c' + (cm.id != null ? cm.id : (cm.created_at + '-' + num)),
         mark: markOfComment(cm.body),
         text: text,
         tag: num ? {n:Number(num), title: iss ? stripHead(iss.title) : ''} : null
@@ -2884,7 +2961,7 @@
           : '<span class="mk mk-say">💬 메시지</span>') +
         '<span class="pmt">' + esc(fmtTime(m.t)) + '</span>' +
       '</div>' +
-      '<div class="pmb">' + bubbleText(m.text) + '</div>' +
+      '<div class="pmb">' + msgTextHTML(m.text, m.key || ('pm:' + m.t)) + '</div>' +
       (m.tag
         ? '<a class="pmtag" href="' + REPO_URL + '/issues/' + m.tag.n + '" target="_blank" rel="noopener">#' +
             m.tag.n + (m.tag.title ? ' ' + esc(m.tag.title) : '') + ' ↗</a>'
@@ -4068,6 +4145,7 @@
     var b = e.target.closest('[data-act]');
     if (!b) return;
     var act = b.getAttribute('data-act');
+    if (act === 'mtoggle'){ msgToggle(b.getAttribute('data-mkey')); return; }
     if (act === 'qstate'){
       var qs = b.getAttribute('data-q');
       if (!sheetWho || !QUOTA_STATES[qs]) return;
@@ -4234,6 +4312,7 @@
     var b = e.target.closest('[data-act]');
     if (!b) return;
     var act = b.getAttribute('data-act');
+    if (act === 'mtoggle'){ msgToggle(b.getAttribute('data-mkey')); return; }
     if (act === 'token') openToken();
     if (act === 'outputs') openOutputs();
     if (act === 'refresh') loadLive(false);
