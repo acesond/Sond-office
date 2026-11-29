@@ -3347,6 +3347,104 @@
     renderAttach();
   }
 
+  /* =========================================================
+     📋 붙여넣기로 이미지 첨부 — Ctrl+V · 모바일 길게 눌러 «붙여넣기»
+     · 이미지 항목이 실제로 있을 때만 가로챈다 (텍스트 붙여넣기는 그대로)
+     · 검색창·토큰 입력창 등 다른 입력 필드에서는 절대 가로채지 않는다
+     ========================================================= */
+  function isTextEntry(el){
+    if (!el || el.nodeType !== 1) return false;
+    if (el.isContentEditable) return true;
+    var tag = String(el.tagName || '').toLowerCase();
+    return tag === 'input' || tag === 'textarea' || tag === 'select';
+  }
+
+  /* 채팅 입력창(#msg)·채팅 영역에서 난 붙여넣기인지 */
+  function pasteGoesToComposer(target){
+    var el = (target && target.nodeType === 1) ? target : null;
+    if (!$('sheet').hidden) return false;          // 시트(토큰·한도 설정 등)가 열려 있으면 그대로
+    if (el && el.closest){
+      if (el.closest('.sheet') || el.closest('#lightbox')) return false;
+    }
+    if (el && isTextEntry(el)) return el.id === 'msg';
+    var active = document.activeElement;
+    if (active && isTextEntry(active) && active.id !== 'msg') return false;
+    return true;
+  }
+
+  function clipboardImageFiles(dt){
+    var out = [];
+    if (!dt) return out;
+    var items = dt.items ? Array.prototype.slice.call(dt.items) : [];
+    items.forEach(function(it, i){
+      if (!it) return;
+      if (it.kind && it.kind !== 'file') return;
+      if (String(it.type || '').indexOf('image/') !== 0) return;
+      var f = null;
+      try { f = it.getAsFile(); } catch(e){ f = null; }
+      if (f) out.push(f);
+    });
+    if (!out.length && dt.files && dt.files.length){
+      Array.prototype.slice.call(dt.files).forEach(function(f){
+        if (f && String(f.type || '').indexOf('image/') === 0) out.push(f);
+      });
+    }
+    return out;
+  }
+
+  function pasteExtOf(f){
+    var m = /\.([A-Za-z0-9]{2,5})$/.exec(String(f.name || ''));
+    if (m) return m[1].toLowerCase();
+    var t = String(f.type || '').toLowerCase();
+    if (t.indexOf('jpeg') >= 0) return 'jpg';
+    if (t.indexOf('svg')  >= 0) return 'svg';
+    if (t.indexOf('webp') >= 0) return 'webp';
+    if (t.indexOf('gif')  >= 0) return 'gif';
+    if (t.indexOf('bmp')  >= 0) return 'bmp';
+    if (t.indexOf('avif') >= 0) return 'avif';
+    if (t.indexOf('heic') >= 0) return 'heic';
+    if (t.indexOf('heif') >= 0) return 'heif';
+    return 'png';
+  }
+
+  function renamedFile(f, name){
+    try {
+      return new File([f], name, {type: f.type || 'image/png', lastModified: f.lastModified || Date.now()});
+    } catch(e){
+      try { var b = f.slice(0, f.size, f.type); b.name = name; return b; } catch(e2){ return f; }
+    }
+  }
+
+  /* 클립보드 이미지는 이름이 비었거나 image.png 같은 기본값인 경우가 많다
+     → clipboard-YYYYMMDD-HHMMSS.png 로 부여하고, 겹치면 -2, -3 … */
+  function pasteNames(files){
+    var p = kstParts(new Date());
+    var stamp = 'clipboard-' + p.year + p.month + p.day + '-' + p.hour + p.minute + p.second;
+    var used = {};
+    state.atts.forEach(function(a){ if (a && a.name) used[a.name] = true; });
+    return files.map(function(f){
+      var nm = String(f.name || '').trim();
+      var stem = nm.replace(/\.[^.]*$/, '');
+      var generic = !nm || /^(image|blob|clipboard|screenshot|untitled)$/i.test(stem);
+      var base = generic ? stamp : stem;
+      var ext  = pasteExtOf(f);
+      var name = base + '.' + ext;
+      var k = 2;
+      while (used[name]){ name = base + '-' + k + '.' + ext; k++; }
+      used[name] = true;
+      return renamedFile(f, name);
+    });
+  }
+
+  document.addEventListener('paste', function(e){
+    if (!e.clipboardData) return;
+    if (!pasteGoesToComposer(e.target)) return;
+    var files = clipboardImageFiles(e.clipboardData);
+    if (!files.length) return;                     // 일반 텍스트 붙여넣기는 기존 동작 그대로
+    e.preventDefault();
+    addFiles(pasteNames(files));
+  });
+
   /* 텍스트 파일 → 코드블록으로 감싼 <details> (8,000자에서 자름) */
   function textAttachmentMd(a){
     var body = (a.text == null)
