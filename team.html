@@ -246,10 +246,13 @@
     font-size:13.6px;line-height:1.56;color:#25232E;
     max-width:min(100%, 58ch);
   }
-  .bubble p{margin:0}
+  .bubble p{margin:0;overflow-wrap:anywhere;word-break:break-word}
   .bubble p + p{margin-top:5px}
   .bubble .em{color:var(--violet-deep);font-weight:800}
   .bubble b{font-weight:800}
+  /* 🔗 본문 속 웹사이트 주소 — 길어도 말풍선 밖으로 나가지 않게 */
+  .lnk{color:var(--violet-deep);font-weight:750;text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px;word-break:break-all;overflow-wrap:anywhere}
+  .msg.me .bubble .lnk{color:#4B2FC9}
 
   /* right: 성훈님(대표) 지시 */
   .msg.me{justify-content:flex-end;padding-right:1px}
@@ -692,9 +695,10 @@
     display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;
   }
   .pm.open .pmb{display:block;overflow:visible}
-  .pmb p{margin:0}
+  .pmb p{margin:0;overflow-wrap:anywhere;word-break:break-word}
   .pmb p + p{margin-top:4px}
   .pmb .em{color:var(--violet-deep);font-weight:800}
+  .pmb .lnk{color:var(--violet-deep);font-weight:750;text-decoration:underline;text-underline-offset:2px;word-break:break-all;overflow-wrap:anywhere}
   .pmtag{
     display:inline-block;max-width:100%;margin-top:7px;font-size:9.8px;font-weight:800;
     color:#5B34C9;background:#F4F0FF;border-radius:6px;padding:2px 7px;text-decoration:none;
@@ -1048,7 +1052,8 @@
      ========================================================= */
   var QUOTA_KEY   = 'pickle_team_quota';
   var QUOTA_HOUR  = 4;              // 매일 04:00 KST 자동 리셋
-  var AUTO_POOL   = ['belbes8','eomma70','sond3'];   // 자동 배정 대상(실무 팀원 3명)
+  var AUTO_POOL   = ['belbes8','eomma70','sond3'];   // 자동 배정 우선 대상(실무 팀원 3명)
+  var LEADER      = 'sonseonghun1';                  // 대장 — 자동 배정에서 항상 마지막 순위
   var QUOTA_STATES = {
     free:  {key:'free',   label:'여유', tone:'green'},
     normal:{key:'normal', label:'보통', tone:'amber'},
@@ -1238,40 +1243,56 @@
   }
 
   /* =========================================================
-     자동(여유) 배정 계산
-     ① 부족 제외 ② 여유 > 보통 ③ 같은 등급 안에서 잔여 % 높은 순 ④ 일감 적은 순
-     모두 부족이면 → 일감이 가장 적은 팀원으로 폴백(안내 문구 노출)
+     자동(여유) 배정 계산 — 대장은 항상 맨 마지막 순위
+     ① 팀원(1·2·3호기) 중 ‘부족’ 제외 ② 여유 > 보통 ③ 같은 등급 안에서 잔여 % 높은 순 ④ 일감 적은 순
+     ⑤ 팀원 셋 다 부족일 때만 대장(여유·보통이면) — 대장은 항상 여유를 지킨다
+     ⑥ 대장까지 부족이면 → 일감이 가장 적은 팀원으로 폴백(안내 문구 노출, 대장보다 팀원 먼저)
      ========================================================= */
   function autoPick(){
     var counts = countsByOwner();
-    var pool = AUTO_POOL.map(function(k){
+    function cand(k){
       var q = quotaOf(k);
       return {
         key:k, q:q,
         rank: (QUOTA_RANK[q.state] == null ? 0 : QUOTA_RANK[q.state]),
         pct: (q.pct == null ? -1 : q.pct),
-        open: (state.live ? counts[k].open : 0)
+        open: (state.live ? counts[k].open : 0),
+        leader: (k === LEADER)
       };
-    });
-    var usable = pool.filter(function(x){ return x.q.state !== 'low'; });
-    var allLow = usable.length === 0;
-    var list = (allLow ? pool.slice() : usable);
-    list.sort(function(a, b){
-      if (!allLow && a.rank !== b.rank) return a.rank - b.rank;
-      if (a.pct !== b.pct) return b.pct - a.pct;
+    }
+    function done(x, allLow, leader){
+      return {
+        key: x.key,
+        state: x.q.state,
+        pct: x.q.pct,
+        open: x.open,
+        allLow: !!allLow,
+        leader: !!leader,
+        known: !!state.live,
+        counts: counts
+      };
+    }
+    var team = AUTO_POOL.map(cand);
+    var lead = cand(LEADER);
+    var usable = team.filter(function(x){ return x.q.state !== 'low'; });
+    if (usable.length){
+      usable.sort(function(a, b){
+        if (a.rank !== b.rank) return a.rank - b.rank;
+        if (a.pct !== b.pct) return b.pct - a.pct;
+        if (a.open !== b.open) return a.open - b.open;
+        return AUTO_POOL.indexOf(a.key) - AUTO_POOL.indexOf(b.key);
+      });
+      return done(usable[0], false, false);
+    }
+    // 팀원 셋 다 부족 — 그래도 대장은 마지막 순위에서만
+    if (lead.q.state !== 'low') return done(lead, false, true);
+    // 대장까지 부족 — 대장보다 팀원 먼저, 일감이 가장 적은 팀원으로
+    var fallback = team.slice().sort(function(a, b){
       if (a.open !== b.open) return a.open - b.open;
-      return ORDER.indexOf(a.key) - ORDER.indexOf(b.key);
+      if (a.pct !== b.pct) return b.pct - a.pct;
+      return AUTO_POOL.indexOf(a.key) - AUTO_POOL.indexOf(b.key);
     });
-    var pick = list[0];
-    return {
-      key: pick.key,
-      state: pick.q.state,
-      pct: pick.q.pct,
-      open: pick.open,
-      allLow: allLow,
-      known: !!state.live,
-      counts: counts
-    };
+    return done(fallback[0], true, false);
   }
 
   function toast(msg, kind){
@@ -1703,7 +1724,7 @@
       .replace(/^[\s·•\-–—]+/, '')
       .replace(/\s{2,}/g, ' ')
       .trim();
-    if (out.length > 130) out = out.slice(0, 130).replace(/[\s,·]+$/, '') + '…';
+    if (out.length > 130) out = cutSafe(out, 130);
     return out;
   }
   function stripHead(title){
@@ -1810,6 +1831,19 @@
     state.items = items;
   }
 
+  /* 잘린 주소가 엉뚱한 링크가 되지 않게 — 자르는 위치가 주소 안이면 주소 단위로 자른다 */
+  function cutSafe(s, max){
+    s = String(s == null ? '' : s);
+    if (s.length <= max) return s;
+    var cut = max;
+    var re = /https?:\/\/[^\s<>"'`]+/g, m, hit = null;
+    while ((m = re.exec(s))){
+      var st = m.index, en = m.index + m[0].length;
+      if (cut > st && cut < en){ hit = {st:st, en:en}; break; }
+    }
+    if (hit) cut = (hit.en <= max + 140) ? hit.en : hit.st;
+    return s.slice(0, cut).replace(/[\s,·]+$/, '') + '…';
+  }
   function plainFromMd(md){
     var out = String(md || '')
       .replace(/```[\s\S]*?```/g, ' ')
@@ -1821,7 +1855,7 @@
       .replace(/\n{3,}/g, '\n\n')
       .replace(/^—.*$/gm, '')
       .trim();
-    return out.length > 460 ? out.slice(0, 460) + '…' : out;
+    return out.length > 460 ? cutSafe(out, 460) : out;
   }
 
   /* =========================================================
@@ -1874,10 +1908,62 @@
     return '';
   }
 
+  /* =========================================================
+     🔗 본문 속 웹사이트 주소 → 클릭 가능한 링크
+     · 원문(esc 이전)을 토큰으로 나눠 링크만 <a>로 감싼다 → 이중 래핑·XSS 없음
+     · [라벨](https://…) 마크다운 링크·![alt](https://…) 이미지 문법도 라벨이 링크가 된다
+     · 주소 끝 문장부호(., ,, ), ], >, ', ")는 링크에서 떼어 낸다 (괄호 짝이 맞으면 유지)
+     · 링크가 아닌 조각만 esc — `코드`는 지금처럼 .em
+     ========================================================= */
+  var URL_RX = /`([^`\n]+)`|(!?)\[([^\]\n]{0,200})\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<>"'`]+)/g;
+  function trimUrlTail(raw){
+    var u = String(raw || ''), tail = '', hit = true;
+    while (hit && u){
+      hit = false;
+      if (u.slice(-1) === ')'){
+        var opens = (u.match(/\(/g) || []).length;
+        var closes = (u.match(/\)/g) || []).length;
+        if (closes > opens){ tail = ')' + tail; u = u.slice(0, -1); hit = true; continue; }
+      }
+      if (/[.,;!?'"”’\]\}>]/.test(u.slice(-1))){ tail = u.slice(-1) + tail; u = u.slice(0, -1); hit = true; }
+    }
+    return [u, tail];
+  }
+  function linkHTML(url, label){
+    var href = String(url || '');
+    if (!href) return esc(label || '');
+    var txt = (label == null || label === '') ? href : label;
+    return '<a class="lnk" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' +
+      esc(txt) + '</a>';
+  }
+  function bubbleInline(line){
+    var out = '', last = 0, m;
+    URL_RX.lastIndex = 0;
+    while ((m = URL_RX.exec(line))){
+      if (m.index > last) out += esc(line.slice(last, m.index));
+      if (m[1] != null){
+        // `코드` — 안이 주소 하나뿐이면 링크로, 아니면 지금처럼 .em
+        var code = m[1];
+        var cu = trimUrlTail(code);
+        out += (cu[0] && cu[1] === '' && /^https?:\/\/\S+$/.test(cu[0]))
+          ? '<span class="em">' + linkHTML(cu[0], null) + '</span>'
+          : '<span class="em">' + esc(code) + '</span>';
+      } else if (m[5] != null){
+        var u = trimUrlTail(m[5]);
+        out += linkHTML(u[0], null) + esc(u[1]);
+      } else {
+        var mu = trimUrlTail(m[4]);
+        out += linkHTML(mu[0], (m[2] ? '🖼 ' : '') + (m[3] || '')) + esc(mu[1]);
+      }
+      last = URL_RX.lastIndex;
+    }
+    if (last < line.length) out += esc(line.slice(last));
+    return out;
+  }
   function bubbleText(t){
-    var safe = esc(t);
-    safe = safe.replace(/`([^`]+)`/g, '<span class="em">$1</span>');
-    return safe.split('\n').map(function(line){ return '<p>' + (line || '&nbsp;') + '</p>'; }).join('');
+    return String(t == null ? '' : t).split('\n').map(function(line){
+      return '<p>' + (line ? bubbleInline(line) : '&nbsp;') + '</p>';
+    }).join('');
   }
 
   function reactsHTML(it, mi){
@@ -2139,14 +2225,18 @@
       var nm  = PEOPLE[pick.key].name;
       var pfx = TARGET_LABEL[pick.key];
       var qTx = quotaText({state:pick.state, pct:pick.pct});
-      var lead;
-      if (pick.allLow) lead = '셋 다 <b>부족</b> → 일감 가장 적은';
-      else if (pick.state === 'free') lead = '지금 가장 여유로운';
+      var lead, tail = '';
+      if (pick.leader){
+        lead = '팀원 셋 다 <b>부족</b> → 대장이 맨 마지막 순위로';
+        tail = ' · 대장은 여유를 지키고, 팀원 한도가 풀리면 다시 넘깁니다';
+      } else if (pick.allLow){
+        lead = '셋 다 <b>부족</b> → 일감 가장 적은';
+        tail = ' · 대장도 부족해 팀원 중에서 고릅니다';
+      } else if (pick.state === 'free') lead = '지금 가장 여유로운';
       else lead = '여유가 없어 <b>보통</b> 중 여유로운';
       hint.classList.add('multi');
       hint.innerHTML = '자동 배정 · ' + lead + ' <b>' + esc(nm) + '</b>(' + esc(qTx) + ')에게 ' +
-        '<b>' + esc(pfx) + '</b> + owner:' + esc(pick.key) + '로 올라갑니다' +
-        (pick.allLow ? ' · 대장은 담당에서 직접 선택' : '');
+        '<b>' + esc(pfx) + '</b> + owner:' + esc(pick.key) + '로 올라갑니다' + tail;
       return;
     }
     hint.classList.remove('multi');
@@ -2194,8 +2284,8 @@
   /* ── 한도 여유 설정 영역 ── */
   function quotaNowText(q, key){
     var head = '지금 <b>' + esc(quotaText(q)) + '</b>';
-    if (AUTO_POOL.indexOf(key) < 0){
-      return head + ' · 대장은 자동 배정 대상이 아니라 표시용으로만 저장됩니다 · 매일 04:00 리셋';
+    if (key === LEADER){
+      return head + ' · 대장은 자동 배정에서 항상 맨 마지막 순위 · 팀원 셋 다 부족할 때만 맡습니다 · 매일 04:00 리셋';
     }
     return head + ' · 자동(여유) 배정에 바로 반영 · 매일 04:00에 ‘여유’(미입력)로 리셋';
   }
