@@ -186,7 +186,7 @@
     .cr-wrap{animation:none}
     .pav .eyes{animation:none}
     .icbtn.spin span{animation:none}
-    .sheet,.veil,.toast{animation:none !important}
+    .sheet,.veil,.toast,.rpop{animation:none !important}
     *{scroll-behavior:auto !important}
   }
 
@@ -1060,8 +1060,8 @@
   @media (min-width:402px){ .off-lobby{flex-basis:96px} }
   .lb-row{
     appearance:none;-webkit-appearance:none;text-align:left;
-    display:flex;align-items:flex-start;gap:4px;width:100%;min-width:0;
-    background:#fff;border:1px solid #EEE3D0;border-radius:10px;padding:3px 4px;
+    display:flex;align-items:flex-start;gap:4px;width:100%;min-width:0;min-height:40px;
+    background:#fff;border:1px solid #EEE3D0;border-radius:10px;padding:4px 4px;
     transition:border-color .14s, box-shadow .14s, transform .1s, background .14s;
   }
   .lb-row:active{transform:scale(.975)}
@@ -1088,6 +1088,45 @@
   .lb-st.st-work{color:#1A5FC4}
   .lb-st.st-lounge{color:#0B7A3F}
   .lb-st.st-dorm{color:#6A4FBF}
+  /* 로비 행 — 방 선택 힌트(▾) · 수동 고정 표시 */
+  .lb-rm .lb-cv{color:#B49BFF;font-weight:900;letter-spacing:0}
+  .lb-rm .lb-fix{color:#8B79D8;font-weight:900}
+  .lb-row:hover{border-color:#DCCFF6}
+  .lb-row[aria-expanded="true"]{border-color:#B49BFF;background:#FBFAFF;box-shadow:0 0 0 2px rgba(108,77,255,.18)}
+
+  /* ── 갈 곳 선택 팝오버 (로비 피클을 누르면) ── */
+  .rpop{
+    position:fixed;z-index:62;width:198px;max-height:calc(100dvh - 16px);
+    overflow-y:auto;overscroll-behavior:contain;
+    background:#fff;border:1px solid #E7DFF4;border-radius:14px;
+    box-shadow:0 14px 38px rgba(44,30,100,.22), 0 2px 6px rgba(28,27,34,.08);
+    padding:6px;animation:rpopIn .14s ease-out;
+  }
+  @keyframes rpopIn{from{opacity:0;transform:translateY(-3px) scale(.985)}to{opacity:1;transform:none}}
+  .rpop-h{
+    display:flex;align-items:baseline;gap:5px;padding:3px 7px 5px;
+    font-size:11.8px;font-weight:900;color:#3B2E1E;letter-spacing:-.02em;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .rpop-h span{font-size:9.6px;font-weight:700;color:#9A8767;letter-spacing:-.01em}
+  .rop{
+    display:flex;align-items:center;gap:7px;width:100%;text-align:left;
+    appearance:none;-webkit-appearance:none;border:0;background:transparent;
+    border-radius:9px;padding:8px;min-height:38px;
+    font-size:12.4px;font-weight:800;color:#39364A;letter-spacing:-.01em;line-height:1.3;
+  }
+  .rop .ic{flex:0 0 auto;font-size:12.8px;line-height:1}
+  .rop em{
+    margin-left:auto;flex:0 0 auto;font-style:normal;
+    font-size:8.9px;font-weight:800;color:#A9A6B8;letter-spacing:-.01em;
+  }
+  .rop:active{background:#F5F1FF}
+  @media (hover:hover){ .rop:hover{background:#F7F4FF} }
+  .rop.on{background:#F2EDFF;color:#4B2FC9}
+  .rop.on em{color:#7B63D8}
+  .rpop-sep{height:1px;background:#F0EDF7;margin:4px 2px}
+  .rop.more{color:#5B34C9;font-size:11.7px;min-height:36px}
+  .rop.more .ic{font-size:11.7px}
 
   /* ── 사무실 무대 ── */
   .off-stage{
@@ -1392,6 +1431,9 @@
   </footer>
 </div>
 
+<!-- ── 갈 곳 선택 팝오버 ── -->
+<div class="rpop" id="roomPop" role="dialog" aria-label="갈 곳 선택" hidden></div>
+
 <!-- ── sheet ── -->
 <div class="veil" id="veil" hidden></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
@@ -1572,6 +1614,8 @@
     officeRatio: loadOfficeRatio(),
     /* 🏢 일꾼 목록(로비) 너비 ÷ 본문 폭 */
     lobbyRatio: loadLobbyRatio(),
+    /* 🏢 수동으로 지정한 방 — {피클키: 방}. 없으면 자동 규칙 */
+    rooms: {},
     prefs: (function(){
       try { return JSON.parse(readLS(PREF_KEY) || '{}'); } catch(e){ return {}; }
     })()
@@ -2436,6 +2480,7 @@
   var OFFICE_ORDER = ['ceo','work','lounge','dorm'];
   var OFFICE_RATIO_KEY = 'pickle_team_office_ratio';   /* 무대 높이 ÷ 폭 */
   var OFFICE_LOBBY_KEY = 'pickle_team_office_lobby';   /* 로비 너비 ÷ 본문 폭 */
+  var OFFICE_ROOMS_KEY = 'pickle_team_rooms';          /* 수동으로 고른 방 {피클키: 방} */
   var OFFICE_LOBBY_DEF = 0.235;
   var OFFICE_RATIO_MIN = 0.42, OFFICE_RATIO_MAX = 0.90;
   var OFFICE_MIN_STAGE = 96;
@@ -2452,7 +2497,36 @@
     return (isFinite(v) && v >= 0.1 && v <= 0.6) ? v : 0;
   }
 
-  /* 지금 이 피클이 어느 방에 있어야 하는지 */
+  /* ── 수동 방 지정 (localStorage) ──
+     · 값이 있으면 자동 규칙보다 우선 (“지금은 이 방에 있게 해줘”)
+     · '자동'을 고르면 삭제 → 업무·한도 규칙으로 복귀
+  ── */
+  function loadRooms(){
+    var out = {};
+    var saved = null;
+    try { saved = JSON.parse(readLS(OFFICE_ROOMS_KEY) || '{}'); } catch(e){ saved = null; }
+    if (saved && typeof saved === 'object'){
+      Object.keys(saved).forEach(function(k){
+        if (PEOPLE[k] && OFFICE_ROOMS[saved[k]]) out[k] = saved[k];
+      });
+    }
+    return out;
+  }
+  function saveRooms(){
+    writeLS(OFFICE_ROOMS_KEY, JSON.stringify(state.rooms || {}));
+  }
+  state.rooms = loadRooms();
+
+  /* 지금 이 피클이 수동으로 고정된 방 (없으면 null) */
+  function roomManualOf(k){
+    var r = state.rooms ? state.rooms[k] : null;
+    return (r && OFFICE_ROOMS[r]) ? r : null;
+  }
+
+  /* 지금 이 피클이 어느 방에 있어야 하는지
+     · 자동 규칙: 대장=대장실 · 한도 부족=기숙사 · status:doing(내 owner 라벨)=작업실 · 그 밖=휴게실
+     · 수동 지정(localStorage)이 있으면 그 방을 따른다
+  */
   function officeInfo(){
     var open = allIssues().filter(function(i){
       if (!i || i.state === 'closed') return false;
@@ -2464,14 +2538,21 @@
       var doing = 0, todo = 0;
       open.forEach(function(i){
         if (issueWho(i) !== k) return;
-        if (statusOfIssue(i) === 'doing') doing++; else todo++;
+        /* 실제 진행 중 = status:doing + 이 피클의 owner:* 라벨
+           (공용 이슈·todo는 ‘하는 일’로 세지 않는다 → 작업실로 가지 않음) */
+        if (statusOfIssue(i) === 'doing' && ownerOfIssue(i) === k) doing++;
+        else todo++;
       });
       var ended = (q.state === 'low') || (q.pct === 0);
-      var room = (k === LEADER) ? 'ceo' : (ended ? 'dorm' : (doing > 0 ? 'work' : 'lounge'));
-      /* 상태 라벨 — 작업실 ‘바쁨’ · 휴게실 ‘대기’ · 기숙사 ‘휴식’ */
-      var label = (room === 'dorm') ? '휴식' : (room === 'lounge' ? '대기' : '바쁨');
+      var autoRoom = (k === LEADER) ? 'ceo' : (ended ? 'dorm' : (doing > 0 ? 'work' : 'lounge'));
+      var manual = roomManualOf(k);
+      var room = manual || autoRoom;
+      /* 상태 라벨 — 작업실 ‘바쁨’ · 휴게실 ‘대기’ · 기숙사 ‘휴식’ · 대장실 ‘총괄’ */
+      var label = (room === 'dorm') ? '휴식'
+                : (room === 'lounge') ? '대기'
+                : (room === 'ceo') ? '총괄' : '바쁨';
       info[k] = {key:k, q:q, doing:doing, todo:todo, open:doing + todo,
-                 ended:ended, room:room, label:label};
+                 ended:ended, room:room, autoRoom:autoRoom, manual:manual, label:label};
     });
     return info;
   }
@@ -2480,12 +2561,13 @@
   function officeBadge(it){
     if (it.room === 'ceo')    return {txt:'👑', cls:'crown'};
     if (it.room === 'dorm')   return {txt:'💤', cls:'sleep'};
-    if (it.room === 'work')   return {txt:String(it.doing), cls:'work'};
+    if (it.room === 'work')   return {txt:(it.doing ? String(it.doing) : ''), cls:(it.doing ? 'work' : '')};
     return {txt:'', cls:''};
   }
   function officeAria(k, it){
-    return PEOPLE[k].name + ' · ' + OFFICE_ROOMS[it.room].name + ' · 일감 ' + it.open +
-      ' · 한도 ' + quotaText(it.q) + ' 상세';
+    return PEOPLE[k].name + ' · ' + OFFICE_ROOMS[it.room].name + ' · ' + it.label +
+      ' · 일감 ' + it.open + ' · 한도 ' + quotaText(it.q) +
+      (it.manual ? ' · 수동 고정' : '') + ' · 눌러서 갈 곳 선택';
   }
 
   /* 무대 안의 캔버스(3:2)를 무대에 꽉 차게(cover) 배치 — % 좌표가 방 위에 고정된다 */
@@ -2552,6 +2634,108 @@
     layoutOfficeCanvas();
   }
 
+  /* =========================================================
+     갈 곳 선택 팝오버 — 로비 피클을 누르면 어느 방으로 보낼지 고른다
+     · 자동 = 업무·한도 규칙 · 나머지 = 그 방에 고정(localStorage)
+     · ‘상세 · 일감 · 한도’는 기존 피클 상세 시트로
+     ========================================================= */
+  var roomPopKey = null;
+  var ROOM_CHOICES = [
+    {r:'auto',   ic:'🔄', nm:'자동',   sub:'업무·한도 규칙'},
+    {r:'ceo',    ic:'👑', nm:'대장실'},
+    {r:'work',   ic:'💻', nm:'작업실'},
+    {r:'lounge', ic:'☕', nm:'휴게실'},
+    {r:'dorm',   ic:'🛏️', nm:'기숙사'}
+  ];
+  function roomPopHTML(k, it){
+    var cur = it.manual || 'auto';
+    return '<div class="rpop-h">' + esc(PEOPLE[k].name) + '<span>어디로 보낼까요?</span></div>' +
+      ROOM_CHOICES.map(function(x){
+        var on = (cur === x.r);
+        return '<button class="rop' + (on ? ' on' : '') + '" type="button" data-act="setroom" ' +
+          'data-room="' + x.r + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+          '<span class="ic" aria-hidden="true">' + x.ic + '</span>' + esc(x.nm) +
+          (on ? '<em>지금</em>' : (x.sub ? '<em>' + esc(x.sub) + '</em>' : '')) +
+        '</button>';
+      }).join('') +
+      '<div class="rpop-sep" aria-hidden="true"></div>' +
+      '<button class="rop more" type="button" data-act="detail">' +
+        '<span class="ic" aria-hidden="true">📋</span>상세 · 일감 · 한도</button>';
+  }
+  function placeRoomPop(){
+    var pop = $('roomPop');
+    if (!pop || pop.hidden || !roomPopKey) return;
+    var row = document.querySelector('.lb-row[data-who="' + roomPopKey + '"]');
+    if (!row){ closeRoomPop(); return; }
+    var r = row.getBoundingClientRect();
+    var pw = pop.offsetWidth, ph = pop.offsetHeight;
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var left = r.right + 6;
+    if (left + pw > vw - 8) left = r.left;
+    left = Math.max(8, Math.min(left, vw - pw - 8));
+    var top = r.top;
+    if (top + ph > vh - 8) top = vh - ph - 8;
+    top = Math.max(8, Math.min(top, vh - ph - 8));
+    pop.style.left = Math.round(left) + 'px';
+    pop.style.top = Math.round(top) + 'px';
+  }
+  function renderRoomPop(){
+    var pop = $('roomPop');
+    if (!pop || !roomPopKey) return;
+    var it = officeInfo()[roomPopKey];
+    if (!it){ closeRoomPop(); return; }
+    pop.innerHTML = roomPopHTML(roomPopKey, it);
+    pop.hidden = false;
+    placeRoomPop();
+  }
+  function openRoomPop(k){
+    if (!PEOPLE[k]) return;
+    if (roomPopKey === k && $('roomPop') && !$('roomPop').hidden){ closeRoomPop(); return; }
+    roomPopKey = k;
+    renderRoomPop();
+    var row = document.querySelector('.lb-row[data-who="' + k + '"]');
+    if (row) row.setAttribute('aria-expanded', 'true');
+    document.addEventListener('pointerdown', onRoomPopOutside, true);
+    document.addEventListener('keydown', onRoomPopKey, true);
+    window.addEventListener('resize', placeRoomPop);
+  }
+  function closeRoomPop(){
+    var pop = $('roomPop');
+    var k = roomPopKey;
+    roomPopKey = null;
+    if (pop) pop.hidden = true;
+    if (k){
+      var row = document.querySelector('.lb-row[data-who="' + k + '"]');
+      if (row) row.setAttribute('aria-expanded', 'false');
+    }
+    document.removeEventListener('pointerdown', onRoomPopOutside, true);
+    document.removeEventListener('keydown', onRoomPopKey, true);
+    window.removeEventListener('resize', placeRoomPop);
+  }
+  function onRoomPopOutside(e){
+    var pop = $('roomPop');
+    if (!pop || pop.hidden) return;
+    if (pop.contains(e.target)) return;
+    if (e.target.closest && e.target.closest('.lb-row')) return;  /* 다른 행은 행 핸들러가 바꿔 연다 */
+    closeRoomPop();
+  }
+  function onRoomPopKey(e){
+    if (e.key === 'Escape'){ e.stopPropagation(); closeRoomPop(); }
+  }
+  /* 방 고정/자동 — 반환: 'auto' 또는 고정한 방 */
+  function setRoomManual(k, r){
+    if (!PEOPLE[k]) return 'auto';
+    if (!state.rooms) state.rooms = {};
+    if (r === 'auto' || !OFFICE_ROOMS[r]){
+      delete state.rooms[k];
+      saveRooms();
+      return 'auto';
+    }
+    state.rooms[k] = r;
+    saveRooms();
+    return r;
+  }
+
   function renderOffice(){
     if (!$('officeStage')) return;
     var info = officeInfo();
@@ -2563,16 +2747,19 @@
     if (lobby){
       lobby.innerHTML = ORDER.map(function(k){
         var it = info[k], R = OFFICE_ROOMS[it.room];
-        var status = (it.room === 'dorm') ? '휴식'
-                   : (it.room === 'lounge') ? '대기'
-                   : (it.doing ? '일감 ' + it.doing + ' · 바쁨' : '바쁨');
+        var status = (it.room === 'work')
+          ? (it.doing ? '일감 ' + it.doing + ' · 바쁨' : '바쁨')
+          : it.label;
         var stCls = (it.room === 'dorm') ? ' st-dorm' : (it.room === 'lounge' ? ' st-lounge' : ' st-work');
+        var open = (roomPopKey === k);
         return '<button class="lb-row' + (state.filter === k ? ' on' : '') + '" type="button" ' +
-          'data-who="' + k + '" aria-label="' + esc(officeAria(k, it)) + '">' +
+          'data-who="' + k + '" aria-haspopup="dialog" aria-expanded="' + (open ? 'true' : 'false') + '" ' +
+          'aria-label="' + esc(officeAria(k, it)) + '">' +
           '<span class="lb-av">' + pickleSVG(PEOPLE[k], 20) + '</span>' +
           '<span class="lb-tx">' +
             '<span class="lb-nm"><i class="qd q-' + esc(it.q.state) + '"></i>' + esc(PEOPLE[k].name) + '</span>' +
-            '<span class="lb-rm">' + R.icon + ' ' + esc(R.name) + '</span>' +
+            '<span class="lb-rm">' + R.icon + ' ' + esc(R.name) +
+              (it.manual ? ' <span class="lb-fix">고정</span>' : ' <span class="lb-cv" aria-hidden="true">▾</span>') + '</span>' +
             '<span class="lb-st' + stCls + '">' + esc(status) + '</span>' +
           '</span>' +
         '</button>';
@@ -2664,7 +2851,7 @@
     if (cap){
       cap.innerHTML = '일하는 중 <b>💻</b><span class="mid">·</span>끝나면 <b>☕</b>' +
         '<span class="mid">·</span>한도 끝 <b>🛏️</b><span class="mid">·</span>대장 <b>👑</b>' +
-        '<span class="mid">·</span>피클을 누르면 상세';
+        '<span class="mid">·</span>로비 피클 = 갈 곳 선택';
     }
 
     var office = $('office');
@@ -2676,6 +2863,8 @@
       tg.setAttribute('aria-expanded', closed ? 'false' : 'true');
     }
     if (!closed) applyOfficeHeight();
+    /* 팝오버가 열려 있으면 새 배치에 맞춰 내용·위치 갱신 */
+    if (roomPopKey) renderRoomPop();
   }
 
   /* =========================================================
@@ -4831,7 +5020,31 @@
       if (b) openMember(b.getAttribute('data-who'));
     }
     if (avs) avs.addEventListener('click', openWho);
-    if (lobby) lobby.addEventListener('click', openWho);
+    /* 로비 행 → 갈 곳 선택 팝오버 (상세는 팝오버 ‘상세 · 일감 · 한도’ 또는 사무실 피클 클릭) */
+    if (lobby) lobby.addEventListener('click', function(e){
+      var b = e.target.closest('.lb-row[data-who]');
+      if (!b) return;
+      openRoomPop(b.getAttribute('data-who'));
+    });
+    /* 팝오버 안 선택 */
+    $('roomPop').addEventListener('click', function(e){
+      var b = e.target.closest('[data-act]');
+      if (!b || !roomPopKey) return;
+      var k = roomPopKey;
+      var act = b.getAttribute('data-act');
+      if (act === 'detail'){ closeRoomPop(); openMember(k); return; }
+      if (act === 'setroom'){
+        var r = b.getAttribute('data-room');
+        var res = setRoomManual(k, r);
+        closeRoomPop();
+        renderMembers();
+        if (res === 'auto'){
+          toast(PEOPLE[k].name + ' · 자동 배정으로 돌아갑니다 (업무·한도 규칙)');
+        } else {
+          toast(PEOPLE[k].name + ' → ' + OFFICE_ROOMS[res].icon + ' ' + OFFICE_ROOMS[res].name + ' · 고정');
+        }
+      }
+    });
     if (pins) pins.addEventListener('click', function(e){
       var b = e.target.closest('[data-room]');
       if (!b) return;
@@ -4949,6 +5162,13 @@
       });
     }
 
+    /* 팝오버는 화면 좌표에 붙어 있으므로 스크롤되면 닫는다 */
+    window.addEventListener('scroll', function(e){
+      if (!roomPopKey) return;
+      if (e.target === $('roomPop')) return;
+      closeRoomPop();
+    }, true);
+
     /* 창 크기·회전·본문 폭 변화 — 높이·너비 다시 맞춤 */
     var bodyEl = document.querySelector('.off-body');
     var lastBodyW = bodyEl ? bodyEl.clientWidth : 0;
@@ -4956,6 +5176,7 @@
       if (bodyEl) lastBodyW = bodyEl.clientWidth;
       applyLobbyWidth();
       applyOfficeHeight();
+      if (roomPopKey) placeRoomPop();
     };
     window.addEventListener('resize', relayout);
     window.addEventListener('orientationchange', function(){ setTimeout(relayout, 220); });
@@ -5316,9 +5537,10 @@
     ta.focus(); ta.select();
   }
 
-  // Esc — 시트를 열었으면 시트를, 아니면 답장 모드를 닫는다
+  // Esc — 팝오버를 열었으면 닫고, 시트·답장 모드도 차례로 닫는다
   document.addEventListener('keydown', function(e){
     if (e.key !== 'Escape') return;
+    if (roomPopKey){ closeRoomPop(); return; }
     if (!$('lightbox').hidden){ closeLightbox(); return; }
     if (!$('sheet').hidden){ closeSheet(); return; }
     if (state.searchOpen){ openSearch(false); return; }
