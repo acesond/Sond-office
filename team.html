@@ -1053,7 +1053,7 @@
   }
   .off-tg:active{background:#F7EFE0}
 
-  .off-body{display:flex;gap:5px;padding:0 6px;align-items:flex-start;min-height:0}
+  .off-body{display:flex;gap:3px;padding:0 6px;align-items:flex-start;min-height:0}
 
   /* ── 로비: 일꾼 세로 리스트 ── */
   .off-lobby{flex:0 0 84px;min-width:0;display:flex;flex-direction:column;gap:3px}
@@ -1180,6 +1180,21 @@
   .off-grip .grip-t{display:none}
   @media (min-width:641px){ .off-grip .grip-t{display:inline} }
 
+  /* ── 로비 너비 조절 손잡이 (세로) ── */
+  .off-lb-grip{
+    flex:0 0 9px;align-self:stretch;display:flex;align-items:center;justify-content:center;
+    cursor:ew-resize;touch-action:none;user-select:none;-webkit-user-select:none;
+    border-radius:999px;
+  }
+  .off-lb-grip span{
+    display:block;width:3px;height:32px;border-radius:999px;background:#E7DBC5;
+    transition:background .15s, height .15s;
+  }
+  .off-lb-grip:active span,.off-lb-grip.drag span{background:#C9A96B;height:46px}
+  .off-lobby.narrow .lb-av{display:none}
+  .off-lobby.narrow .lb-nm{font-size:8.6px}
+  .off-lobby.narrow .lb-rm,.off-lobby.narrow .lb-st{font-size:7.6px}
+
   .off-cap{
     display:flex;align-items:center;justify-content:center;
     padding:3px 8px 6px;font-size:8.8px;font-weight:750;color:#94805F;
@@ -1259,6 +1274,10 @@
     </div>
     <div class="off-body">
       <div class="off-lobby" id="officeLobby" role="group" aria-label="일꾼 목록"></div>
+      <div class="off-lb-grip" id="officeLobbyGrip" role="separator" tabindex="0"
+           aria-orientation="vertical" aria-label="일꾼 목록 너비 조절 — 좌우로 끌거나 방향키">
+        <span aria-hidden="true"></span>
+      </div>
       <div class="off-stage" id="officeStage">
         <div class="off-canvas" id="officeCanvas">
           <img class="off-bg" src="team-office.jpg" alt="피클팀 사무실 평면도" draggable="false">
@@ -1538,6 +1557,8 @@
     officeFocus: null,
     /* 🏢 오피스 무대 높이 ÷ 폭 (사용자가 끌어서 조절 · localStorage) */
     officeRatio: loadOfficeRatio(),
+    /* 🏢 일꾼 목록(로비) 너비 ÷ 본문 폭 */
+    lobbyRatio: loadLobbyRatio(),
     prefs: (function(){
       try { return JSON.parse(readLS(PREF_KEY) || '{}'); } catch(e){ return {}; }
     })()
@@ -2401,6 +2422,8 @@
   };
   var OFFICE_ORDER = ['ceo','work','lounge','dorm'];
   var OFFICE_RATIO_KEY = 'pickle_team_office_ratio';   /* 무대 높이 ÷ 폭 */
+  var OFFICE_LOBBY_KEY = 'pickle_team_office_lobby';   /* 로비 너비 ÷ 본문 폭 */
+  var OFFICE_LOBBY_DEF = 0.235;
   var OFFICE_RATIO_MIN = 0.42, OFFICE_RATIO_MAX = 0.90;
   var OFFICE_MIN_STAGE = 96;
   var OFFICE_MIN_FEED  = 130;                          /* 메시지함 최소 높이 */
@@ -2410,6 +2433,10 @@
   function loadOfficeRatio(){
     var v = parseFloat(readLS(OFFICE_RATIO_KEY) || '');
     return (isFinite(v) && v >= 0.3 && v <= 1.6) ? v : 0;
+  }
+  function loadLobbyRatio(){
+    var v = parseFloat(readLS(OFFICE_LOBBY_KEY) || '');
+    return (isFinite(v) && v >= 0.1 && v <= 0.6) ? v : 0;
   }
 
   /* 지금 이 피클이 어느 방에 있어야 하는지 */
@@ -2477,10 +2504,25 @@
     return Math.max(officeMinStageH(), Math.min(byFeed, Math.round(w * OFFICE_RATIO_MAX)));
   }
 
+  /* 로비 너비 — 본문 폭 대비 비율(기본 23.5%) */
+  function applyLobbyWidth(){
+    var body = document.querySelector('.off-body'), lb = $('officeLobby');
+    if (!body || !lb) return;
+    var bw = body.clientWidth;
+    if (!bw) return;
+    var r = state.lobbyRatio || OFFICE_LOBBY_DEF;
+    if (r < 0.14) r = 0.14;
+    if (r > 0.55) r = 0.55;
+    var w = Math.round(bw * r);
+    lb.style.flexBasis = w + 'px';
+    lb.classList.toggle('narrow', w < 74);
+  }
+
   function applyOfficeHeight(){
     var st = $('officeStage'), office = $('office');
     if (!st || !office) return;
     if (office.classList.contains('closed')) return;
+    applyLobbyWidth();
     var w = st.clientWidth;
     if (!w) return;
     var ratio = state.officeRatio || (2 / 3);
@@ -4753,7 +4795,7 @@
   /* 🏢 오피스 — 로비·피클 누르면 상세 시트 · 방 핀 누르면 입실 현황 · 손잡이로 메시지함 크기 조절 */
   (function(){
     var avs = $('officeAvs'), pins = $('officePins'), tg = $('officeToggle'),
-        lobby = $('officeLobby'), grip = $('officeGrip');
+        lobby = $('officeLobby'), grip = $('officeGrip'), lbGrip = $('officeLobbyGrip');
 
     function openWho(e){
       var b = e.target.closest('[data-who]');
@@ -4825,7 +4867,60 @@
         applyOfficeHeight();
       });
     }
-    /* 창 크기·회전 — 높이 다시 맞춤 */
+    /* ⇔ 일꾼 목록 너비 조절 — 메시지함 손잡이와 같은 방식 */
+    if (lbGrip){
+      var officeLDrag = null;
+      var setLobbyW = function(w){
+        var body = document.querySelector('.off-body'), lb = $('officeLobby');
+        if (!body || !lb) return;
+        var bw = body.clientWidth || 1;
+        var min = Math.round(bw * 0.14), max = Math.round(bw * 0.55);
+        w = Math.max(min, Math.min(max, w));
+        lb.style.flexBasis = Math.round(w) + 'px';
+        lb.classList.toggle('narrow', Math.round(w) < 74);
+        state.lobbyRatio = +(Math.round(w) / bw).toFixed(3);
+        applyOfficeHeight();
+      };
+      lbGrip.addEventListener('pointerdown', function(e){
+        if (e.button != null && e.button !== 0) return;
+        var lb = $('officeLobby');
+        if (!lb) return;
+        officeLDrag = {x:e.clientX, w:lb.offsetWidth};
+        lbGrip.classList.add('drag');
+        try { lbGrip.setPointerCapture(e.pointerId); } catch(err){}
+        try { lbGrip.focus({preventScroll:true}); } catch(err){}
+        e.preventDefault();
+      });
+      lbGrip.addEventListener('pointermove', function(e){
+        if (!officeLDrag) return;
+        setLobbyW(officeLDrag.w + (e.clientX - officeLDrag.x));
+        e.preventDefault();
+      });
+      var endLDrag = function(){
+        if (!officeLDrag) return;
+        officeLDrag = null;
+        lbGrip.classList.remove('drag');
+        writeLS(OFFICE_LOBBY_KEY, String(state.lobbyRatio || ''));
+      };
+      lbGrip.addEventListener('pointerup', endLDrag);
+      lbGrip.addEventListener('pointercancel', endLDrag);
+      lbGrip.addEventListener('lostpointercapture', endLDrag);
+      lbGrip.addEventListener('keydown', function(e){
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        e.preventDefault();
+        var lb = $('officeLobby');
+        if (!lb) return;
+        setLobbyW(lb.offsetWidth + (e.key === 'ArrowRight' ? 8 : -8));
+        writeLS(OFFICE_LOBBY_KEY, String(state.lobbyRatio || ''));
+      });
+      lbGrip.addEventListener('dblclick', function(){
+        state.lobbyRatio = 0;
+        writeLS(OFFICE_LOBBY_KEY, '');
+        applyOfficeHeight();
+      });
+    }
+
+    /* 창 크기·회전 — 높이·너비 다시 맞춤 */
     var relayout = function(){ applyOfficeHeight(); };
     window.addEventListener('resize', relayout);
     window.addEventListener('orientationchange', function(){ setTimeout(relayout, 220); });
