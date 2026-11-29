@@ -4890,6 +4890,37 @@
       });
       return;
     }
+    if (mode === 'paste'){
+      // 실제 클립보드 대신 paste 이벤트를 만들어 #40 경로를 그대로 태운다 (파일 첨부와 같은 addFiles 경로)
+      fetch('a.jpg').then(function(r){ return r.blob(); }).then(function(b){
+        var f = new File([b], 'clipboard-test.jpg', { type:'image/jpeg' });
+        var dt = new DataTransfer(); dt.items.add(f);
+        var ev = new ClipboardEvent('paste', { clipboardData: dt, bubbles:true, cancelable:true });
+        document.getElementById('msg').dispatchEvent(ev);
+        setTimeout(function(){
+          log('paste prevented=' + ev.defaultPrevented +
+              ' chips=' + document.querySelectorAll('#attList .att-chip').length +
+              ' name=' + document.querySelector('#attList .att-n').textContent);
+        }, 600);
+      });
+      return;
+    }
+    if (mode === 'pasteblocked'){
+      openFirst(function(){
+        fetch('a.jpg').then(function(r){ return r.blob(); }).then(function(b){
+          var f = new File([b], 'clipboard-test.jpg', { type:'image/jpeg' });
+          var dt = new DataTransfer(); dt.items.add(f);
+          var ev = new ClipboardEvent('paste', { clipboardData: dt, bubbles:true, cancelable:true });
+          document.getElementById('msg').dispatchEvent(ev);
+          setTimeout(function(){
+            log('lightboxOpen paste prevented=' + ev.defaultPrevented +
+                ' chips=' + document.querySelectorAll('#attList .att-chip').length +
+                ' lbOpen=' + !document.getElementById('lightbox').hidden);
+          }, 600);
+        });
+      });
+      return;
+    }
     if (mode === 'ph'){
       ensureAll(function(){
         var phs = document.querySelectorAll('.bimg-ph[data-imgpath]');
