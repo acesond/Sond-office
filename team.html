@@ -505,7 +505,7 @@
     display:inline-block;min-width:0;flex:0 1 auto;vertical-align:top;
     font-size:9.5px;font-weight:800;letter-spacing:-.01em;line-height:1.4;
     color:#7A7590;background:#F4F2FB;border-radius:6px;padding:1px 6px;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    white-space:normal;word-break:break-word;overflow-wrap:anywhere;
   }
   .btag:active{background:#EAE6F7}
   .bhead .mk{margin-bottom:0;flex:0 0 auto}
@@ -809,10 +809,9 @@
   .pmh .mk{margin-bottom:0}
   .pmh .pmt{margin-left:auto;flex:0 0 auto;font-size:9.8px;font-weight:750;color:var(--muted2);white-space:nowrap}
   .pmb{
-    font-size:11.8px;color:#3A3648;line-height:1.6;word-break:break-word;
-    display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;
+    font-size:11.8px;color:#3A3648;line-height:1.6;word-break:break-word;overflow-wrap:anywhere;
+    white-space:normal;display:block;overflow:visible;
   }
-  .pm.open .pmb{display:block;overflow:visible}
   .pmb p{margin:0;overflow-wrap:anywhere;word-break:break-word}
   .pmb p + p{margin-top:4px}
   .pmb .em{color:var(--violet-deep);font-weight:800}
@@ -820,7 +819,7 @@
   .pmtag{
     display:inline-block;max-width:100%;margin-top:7px;font-size:9.8px;font-weight:800;
     color:#5B34C9;background:#F4F0FF;border-radius:6px;padding:2px 7px;text-decoration:none;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:top;
+    white-space:normal;word-break:break-word;overflow-wrap:anywhere;vertical-align:top;
   }
   .pmexp{
     display:block;margin:6px 0 0;border:0;background:transparent;padding:0;
@@ -863,7 +862,7 @@
   .ilist{display:flex;flex-direction:column;gap:7px}
   .irow{display:flex;gap:9px;align-items:flex-start;border:1px solid var(--line);border-radius:13px;padding:9px 11px;background:var(--surface)}
   .irow .num{flex:0 0 auto;font-size:10px;font-weight:800;color:var(--violet-ink);background:var(--violet-soft);border-radius:7px;padding:2px 6px;margin-top:1px}
-  .irow .t{display:block;font-size:12.2px;font-weight:750;line-height:1.4;color:#25232E}
+  .irow .t{display:block;font-size:12.2px;font-weight:750;line-height:1.4;color:#25232E;word-break:break-word;overflow-wrap:anywhere}
   .irow .m{display:flex;gap:5px;flex-wrap:wrap;align-items:center;font-size:10px;color:var(--muted2);margin-top:3px}
   .none{font-size:11.6px;color:#6D6879;background:#F8F7FD;border-radius:13px;padding:12px;line-height:1.6}
 
@@ -1893,11 +1892,17 @@
      · 피클 답변 = 이슈 댓글 그대로 (#번호 제목 태그만 작게)
      · 작업 카드(📥/🛠/✅)·결과물 카드는 메인 타임라인에 만들지 않는다 → 📋 작업 내역
      ========================================================= */
-  function oneLine(md){
-    var out = plainFromMd(md)
+  /* 말풍선 본문용 — 원문 줄바꿈을 살리고 길이를 자르지 않는다 */
+  function bodyText(md){
+    return plainFromMd(md)
       .replace(/\[[ xX]\]\s*/g, '')
-      .replace(/\s*\n+\s*/g, ' ')
       .replace(/^[\s·•\-–—]+/, '')
+      .trim();
+  }
+  /* 미리보기 전용(날짜 아카이브·대화 검색) — 한 줄로 접고 130자까지 */
+  function oneLine(md){
+    var out = bodyText(md)
+      .replace(/\s*\n+\s*/g, ' ')
       .replace(/\s{2,}/g, ' ')
       .trim();
     if (out.length > 130) out = cutSafe(out, 130);
@@ -1917,7 +1922,7 @@
     } else {
       chunk = body.split(/\n#{2,3}\s/)[0];
     }
-    var txt = oneLine(chunk);
+    var txt = bodyText(chunk);
     if (!txt) txt = stripHead(i && i.title);
     return txt || String((i && i.title) || '');
   }
@@ -2020,18 +2025,27 @@
     if (hit) cut = (hit.en <= max + 140) ? hit.en : hit.st;
     return s.slice(0, cut).replace(/[\s,·]+$/, '') + '…';
   }
+  /* 마크다운 표 한 줄 → 셀 텍스트만 남긴 한 줄 (| 와 구분선만 정리) */
+  function mdTableRow(line){
+    if (!/^\s*\|.*\|\s*$/.test(line)) return line;
+    var cells = line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|')
+      .map(function(c){ return c.trim(); })
+      .filter(function(c){ return c && !/^:?-{2,}:?$/.test(c); });
+    return cells.join(' · ');
+  }
   function plainFromMd(md){
     var out = String(md || '')
-      .replace(/```[\s\S]*?```/g, ' ')
+      /* 코드블록은 펜스 줄만 지우고 내용은 남긴다 */
+      .replace(/^[ \t]*```[^\n]*$/gm, '')
       .replace(/^(?:#{2,6}\s*|#\s+)/gm, '')
       .replace(/\*\*([^*]+)\*\*/g, '$1')
       .replace(/`([^`]+)`/g, '$1')
       .replace(/^\s*[-*]\s+/gm, '· ')
-      .replace(/^\s*\|.*\|\s*$/gm, '')
+      .replace(/^\s*\|.*\|\s*$/gm, mdTableRow)
       .replace(/\n{3,}/g, '\n\n')
-      .replace(/^—.*$/gm, '')
       .trim();
-    return out.length > 460 ? cutSafe(out, 460) : out;
+    /* 표시용 본문은 자르지 않는다 (렌더 부담 방지용 안전 상한만) */
+    return out.length > 20000 ? cutSafe(out, 20000) : out;
   }
 
   /* =========================================================
@@ -2861,8 +2875,8 @@
     list.sort(function(a, b){ return itemTs(b) - itemTs(a); });
     return list;
   }
+  /* 클릭 없이 전문 표시 — 카드 안 접기 없음 */
   function pickleMsgHTML(m){
-    var long = m.text.length > 140 || m.text.split('\n').length > 4;
     return '<div class="pm' + (m.mark ? ' mk-' + m.mark.k : '') + '">' +
       '<div class="pmh">' +
         (m.mark
@@ -2871,7 +2885,6 @@
         '<span class="pmt">' + esc(fmtTime(m.t)) + '</span>' +
       '</div>' +
       '<div class="pmb">' + bubbleText(m.text) + '</div>' +
-      (long ? '<button class="pmexp" type="button" data-act="pmexp" aria-expanded="false">더 보기</button>' : '') +
       (m.tag
         ? '<a class="pmtag" href="' + REPO_URL + '/issues/' + m.tag.n + '" target="_blank" rel="noopener">#' +
             m.tag.n + (m.tag.title ? ' ' + esc(m.tag.title) : '') + ' ↗</a>'
@@ -2880,18 +2893,21 @@
   }
   function messagesHTML(key){
     var list = pickleMessages(key);
-    var html = '<h3 class="sh">💬 이 피클이 남긴 메시지 <span class="n">' + list.length + '</span></h3>';
+    var html = '<h3 class="sh" id="pmsgs">💬 이 피클이 남긴 메시지 <span class="n">' + list.length + '</span></h3>';
     if (!list.length){
       return html + '<div class="none">아직 이 피클이 남긴 메시지가 없습니다.</div>';
     }
-    var shown = list.slice(0, PMSG_LIMIT);
+    var all = state.pmsgAll === key;
+    var shown = all ? list : list.slice(0, PMSG_LIMIT);
     html += '<div class="pms">' + shown.map(pickleMsgHTML).join('') + '</div>';
-    var foot = [];
-    if (list.length > shown.length) foot.push('최근 ' + shown.length + '건 표시 · 전체 ' + list.length + '건');
-    foot.push(state.live
+    if (list.length > PMSG_LIMIT){
+      html += '<button class="pmexp" type="button" data-act="pmall" data-who="' + esc(key) + '" aria-expanded="' + (all ? 'true' : 'false') + '">' +
+        (all ? '접기 · 최근 ' + PMSG_LIMIT + '건만 보기' : '나머지 ' + (list.length - PMSG_LIMIT) + '건 더 보기 · 전체 ' + list.length + '건') +
+        '</button>';
+    }
+    html += '<div class="pmn">' + esc(state.live
       ? 'GitHub 댓글에서 이 피클 몫으로 분류된 메시지만 모았습니다.'
-      : '내장 스냅샷 기준입니다. 🔑 토큰을 연결하면 실시간 댓글이 쌓입니다.');
-    html += '<div class="pmn">' + esc(foot.join(' · ')) + '</div>';
+      : '내장 스냅샷 기준입니다. 🔑 토큰을 연결하면 실시간 댓글이 쌓입니다.') + '</div>';
     return html;
   }
 
@@ -3824,7 +3840,7 @@
   function composePayload(text, target, project, attBlock){
     if (target === 'auto') target = autoPick().key;
     var firstLine = (text.split('\n')[0] || '').trim();
-    var shortTitle = firstLine.length > 56 ? firstLine.slice(0, 56) + '…' : firstLine;
+    var shortTitle = firstLine.length > 200 ? cutSafe(firstLine, 200) : firstLine;
     var prefix;
     if (target === 'all') prefix = '[공용] ';
     else prefix = TARGET_LABEL[target] + ' ';
@@ -4064,12 +4080,15 @@
         (state.quota.map[sheetWho].pct == null ? '' : ' ' + state.quota.map[sheetWho].pct + '%'));
       return;
     }
-    if (act === 'pmexp'){
-      var pm = b.closest('.pm');
-      if (!pm) return;
-      var opened = pm.classList.toggle('open');
-      b.textContent = opened ? '접기' : '더 보기';
-      b.setAttribute('aria-expanded', opened ? 'true' : 'false');
+    if (act === 'pmall'){
+      var k = b.getAttribute('data-who') || sheetWho;
+      if (!k) return;
+      state.pmsgAll = (state.pmsgAll === k) ? null : k;
+      openMember(k);
+      setTimeout(function(){
+        var el = $('pmsgs');
+        if (el && el.scrollIntoView) el.scrollIntoView({block:'start'});
+      }, 30);
       return;
     }
     if (act === 'tasktab'){ taskFilter = b.getAttribute('data-f') || 'all'; renderTasksSheet(); return; }

@@ -357,7 +357,7 @@
   .idea-ttl{font-weight:800;font-size:14px;min-width:0;overflow-wrap:anywhere}
   .idea-body{
     font-size:12.5px;color:#334155;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;
-    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+    word-break:break-word;display:block;overflow:visible;
   }
   .idea-body.open{display:block;-webkit-line-clamp:unset;overflow:visible}
   .idea-more{
@@ -1991,15 +1991,6 @@
       if(x.body){
         var bd = el("div", "idea-body", x.body);
         main.appendChild(bd);
-        if(x.body.length > 180 || x.body.split("\n").length > 4){
-          var more = el("button", "idea-more", "더보기");
-          more.type = "button";
-          more.addEventListener("click", function(){
-            var open = bd.classList.toggle("open");
-            more.textContent = open ? "접기" : "더보기";
-          });
-          main.appendChild(more);
-        }
       }
 
       var meta = "작성 " + fmtIdeaWhen(x.createdAt);
@@ -3150,7 +3141,7 @@
     var t = String((m && (m.title || m.text)) || "").replace(/\s+/g, " ").trim();
     if(!t) t = "회의 실행 요약";
     if(t.indexOf("\n") > 0) t = t.split("\n")[0];
-    if(t.length > 78) t = t.slice(0, 76) + "…";
+    if(t.length > 200) t = t.slice(0, 198) + "…";
     return "[공용] " + t;
   }
   function issueBodyOf(m){
