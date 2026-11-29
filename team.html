@@ -3475,6 +3475,8 @@
     });
     var now = $('qNow');
     if (now) now.innerHTML = quotaNowText(q, key);
+    var sd = $('sheetState');
+    if (sd && PEOPLE[key]) sd.textContent = sheetStateTxt(key, PEOPLE[key]);
   }
 
   /* ── 📌 지금 하는 일 · 전담 업무 ── */
@@ -3768,7 +3770,7 @@
           '<div class="mh-sub">' + esc(p.handle) + ' · ' + esc(p.role) + '</div></div>' +
       '</div>' +
       '<dl class="kv">' +
-        '<dt>상태</dt><dd>' + esc(sheetStateTxt(key, p)) + '</dd>' +
+        '<dt>상태</dt><dd id="sheetState">' + esc(sheetStateTxt(key, p)) + '</dd>' +
         '<dt>합류</dt><dd>' + joinTxt + '</dd>' +
         '<dt>GitHub</dt><dd>' + esc(ghTxt) + '</dd>' +
         '<dt>일감</dt><dd>' + loadTxt + '</dd>' +
