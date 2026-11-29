@@ -4396,7 +4396,14 @@
   $('lightbox').addEventListener('click', function(e){
     if (e.target === $('lightbox')) closeLightbox();
   });
-  $('lbImg').addEventListener('load', function(){ this.classList.add('on'); });
+  $('lbImg').addEventListener('load', function(){
+    this.classList.add('on');
+    // 파일 크기를 모르는 말풍선 첨부는 원본 픽셀 크기를 대신 보여 준다
+    var sz = $('lbSize');
+    if (sz && !sz.textContent && this.naturalWidth){
+      sz.textContent = this.naturalWidth + ' × ' + this.naturalHeight + 'px';
+    }
+  });
   $('lbImg').addEventListener('error', function(){
     if (!lb.open || !this.getAttribute('src')) return;
     lbNote('이미지를 불러오지 못했어요.\n잠시 후 다시 시도하거나 원본 페이지에서 확인해 주세요.');
