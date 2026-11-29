@@ -1789,7 +1789,19 @@
     (state.localItems || []).forEach(function(it){
       if (it.echoOf && live){
         var hit = live.issues.some(function(i){ return i.number === it.echoOf; });
-        if (hit) return;
+        if (hit){
+          // 읽음 위치가 이 반향 말풍선을 가리키고 있으면 실제 이슈로 옮겨 새 메시지로 세지 않는다
+          if (state.lastRead && state.lastRead.key && state.lastRead.key === itemKeyOf(it)){
+            var lts = state.lastRead.ts || 0;
+            live.issues.forEach(function(i2){
+              if (i2.number !== it.echoOf) return;
+              var v = new Date(i2.created_at).getTime();
+              if (!isNaN(v) && v > lts) lts = v;
+            });
+            readSave('i' + it.echoOf, lts);
+          }
+          return;
+        }
       }
       items.push(it);
     });
