@@ -632,6 +632,7 @@
   .sr-top .sr-t{color:#a0a8ba;font-weight:700}
   .sr-top .sr-room{background:#f2eeff;color:#4b3aa0;border-radius:6px;padding:0 5px}
   .sr-top .sr-day{background:#f4f7fc;color:var(--muted);border-radius:6px;padding:0 5px}
+  .sr-top .sr-round{background:#eef2f9;color:var(--muted);border-radius:6px;padding:0 5px}
   .sr-x{font-size:12.5px;line-height:1.55;color:#1e293b;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
   mark.mhl{background:#fff0b8;color:#5a4100;border-radius:3px;padding:0 1px;font-weight:800}
   .msg.hl .bubble{outline:2px solid rgba(98,80,200,.55);outline-offset:1px}
@@ -3694,7 +3695,8 @@
       out.push('<button class="sres" type="button" data-hit="' + esc(h.roomId) + "|" + esc(h.id) + "|" + esc(h.dayKey) + '">' +
         '<span class="sr-top"><span class="sr-who">' + esc(h.author) + "</span>" +
           '<span class="sr-t">' + esc(h.time) + "</span>" +
-          (h.round ? '<span class="sr-day">' + h.round + "라운드</span>" : "") +
+          '<span class="sr-day">' + esc(meetDayShort(h.dayKey)) + "</span>" +
+          (h.round ? '<span class="sr-round">' + h.round + "라운드</span>" : "") +
           (h.where ? '<span class="sr-room">' + esc(h.where) + "</span>" : "") +
           (scopeN > 1 ? '<span class="sr-room">' + esc(h.roomLabel) + "</span>" : "") +
         "</span>" +
@@ -6247,7 +6249,7 @@
         }),
         splits: Array.prototype.map.call(document.querySelectorAll("#chat .daysplit"), function(x){ return x.textContent; }),
         head: (document.querySelector("#chat .dhead .dh-l") || {}).textContent || "",
-        bubbles: document.querySelectorAll("#chat .msg").length,
+        bubbles: document.querySelectorAll("#chat .msg, #chat .pickle").length,
         trimmed: (activeRoom() || {}).trimmedDays || [] };
     },
     dayCheck: function(ts){ return meetCheckRollover(ts); },
