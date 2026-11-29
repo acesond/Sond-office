@@ -2426,7 +2426,7 @@
   var OFFICE_ROOMS = {
     ceo:    {key:'ceo',    icon:'👑', name:'대장실', pin:[40,15], rect:[38,18,30,30],
              spots:[[59,37],[48,40],[64,33]]},
-    work:   {key:'work',   icon:'💻', name:'작업실', pin:[13,34], rect:[8,28,34,36],
+    work:   {key:'work',   icon:'💻', name:'작업실', pin:[17,34], rect:[8,28,34,36],
              spots:[[37,51],[21,58],[29,45]]},
     lounge: {key:'lounge', icon:'☕', name:'휴게실', pin:[79,27], rect:[54,28,39,34],
              spots:[[64,55],[73,57],[58,48]]},
@@ -4947,10 +4947,24 @@
       });
     }
 
-    /* 창 크기·회전 — 높이·너비 다시 맞춤 */
-    var relayout = function(){ applyOfficeHeight(); };
+    /* 창 크기·회전·본문 폭 변화 — 높이·너비 다시 맞춤 */
+    var bodyEl = document.querySelector('.off-body');
+    var lastBodyW = bodyEl ? bodyEl.clientWidth : 0;
+    var relayout = function(){
+      if (bodyEl) lastBodyW = bodyEl.clientWidth;
+      applyLobbyWidth();
+      applyOfficeHeight();
+    };
     window.addEventListener('resize', relayout);
     window.addEventListener('orientationchange', function(){ setTimeout(relayout, 220); });
+    if (window.ResizeObserver && bodyEl){
+      var ro = new ResizeObserver(function(){
+        if (!bodyEl) return;
+        if (bodyEl.clientWidth !== lastBodyW){ lastBodyW = bodyEl.clientWidth; relayout(); }
+        else layoutOfficeCanvas();
+      });
+      ro.observe(bodyEl);
+    }
   })();
 
   $('btnToken').addEventListener('click', openToken);
