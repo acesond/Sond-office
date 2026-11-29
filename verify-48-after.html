@@ -830,12 +830,12 @@
   /* 🔽 자세히 보기 — 긴 메시지만 기본 6줄 접힘 (원문은 그대로, 표시만) */
   .mmsg{display:block;min-width:0}
   .mtxt{display:block}
-  .mtxt.clip{
+  .mtxt.mcut{
     max-height:calc(6 * 1.56em);overflow:hidden;
     -webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 26px),rgba(0,0,0,0));
     mask-image:linear-gradient(to bottom,#000 calc(100% - 26px),rgba(0,0,0,0));
   }
-  .pmb .mtxt.clip{max-height:calc(6 * 1.6em)}
+  .pmb .mtxt.mcut{max-height:calc(6 * 1.6em)}
   .mfoot{display:flex;justify-content:flex-start;margin-top:7px}
   .mfoot[hidden]{display:none}
   .msg.me .mfoot{justify-content:flex-end}
@@ -846,6 +846,7 @@
   }
   .mmore::after{content:'▾';font-size:8.5px;color:var(--violet-deep);line-height:1}
   .mmore[aria-expanded="true"]::after{content:'▴'}
+  .mmore[hidden]{display:none}
   .mmore:active{transform:scale(.97)}
   .pmb .mfoot{margin-top:5px}
   .pmb .mmore{font-size:10px;padding:3px 9px}
@@ -2279,7 +2280,7 @@
       var long = (Number(w.getAttribute('data-mlen')) > MSG_CLIP_CHARS) ||
                  (Number(w.getAttribute('data-mlines')) > MSG_CLIP_LINES);
       var open = !!(state.openMsg && state.openMsg[key]);
-      if (long && !open) body.classList.add('clip'); else body.classList.remove('clip');
+      if (long && !open) body.classList.add('mcut'); else body.classList.remove('mcut');
       foot.hidden = !long;
       var exp = long && open;
       btn.setAttribute('aria-expanded', exp ? 'true' : 'false');
