@@ -6453,8 +6453,8 @@ window.addEventListener('error', function(e){ window.__errs.push(String(e.messag
 <div id="selftest" style="max-width:1080px;margin:0 auto 18px;padding:0 16px"></div>
 <script>
 /* ===== 검증 하네스: 순수 함수·화면 동작 자가 점검 (#49) ===== */
-window.__errs = [];
-window.addEventListener('error', function(e){ window.__errs.push(String(e.message || e)); });
+window.__errs = window.__errs || [];
+window.addEventListener('error', function(e){ window.__errs.push(String(e.message || e) + ' @' + (e.lineno||0)); });
 window.__selftest = function(){
   var P = window.__office && window.__office.pure;
   var out = [];
