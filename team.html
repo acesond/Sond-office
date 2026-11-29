@@ -487,6 +487,80 @@
   .send[disabled]{filter:grayscale(.4) opacity(.55);box-shadow:none}
   .send .spinner{display:inline-block;animation:spin .9s linear infinite;font-size:14px}
 
+  /* ================= 📎 첨부 ================= */
+  .clip{
+    flex:0 0 auto;width:30px;height:30px;border:0;border-radius:50%;
+    background:#F4F1FF;color:var(--violet-deep);font-size:13.5px;line-height:1;
+    display:grid;place-items:center;margin-bottom:3px;
+    transition:transform .12s, background .12s, box-shadow .12s;
+  }
+  .clip:active{transform:scale(.92);background:#E9E3FF}
+  .clip.on{background:var(--violet);color:#fff;box-shadow:0 3px 10px rgba(108,77,255,.30)}
+  .att{padding:0 1px}
+  .att-list{
+    display:flex;gap:5px;overflow-x:auto;overflow-y:hidden;
+    padding:2px 1px 3px;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  }
+  .att-list::-webkit-scrollbar{display:none}
+  .att-chip{
+    flex:0 0 auto;display:flex;align-items:center;gap:5px;max-width:190px;
+    background:linear-gradient(180deg,#FAF8FF,#F3EEFF);
+    border:1px solid var(--violet-line);border-radius:12px;padding:3px 4px 3px 5px;
+    font-size:10px;font-weight:750;color:#4A3B7A;line-height:1.25;
+  }
+  .att-th,.att-ic{
+    width:26px;height:26px;border-radius:8px;flex:0 0 auto;background:#fff;
+    box-shadow:0 1px 2px rgba(42,33,64,.08);
+  }
+  .att-th{object-fit:cover;display:block}
+  .att-ic{display:grid;place-items:center;font-size:12px}
+  .att-meta{min-width:0;display:flex;flex-direction:column}
+  .att-n{max-width:112px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .att-s{font-size:8.6px;font-weight:700;color:#8A84A3;white-space:nowrap}
+  .att-x{
+    flex:0 0 auto;width:18px;height:18px;border:0;border-radius:50%;
+    background:#fff;color:#8A7FB8;font-size:9px;font-weight:800;line-height:1;
+    display:grid;place-items:center;box-shadow:0 1px 3px rgba(108,77,255,.14);
+  }
+  .att-x:active{background:var(--violet-soft);color:var(--violet-deep)}
+
+  /* 말풍선 안 첨부 — 이미지 썸네일 · 파일 칩 */
+  .bubble .batt{display:flex;flex-wrap:wrap;align-items:flex-start;gap:5px;margin-top:8px;max-width:100%}
+  .bimg{
+    display:inline-flex;flex-direction:column;align-items:stretch;
+    max-width:100%;min-width:0;border-radius:12px;overflow:hidden;
+    border:1px solid var(--line);background:#fff;
+  }
+  .bimg-ph{display:block;width:160px;height:100px;max-width:100%;background:#F1EDFF}
+  .bimg-ph.loaded{width:auto;height:auto;background:#fff}
+  .bimg-wait{display:grid;place-items:center;width:100%;height:100%;font-size:16px;line-height:1;opacity:.55}
+  .bimg img{display:block;width:auto;max-width:100%;height:auto;max-height:200px;object-fit:contain;background:#fff}
+  .bimg-n{
+    display:block;line-height:1.35;padding:3px 7px 4px;font-size:9.4px;font-weight:750;color:#5B576B;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    background:#FBFAFF;border-top:1px solid var(--line2);
+  }
+  .bfile{
+    display:inline-flex;align-items:center;gap:4px;max-width:100%;min-width:0;
+    font-size:10.2px;font-weight:750;line-height:1.35;border-radius:999px;padding:3px 9px;
+    border:1px solid var(--violet-line);background:#F6F2FF;color:var(--violet-ink);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .bfile.miss{background:#FFF6E6;border-color:#F2DFB0;color:#8A5B09}
+
+  /* 이미지 크게 보기 */
+  .lightbox{
+    position:fixed;inset:0;z-index:90;background:rgba(16,13,30,.9);
+    display:grid;place-items:center;padding:16px;
+    animation:fade .16s ease-out;
+  }
+  .lightbox img{max-width:100%;max-height:92vh;border-radius:12px;display:block;object-fit:contain}
+  .lightbox .lb-x{
+    position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;
+    width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.16);
+    color:#fff;font-size:14px;font-weight:800;line-height:1;
+  }
+
   .cmp-hint{
     font-size:9.8px;color:var(--muted2);padding:0 6px;
     display:flex;align-items:center;gap:4px;min-height:12px;
@@ -784,6 +858,9 @@
         <div class="rpb-q" id="replyQuote"></div>
       </div>
     </div>
+    <div class="att" id="attachBar" hidden>
+      <div class="att-list" id="attList" role="list" aria-label="첨부 파일"></div>
+    </div>
     <div class="pill">
       <span class="selchip">
         <select id="selTarget" aria-label="대상 피클">
@@ -802,6 +879,8 @@
           <option value="hotdeal-threads">핫딜</option>
         </select>
       </span>
+      <button class="clip" id="btnAttach" type="button" aria-label="파일 첨부" title="파일 첨부 (이미지·문서·텍스트)">📎</button>
+      <input type="file" id="fileInput" multiple accept="image/*,.txt,.md,.csv,.json,.log,.pdf,.xlsx,.xls,.pptx,.docx" hidden>
       <textarea id="msg" rows="1" placeholder="지시를 입력하세요" aria-label="지시 내용" enterkeyhint="enter"></textarea>
       <button class="send" id="btnSend" aria-label="전송">↑</button>
     </div>
@@ -822,6 +901,12 @@
 
 <div class="toastwrap" id="toastWrap" aria-live="polite" aria-atomic="false"></div>
 
+<!-- ── 이미지 크게 보기 ── -->
+<div class="lightbox" id="lightbox" hidden>
+  <button class="lb-x" id="lbClose" type="button" aria-label="닫기">✕</button>
+  <img id="lbImg" alt="첨부 이미지">
+</div>
+
 <script>
 (function(){
   'use strict';
@@ -837,6 +922,13 @@
   var TS_KEY    = 'pickle_team_last_sync';
   var PREF_KEY  = 'pickle_team_prefs';
   var CLEAR_KEY = 'pickle_team_cleared_at';
+
+  /* 📎 첨부파일 */
+  var ATT_MAX        = 5;                       // 한 번에 최대 5개
+  var ATT_MAX_BYTES  = 10 * 1024 * 1024;        // 파일당 10MB
+  var ATT_TEXT_LIMIT = 8000;                    // 텍스트 파일 본문 제한
+  var ATT_TEXT_EXT   = ['txt','md','markdown','csv','tsv','json','jsonl','log','yml','yaml','xml','html','htm','css','js','ts','py','sh','ini','conf','cfg','sql'];
+  var UPLOAD_NEED_MSG = '이미지 업로드는 GitHub 토큰에 Contents: Read and write 권한이 필요해요 (텍스트/문서 파일은 바로 첨부 가능)';
 
   var PEOPLE = {
     sonseonghun1: {
@@ -923,6 +1015,7 @@
     loading: false,
     filter: null,
     reply: null,
+    atts: [],
     conn: 'snapshot',
     items: [],
     localItems: [],
@@ -1487,15 +1580,18 @@
     var byNum = {};
     (issues || []).forEach(function(i){
       byNum[String(i.number)] = i;
+      var iEx = extractAtts(i.body);
       items.push({
         kind:'me', who:'sonseonghun1', t:i.created_at, live:!!live,
-        ref:i.number, full:i.title, text:issueSay(i), closed:closedOfIssue(i)
+        ref:i.number, full:i.title, atts:iEx.atts,
+        text:issueSay({body: iEx.body, title: i.title}), closed:closedOfIssue(i)
       });
     });
     (comments || []).forEach(function(cm){
       var num = commentIssueNo(cm);
       var iss = num ? (byNum[num] || null) : null;
-      var body = String((cm && cm.body) || '');
+      var cmEx = extractAtts(cm && cm.body);
+      var body = cmEx.body;
       // ↩ 답장으로 성훈님이 단 댓글 → 성훈님 말풍선으로 이어 붙인다
       if (USER_REPLY_RE.test(body)){
         var utext = plainFromMd(body.replace(USER_REPLY_RE, '')).trim();
@@ -1503,16 +1599,16 @@
         items.push({
           kind:'me', who:'sonseonghun1', t:cm.created_at, live:!!live,
           ref: num ? Number(num) : 0,
-          full: iss ? iss.title : '',
+          full: iss ? iss.title : '', atts: cmEx.atts,
           text: utext, closed: closedOfIssue(iss)
         });
         return;
       }
-      var text = commentSay(cm.body);
-      if (!text) return;
+      var text = commentSay(cmEx.body);
+      if (!text && !cmEx.atts.length) return;
       items.push({
         kind:'msg', who:whoFromComment(cm.body, iss), t:cm.created_at, live:!!live,
-        mark: markOfComment(cm.body),
+        mark: markOfComment(cm.body), atts: cmEx.atts,
         text: text,
         tag: num ? {n:Number(num), title: iss ? stripHead(iss.title) : '', closed: closedOfIssue(iss)} : null
       });
@@ -1712,6 +1808,7 @@
                   '</div>'
                 : '') +
               bubbleText(it.text) +
+              attsHTML(it) +
               (it.chips && it.chips.length
                 ? '<div class="chips">' + it.chips.map(chipHTML).join('') + '</div>'
                 : '') +
@@ -1726,6 +1823,7 @@
             '<div class="who"><b>성훈님</b><span class="t">' + esc(fmtTime(it.t)) + '</span>' +
               (it.live ? '<span class="h">· 실시간</span>' : '') + '</div>' +
             '<div class="bubble" title="' + esc(it.full || '') + '">' + bubbleText(it.text) +
+              attsHTML(it) +
               (it.chips && it.chips.length
                 ? '<div class="chips">' + it.chips.map(chipHTML).join('') + '</div>'
                 : '') +
@@ -1739,6 +1837,7 @@
 
     tl.innerHTML = out.join('');
     renderFilterBar();
+    hydrateAttImages();
     if (stick) scrollBottom(true);
   }
 
@@ -1832,6 +1931,14 @@
   function renderHint(){
     var hint = $('cmpHint');
     if (!hint) return;
+    if (state.atts && state.atts.length){
+      hint.classList.remove('multi');
+      hint.innerHTML = '<b>📎 ' + state.atts.length + '개</b> 첨부 · ' +
+        (state.reply
+          ? '#' + esc(state.reply.n) + ' 답장에 함께 올라갑니다'
+          : '전송하면 이슈 본문에 함께 실립니다');
+      return;
+    }
     if (state.reply){
       hint.classList.remove('multi');
       hint.innerHTML = '<b>↩ #' + esc(state.reply.n) + '</b> 답장 · 새 이슈 없이 이 이슈에 댓글로 달립니다' +
@@ -2346,6 +2453,336 @@
   }
 
   /* =========================================================
+     📎 첨부파일 — 고르기 · 미리보기 칩 · 이슈 본문/댓글에 싣기
+     ========================================================= */
+  function fmtSize(n){
+    n = Number(n) || 0;
+    if (n < 1024) return n + ' B';
+    if (n < 1024 * 1024) return (n / 1024).toFixed(n < 10240 ? 1 : 0) + ' KB';
+    return (n / (1024 * 1024)).toFixed(1) + ' MB';
+  }
+  function extOf(name){
+    var m = /\.([A-Za-z0-9]+)$/.exec(String(name || ''));
+    return m ? m[1].toLowerCase() : '';
+  }
+  function kindOfFile(file){
+    var ext = extOf(file.name);
+    if (/^image\//.test(file.type || '') || /^(png|jpe?g|gif|webp|bmp|svg|heic|heif|avif)$/.test(ext)) return 'image';
+    if (/^text\//.test(file.type || '') || ATT_TEXT_EXT.indexOf(ext) >= 0) return 'text';
+    return 'doc';
+  }
+  function attIcon(a){
+    var ext = extOf(a.name);
+    if (a.kind === 'image') return '📷';
+    if (a.kind === 'text') return '📄';
+    if (ext === 'pdf') return '📕';
+    if (/^(xlsx?|csv|tsv)$/.test(ext)) return '📊';
+    if (/^(pptx?)$/.test(ext)) return '📽';
+    if (/^(docx?)$/.test(ext)) return '📝';
+    return '📎';
+  }
+  function safePathName(name){
+    var base = String(name || 'file').split(/[\\\/]/).pop();
+    var ext  = extOf(base);
+    var stem = base.replace(/\.[^.]*$/, '').replace(/[^A-Za-z0-9._-]+/g, '_').replace(/^[._-]+|_+$/g, '').slice(0, 60);
+    if (!stem) stem = 'file';
+    return ext ? (stem + '.' + ext) : stem;
+  }
+  function readFileText(file){
+    return new Promise(function(resolve){
+      try {
+        var r = new FileReader();
+        r.onload  = function(){ resolve({ok:true, text:String(r.result || '')}); };
+        r.onerror = function(){ resolve({ok:false}); };
+        r.readAsText(file);
+      } catch(e){ resolve({ok:false}); }
+    });
+  }
+  function readFileData(file){
+    return new Promise(function(resolve){
+      try {
+        var r = new FileReader();
+        r.onload  = function(){ resolve({ok:true, data:String(r.result || '')}); };
+        r.onerror = function(){ resolve({ok:false}); };
+        r.readAsDataURL(file);
+      } catch(e){ resolve({ok:false}); }
+    });
+  }
+
+  function addFiles(files){
+    var list = Array.prototype.slice.call(files || []);
+    if (!list.length) return;
+    var over = 0;
+    list.forEach(function(f){
+      if (state.atts.length >= ATT_MAX){ over++; return; }
+      if (f.size > ATT_MAX_BYTES){ toast('“' + f.name + '”은 10MB가 넘어 첨부할 수 없어요', 'err'); return; }
+      var dup = state.atts.some(function(x){ return x.name === f.name && x.size === f.size; });
+      if (dup) return;
+      var a = {
+        id: 'att' + Date.now() + Math.random().toString(36).slice(2, 7),
+        name: f.name, size: f.size, type: f.type || '',
+        kind: kindOfFile(f), text: null, data: null, thumb: '', readFail: false
+      };
+      a.ready = (a.kind === 'text')
+        ? readFileText(f).then(function(r){ a.text = r.ok ? r.text : null; a.readFail = !r.ok; })
+        : readFileData(f).then(function(r){ a.data = r.ok ? r.data : null; a.readFail = !r.ok; });
+      if (a.kind === 'image'){
+        try { a.thumb = URL.createObjectURL(f); } catch(e){ a.thumb = ''; }
+      }
+      state.atts.push(a);
+    });
+    if (over) toast('첨부는 한 번에 ' + ATT_MAX + '개까지 가능해요', 'err');
+    renderAttach();
+  }
+
+  function renderAttach(){
+    var bar  = $('attachBar');
+    var list = $('attList');
+    var clip = $('btnAttach');
+    if (!bar || !list) return;
+    if (!state.atts.length){
+      bar.hidden = true;
+      list.innerHTML = '';
+      if (clip) clip.classList.remove('on');
+      renderHint();
+      return;
+    }
+    bar.hidden = false;
+    if (clip) clip.classList.add('on');
+    list.innerHTML = state.atts.map(function(a){
+      var thumb = a.thumb
+        ? '<img class="att-th" src="' + esc(a.thumb) + '" alt="">'
+        : '<span class="att-ic" aria-hidden="true">' + esc(attIcon(a)) + '</span>';
+      return '<div class="att-chip" role="listitem">' + thumb +
+        '<span class="att-meta">' +
+          '<span class="att-n" title="' + esc(a.name) + '">' + esc(a.name) + '</span>' +
+          '<span class="att-s">' + esc(fmtSize(a.size)) + '</span>' +
+        '</span>' +
+        '<button class="att-x" type="button" data-att="' + esc(a.id) + '" aria-label="' + esc(a.name) + ' 첨부 제거">✕</button>' +
+      '</div>';
+    }).join('');
+    renderHint();
+  }
+
+  function removeAtt(id){
+    var idx = -1;
+    state.atts.forEach(function(a, i){ if (a.id === id) idx = i; });
+    if (idx < 0) return;
+    var a = state.atts[idx];
+    if (a && a.thumb){ try { URL.revokeObjectURL(a.thumb); } catch(e){} }
+    state.atts.splice(idx, 1);
+    renderAttach();
+  }
+
+  function clearAttach(){
+    state.atts.forEach(function(a){ if (a.thumb){ try { URL.revokeObjectURL(a.thumb); } catch(e){} } });
+    state.atts = [];
+    renderAttach();
+  }
+
+  /* 텍스트 파일 → 코드블록으로 감싼 <details> (8,000자에서 자름) */
+  function textAttachmentMd(a){
+    var body = (a.text == null)
+      ? '(본문을 읽지 못했습니다 · ' + a.name + ')'
+      : String(a.text).replace(/\r\n/g, '\n');
+    var cut = false;
+    if (body.length > ATT_TEXT_LIMIT){ body = body.slice(0, ATT_TEXT_LIMIT); cut = true; }
+    var fence = '```';
+    while (body.indexOf(fence) >= 0) fence += '`';
+    return '<details><summary>📎 ' + a.name + ' (' + fmtSize(a.size) + ')</summary>\n\n' +
+      fence + 'text\n' + body + (cut ? '\n… (8,000자에서 잘림)' : '') + '\n' + fence + '\n\n</details>';
+  }
+
+  /* 이미지·문서 → attachments/YYYY-MM-DD/<ts>-<name> 로 저장소에 올린다 */
+  function uploadAttachment(a){
+    if (!state.token) return Promise.resolve({ok:false, status:0, reason:'no-token'});
+    if (!a.data)      return Promise.resolve({ok:false, status:0, reason:'no-data'});
+    var base64 = String(a.data).replace(/^data:[^,]*,/, '').replace(/\s+/g, '');
+    var d = new Date();
+    var p = kstParts(d);
+    var day = p.year + '-' + p.month + '-' + p.day;
+    var path = 'attachments/' + day + '/' + d.getTime() + '-' +
+      Math.random().toString(36).slice(2, 6) + '-' + safePathName(a.name);
+    var enc = path.split('/').map(encodeURIComponent).join('/');
+    return gh('/repos/' + REPO + '/contents/' + enc, {
+      method: 'PUT',
+      body: {message: '📎 첨부: ' + a.name + ' (대장 웹앱)', content: base64, branch: 'main'}
+    }).then(function(res){
+      return {
+        ok: true,
+        raw: 'https://raw.githubusercontent.com/' + REPO + '/main/' + enc,
+        html: (res && res.content && res.content.html_url) || ''
+      };
+    }, function(e){
+      return {ok:false, status:(e && e.status) || 0, reason:(e && e.message) || 'upload-failed'};
+    });
+  }
+
+  /* 첨부 → 이슈 본문/댓글에 실릴 마크다운. 올리지 못해도 메타정보는 남긴다. */
+  function attachmentBlock(atts){
+    if (!atts || !atts.length) return Promise.resolve({block:'', fails:0, okCount:0});
+    var waits = atts.map(function(a){ return a.ready || Promise.resolve(); });
+    return Promise.all(waits).then(function(){
+      return Promise.all(atts.map(function(a){
+        if (a.kind === 'text') return Promise.resolve(textAttachmentMd(a));
+        return uploadAttachment(a).then(function(r){
+          var nm = String(a.name).replace(/[\[\]\n]/g, ' ');
+          if (r.ok){
+            return (a.kind === 'image')
+              ? '![' + nm + '](' + r.raw + ')'
+              : '[📎 ' + nm + ' (' + fmtSize(a.size) + ')](' + r.raw + ')';
+          }
+          return '> 📎 ' + nm + ' (' + fmtSize(a.size) + ') — 업로드 실패: GitHub 토큰에 `Contents: Read and write` 권한이 필요합니다.';
+        });
+      }));
+    }).then(function(lines){
+      var fails = lines.filter(function(l){ return l.indexOf('업로드 실패') >= 0; }).length;
+      return {block: lines.join('\n\n'), fails: fails, okCount: lines.length - fails};
+    });
+  }
+
+  /* 본문에 실린 첨부(<details>·이미지·파일 링크)를 뽑아 말풍선에 따로 그린다 */
+  var ATT_DETAILS_RE = /<details\b[^>]*>\s*<summary>([\s\S]*?)<\/summary>[\s\S]*?<\/details>/gi;
+  var ATT_IMG_RE     = /!\[([^\]\n]*)\]\(\s*(https?:\/\/[^)\s]+)\s*\)/g;
+  var ATT_LINK_RE    = /\[📎\s*([^\]\n]+)\]\(\s*(https?:\/\/[^)\s]+)\s*\)/g;
+  var ATT_NOTE_RE    = /^[ \t]*>[ \t]*📎[ \t]*(.+)$/gm;
+  var ATT_IMG_CACHE  = {};   // 저장소 경로 → blob URL
+
+  function splitLabel(label){
+    var s = String(label || '').replace(/^📎\s*/, '').replace(/^⚠\s*/, '').trim();
+    var m = /^(.*?)\s*\(([^)]+)\)\s*$/.exec(s);
+    return m ? {name:m[1], size:m[2]} : {name:s, size:''};
+  }
+  function extractAtts(body){
+    var b = String(body || '');
+    var atts = [];
+    b = b.replace(ATT_DETAILS_RE, function(m, sum){
+      var lb = splitLabel(sum);
+      if (lb.name) atts.push({kind:'file', name:lb.name, size:lb.size});
+      return '';
+    });
+    b = b.replace(ATT_IMG_RE, function(m, alt, url){
+      atts.push({kind:'img', name:(alt || '이미지'), url:url});
+      return '';
+    });
+    b = b.replace(ATT_LINK_RE, function(m, label, url){
+      var lb = splitLabel(label);
+      atts.push({kind:'doc', name:(lb.name || label), size:lb.size, url:url});
+      return '';
+    });
+    b = b.replace(ATT_NOTE_RE, function(m, rest){
+      var lb = splitLabel(String(rest).split('—')[0]);
+      atts.push({kind:'file', name:(lb.name || String(rest).trim()), size:lb.size, miss:true});
+      return '';
+    });
+    return {body:b, atts:atts};
+  }
+
+  function pathFromRaw(url){
+    var s = String(url || '');
+    var m = /^https?:\/\/raw\.githubusercontent\.com\/[^\/]+\/[^\/]+\/[^\/]+\/(.+)$/.exec(s);
+    if (!m) m = /^https?:\/\/github\.com\/[^\/]+\/[^\/]+\/raw\/[^\/]+\/(.+)$/.exec(s);
+    if (!m) return '';
+    try { return decodeURIComponent(m[1]); } catch(e){ return m[1]; }
+  }
+  function blobPageUrl(url){
+    var p = pathFromRaw(url);
+    return p ? ('https://github.com/' + REPO + '/blob/main/' + p.split('/').map(encodeURIComponent).join('/')) : url;
+  }
+  function ghBlob(path){
+    if (!state.token || !path) return Promise.reject(new Error('no-token'));
+    var enc = path.split('/').map(encodeURIComponent).join('/');
+    return fetch(API + '/repos/' + REPO + '/contents/' + enc, {
+      headers: {
+        'Accept': 'application/vnd.github.raw',
+        'X-GitHub-Api-Version': '2022-11-28',
+        'Authorization': 'Bearer ' + state.token
+      }
+    }).then(function(res){
+      if (!res.ok){
+        var err = new Error('HTTP ' + res.status);
+        err.status = res.status;
+        throw err;
+      }
+      return res.blob();
+    });
+  }
+  function fillAttImg(ph, src, alt, fallback){
+    var img = document.createElement('img');
+    img.alt = alt || '';
+    img.loading = 'lazy';
+    img.src = src;
+    if (fallback && fallback !== src){
+      img.addEventListener('error', function(){
+        if (img.getAttribute('src') !== fallback) img.src = fallback;
+      }, {once:true});
+    }
+    ph.innerHTML = '';
+    ph.classList.add('loaded');
+    ph.appendChild(img);
+  }
+  /* 비공개 저장소라 raw URL을 그대로 쓰면 깨진다 → 토큰으로 받아 blob URL로 바꿔 그린다 */
+  function hydrateAttImages(){
+    var tl = $('timeline');
+    if (!tl) return;
+    var nodes = tl.querySelectorAll('.bimg-ph[data-imgpath]');
+    Array.prototype.forEach.call(nodes, function(ph){
+      if (ph.getAttribute('data-done')) return;
+      ph.setAttribute('data-done', '1');
+      var path = ph.getAttribute('data-imgpath') || '';
+      var raw  = ph.getAttribute('data-imgurl') || '';
+      var alt  = ph.getAttribute('data-alt') || '';
+      if (ATT_IMG_CACHE[path]){ fillAttImg(ph, ATT_IMG_CACHE[path], alt, raw); return; }
+      if (!path || !state.token){ fillAttImg(ph, raw, alt, ''); return; }
+      ghBlob(path).then(function(blob){
+        var u = '';
+        try { u = URL.createObjectURL(blob); } catch(e){ u = ''; }
+        if (u) ATT_IMG_CACHE[path] = u;
+        fillAttImg(ph, u || raw, alt, raw);
+      }, function(){ fillAttImg(ph, raw, alt, ''); });
+    });
+  }
+  function attsHTML(it){
+    if (!it.atts || !it.atts.length) return '';
+    var n = issueNoOf(it);
+    var issueUrl = n ? (REPO_URL + '/issues/' + n) : '';
+    var out = it.atts.map(function(a){
+      if (a.kind === 'img'){
+        var p = pathFromRaw(a.url);
+        var inner = p
+          ? '<span class="bimg-ph" data-imgpath="' + esc(p) + '" data-imgurl="' + esc(a.url) +
+            '" data-alt="' + esc(a.name) + '"><span class="bimg-wait" aria-hidden="true">📷</span></span>'
+          : '<img src="' + esc(a.url) + '" alt="' + esc(a.name) + '" loading="lazy">';
+        return '<a class="bimg" href="' + esc(blobPageUrl(a.url)) + '" target="_blank" rel="noopener" ' +
+          'title="' + esc(a.name) + ' · 크게 보기">' + inner +
+          '<span class="bimg-n">📷 ' + esc(a.name) + '</span></a>';
+      }
+      var href = a.url || issueUrl;
+      var cls  = 'bfile' + (a.miss ? ' miss' : '');
+      var txt  = (a.miss ? '⚠ ' : '📎 ') + esc(a.name) + (a.size ? ' · ' + esc(a.size) : '');
+      if (!href) return '<span class="' + cls + '">' + txt + '</span>';
+      return '<a class="' + cls + '" href="' + esc(href) + '" target="_blank" rel="noopener" title="' +
+        (a.url ? '첨부 크게 보기' : '이슈에서 원문 보기') + '">' + txt + '</a>';
+    });
+    return '<div class="batt">' + out.join('') + '</div>';
+  }
+
+  function openLightbox(src){
+    var lb = $('lightbox');
+    var im = $('lbImg');
+    if (!lb || !im || !src) return;
+    im.src = src;
+    lb.hidden = false;
+  }
+  function closeLightbox(){
+    var lb = $('lightbox');
+    var im = $('lbImg');
+    if (!lb) return;
+    lb.hidden = true;
+    if (im) im.removeAttribute('src');
+  }
+
+  /* =========================================================
      ↩ 답장 — 말풍선이 연결된 이슈(#N)에 그대로 댓글 달기
      ========================================================= */
   function issueNoOf(it){
@@ -2413,12 +2850,14 @@
     var r = state.reply;
     if (!r) return;
     var text = $('msg').value.trim();
-    if (!text){ toast('답장 내용을 입력해 주세요'); $('msg').focus(); return; }
+    var atts = state.atts.slice();
+    if (!text && !atts.length){ toast('답장 내용이나 첨부할 파일을 넣어 주세요'); $('msg').focus(); return; }
     if (!state.token){
       toast('GitHub 토큰을 연결하면 이슈에 바로 답장할 수 있어요');
       openToken();
       return;
     }
+    if (!text) text = '📎 첨부파일 ' + atts.length + '개 — ' + atts.map(function(a){ return a.name; }).join(', ');
 
     var n = r.n;
     var btn = $('btnSend');
@@ -2445,10 +2884,13 @@
         .then(function(){ return {ok:true}; }, function(e){ return {ok:false, e:e}; });
     }
 
-    reopenP.then(function(re){
+    Promise.all([attachmentBlock(atts), reopenP]).then(function(all){
+      var prep = all[0] || {block:'', fails:0};
+      if (prep.fails) toast(UPLOAD_NEED_MSG, 'err');
+      var cmBody = '[성훈님 답장] ' + text + (prep.block ? '\n\n' + prep.block : '');
       return gh('/repos/' + REPO + '/issues/' + n + '/comments',
-        {method:'POST', body:{body:'[성훈님 답장] ' + text}})
-        .then(function(cm){ return {cm:cm, re:re}; });
+        {method:'POST', body:{body: cmBody}})
+        .then(function(cm){ return {cm:cm, re:all[1], prep:prep}; });
     }).then(function(res){
       var reopened = !!(res.re && res.re.ok);
       var reopenFail = !!(res.re && !res.re.ok);
@@ -2457,6 +2899,7 @@
       renderReplyBar();
       $('msg').value = '';
       autoGrow();
+      clearAttach();
 
       // 보낸 답장을 바로 타임라인에 이어 붙인다
       if (state.live){
@@ -2475,7 +2918,8 @@
         render();
         renderMembers();
       } else {
-        var me = {kind:'me', who:'sonseonghun1', t:nowISO(), text:text, ref:n, full:''};
+        var me = {kind:'me', who:'sonseonghun1', t:nowISO(), text:text, ref:n, full:'',
+          atts: (res.prep && res.prep.block) ? extractAtts(res.prep.block).atts : null};
         state.localItems.push(me);
         state.items.push(me);
         render();
@@ -2483,6 +2927,7 @@
       scrollBottom(true);
 
       var okMsg = '✅ #' + n + '에 답장을 등록했습니다';
+      if (atts.length) okMsg += ' · 📎 ' + atts.length + '개';
       if (reopened) okMsg += ' · 완료 이슈를 다시 열었습니다';
       if (reopenFail) okMsg += ' · 이슈 다시 열기는 실패했어요';
       toast(okMsg, reopenFail ? 'err' : 'ok');
@@ -2506,7 +2951,7 @@
   /* =========================================================
      이슈 만들기
      ========================================================= */
-  function composePayload(text, target, project){
+  function composePayload(text, target, project, attBlock){
     if (target === 'auto') target = autoPick().key;
     var firstLine = (text.split('\n')[0] || '').trim();
     var shortTitle = firstLine.length > 56 ? firstLine.slice(0, 56) + '…' : firstLine;
@@ -2525,6 +2970,7 @@
 
     var body =
       '## 무엇을\n\n' + text + '\n\n' +
+      (attBlock ? ('## 📎 첨부\n\n' + attBlock + '\n\n') : '') +
       '## 요청 정보\n\n' +
       '| 항목 | 값 |\n|---|---|\n' +
       '| 담당 | ' + who + ' |\n' +
@@ -2546,30 +2992,41 @@
     var autoInfo = (sel === 'auto') ? autoPick() : null;
     var target = autoInfo ? autoInfo.key : sel;
     var project = $('selProject').value;
+    var atts = state.atts.slice();
 
-    if (!text){ toast('지시 내용을 입력해 주세요'); $('msg').focus(); return; }
+    if (!text && !atts.length){ toast('지시 내용이나 첨부할 파일을 넣어 주세요'); $('msg').focus(); return; }
+    // 메시지 없이 첨부만 보내면 파일명으로 제목을 만든다
+    if (!text) text = '📎 첨부파일 ' + atts.length + '개 — ' + atts.map(function(a){ return a.name; }).join(', ');
+
     if (!state.token){
       toast('GitHub 토큰을 연결하면 바로 이슈로 올릴 수 있어요');
-      openDraft(text, target, project, null, autoInfo);
+      if (atts.some(function(a){ return a.kind !== 'text'; })) toast(UPLOAD_NEED_MSG, 'err');
+      var list = atts.map(function(a){ return '📎 ' + a.name + ' (' + fmtSize(a.size) + ')'; }).join('\n');
+      openDraft(text + (list ? '\n\n' + list + '\n(첨부 파일은 토큰 연결 후 웹앱에서 함께 올려 주세요)' : ''),
+        target, project, null, autoInfo);
       return;
     }
 
-    var payload = composePayload(text, target, project);
     var btn = $('btnSend');
     btn.disabled = true;
     btn.innerHTML = '<span class="spinner">↻</span>';
 
-    gh('/repos/' + REPO + '/issues', {method:'POST', body: payload})
+    attachmentBlock(atts).then(function(prep){
+      if (prep.fails) toast(UPLOAD_NEED_MSG, 'err');
+      var payload = composePayload(text, target, project, prep.block);
+      return gh('/repos/' + REPO + '/issues', {method:'POST', body: payload})
       .then(function(issue){
         state.renderedIssues[issue.number] = 1;
-        addSent(text, target, project, issue, autoInfo);
+        addSent(text, target, project, issue, autoInfo, prep.block);
         $('msg').value = '';
         autoGrow();
+        clearAttach();
         toast('✅ ' + (autoInfo ? '자동 배정 → ' + PEOPLE[target].name + ' · ' : '') +
-          (target === 'all' ? '[공용] ' : TARGET_LABEL[target] + ' ') + '이슈 #' + issue.number + ' 생성 완료', 'ok');
+          (target === 'all' ? '[공용] ' : TARGET_LABEL[target] + ' ') + '이슈 #' + issue.number + ' 생성 완료' +
+          (atts.length ? ' · 📎 ' + atts.length + '개' : ''), 'ok');
         loadLive(true);
-      })
-      .catch(function(e){
+      });
+    }).catch(function(e){
         var m = '이슈 생성 실패';
         if (e.status === 401) m = '토큰이 유효하지 않습니다. 🔑에서 다시 설정해 주세요.';
         else if (e.status === 403) m = '권한 또는 호출 한도 문제입니다(403). 토큰 권한에 Issues 쓰기가 있는지 확인해 주세요.';
@@ -2585,12 +3042,13 @@
       });
   }
 
-  function addSent(text, target, project, issue, autoInfo){
+  function addSent(text, target, project, issue, autoInfo, attBlock){
     var t = nowISO();
     // 방금 보낸 지시는 성훈님 말풍선 하나로만 남긴다 (이슈 카드·접수 카드 없음)
     // 실시간 동기화에서 같은 이슈가 확인되면 이 반향 말풍선은 접힌다
     var me = {
       kind:'me', t:t, text:text, echoOf:issue.number, ref:issue.number, full:issue.title || '',
+      atts: attBlock ? extractAtts(attBlock).atts : null,
       chips:[{type:'issue', n:issue.number, title:'올라감'}]
     };
     state.localItems.push(me);
@@ -2641,6 +3099,21 @@
   });
 
   $('btnSend').addEventListener('click', sendInstruction);
+
+  // 📎 첨부 — 파일 고르기 · 미리보기 칩 제거
+  $('btnAttach').addEventListener('click', function(){ $('fileInput').click(); });
+  $('fileInput').addEventListener('change', function(e){
+    addFiles(e.target.files);
+    e.target.value = '';
+  });
+  $('attList').addEventListener('click', function(e){
+    var x = e.target.closest('[data-att]');
+    if (x) removeAtt(x.getAttribute('data-att'));
+  });
+  $('lbClose').addEventListener('click', closeLightbox);
+  $('lightbox').addEventListener('click', function(e){
+    if (e.target === $('lightbox')) closeLightbox();
+  });
   $('replyCancel').addEventListener('click', function(){ cancelReply(false); });
 
   $('selTarget').addEventListener('change', function(){
@@ -2786,12 +3259,18 @@
   // Esc — 시트를 열었으면 시트를, 아니면 답장 모드를 닫는다
   document.addEventListener('keydown', function(e){
     if (e.key !== 'Escape') return;
+    if (!$('lightbox').hidden){ closeLightbox(); return; }
     if (!$('sheet').hidden){ closeSheet(); return; }
     if (state.reply) cancelReply(false);
   });
 
   // 타임라인 안의 안내 카드 버튼 위임
   $('timeline').addEventListener('click', function(e){
+    var bi = e.target.closest('.bimg');
+    if (bi){
+      var im = bi.querySelector('img');
+      if (im && im.src){ e.preventDefault(); openLightbox(im.src); return; }
+    }
     var rp = e.target.closest('[data-reply]');
     if (rp){
       var rmi = Number(rp.getAttribute('data-reply'));
