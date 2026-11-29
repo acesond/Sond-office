@@ -541,6 +541,114 @@
   }
   .who-chip.on{color:var(--teal-ink);border-color:#a9e2d7;background:var(--teal-soft)}
 
+  /* ---------- 📅 날짜 탭 · 전체 기간 검색 (단체회의) ---------- */
+  .daybar{
+    display:flex;align-items:center;gap:4px;padding:8px 13px 6px;
+    border-bottom:1px solid var(--line);background:#fff;min-width:0;
+  }
+  .dtabs{
+    flex:1 1 auto;min-width:0;display:flex;gap:5px;
+    overflow-x:auto;overflow-y:hidden;padding:1px 1px 2px;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  }
+  .dtabs::-webkit-scrollbar{display:none}
+  .dtab{
+    flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;
+    border:1px solid var(--line2);background:#fff;color:var(--muted);
+    border-radius:999px;padding:5px 10px;font-size:11px;font-weight:800;letter-spacing:-.01em;
+    line-height:1.3;white-space:nowrap;box-shadow:0 1px 1px rgba(28,27,34,.03);
+    transition:background .12s, color .12s, border-color .12s;
+  }
+  .dtab b{font-size:9.2px;font-weight:900;color:#8b93a7;background:#eef2f9;border-radius:999px;padding:0 4px;line-height:1.5}
+  .dtab.on{background:var(--violet);border-color:var(--violet);color:#fff;box-shadow:0 3px 10px rgba(98,80,200,.24)}
+  .dtab.on b{background:rgba(255,255,255,.24);color:#fff}
+  .dtab.today:not(.on){border-color:#c9bff2;color:#4b3aa0;background:#f7f4ff}
+  .dtab:active{transform:scale(.97)}
+  .dside{flex:0 0 auto;display:flex;gap:3px}
+  .dbtn{
+    width:30px;height:30px;border:1px solid var(--line);background:#fff;
+    border-radius:10px;font-size:12.5px;line-height:1;color:var(--muted);
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 1px 2px rgba(28,27,34,.04);transition:background .12s, border-color .12s;
+  }
+  .dbtn.on{background:var(--violet);border-color:var(--violet);color:#fff}
+  .dbtn:active{transform:scale(.94)}
+  .sbar{
+    display:flex;align-items:center;gap:6px;min-width:0;
+    margin:8px 13px 0;padding:5px 6px 5px 10px;
+    background:#fff;border:1px solid #c9bff2;border-radius:13px;
+    box-shadow:0 2px 10px rgba(98,80,200,.08);
+  }
+  .sbar .si{flex:0 0 auto;font-size:12px;opacity:.72}
+  .sbar input{
+    flex:1 1 auto;min-width:0;border:0;background:transparent;outline:none;
+    font-size:13px;font-weight:600;color:var(--text);padding:3px 0;
+  }
+  .sbar input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+  .sbar .sx{
+    flex:0 0 auto;border:0;background:#f1eef9;color:var(--muted);border-radius:8px;
+    padding:5px 8px;font-size:10.4px;font-weight:800;line-height:1.25;white-space:nowrap;
+  }
+  .sbar .scope{
+    flex:0 0 auto;border:1px solid var(--line2);background:#fff;color:var(--muted);
+    border-radius:999px;padding:4px 8px;font-size:10.2px;font-weight:800;line-height:1.3;white-space:nowrap;
+  }
+  .sbar .scope.on{background:var(--violet-soft);border-color:#c9bff2;color:#4b3aa0}
+  .dhead{
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+    background:linear-gradient(135deg,#f7f4ff,#fff);
+    border:1px solid #e2daf8;border-radius:14px;padding:7px 9px 7px 11px;
+    box-shadow:0 2px 10px rgba(98,80,200,.06);
+  }
+  .dhead .dh-l{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;gap:1px}
+  .dhead .dh-l b{font-size:12.3px;font-weight:900;color:#4b3aa0;letter-spacing:-.02em}
+  .dhead .dh-l span{font-size:10.1px;font-weight:700;color:var(--muted2)}
+  .dhead .dh-r{flex:0 0 auto;display:flex;gap:4px;flex-wrap:wrap}
+  .dhead .dh-r button{
+    border:1px solid #e2daf8;background:#fff;color:#4b3aa0;border-radius:9px;
+    padding:4px 8px;font-size:10.1px;font-weight:800;line-height:1.35;white-space:nowrap;
+  }
+  .dhead .dh-r button:disabled{opacity:.35}
+  .dhead .dh-r button:active:not(:disabled){background:var(--violet-soft)}
+  .daysplit{
+    display:flex;align-items:center;gap:6px;margin:2px 0;
+    font-size:10.4px;font-weight:800;color:var(--muted);
+  }
+  .daysplit::before,.daysplit::after{content:"";flex:1 1 auto;height:1px;background:var(--line2)}
+  .daysplit em{font-style:normal;font-size:9.2px;font-weight:900;color:#fff;background:#b9b1cf;border-radius:999px;padding:1px 5px}
+  .daysplit.today{color:#4b3aa0}
+  .daysplit.today em{background:var(--violet)}
+  .sres-h{display:flex;align-items:baseline;gap:6px;padding:2px 3px 1px;font-size:11px;color:var(--muted2);font-weight:700}
+  .sres-h b{font-size:12px;font-weight:900;color:#4b3aa0;letter-spacing:-.02em}
+  .sres-h .sp{margin-left:auto;font-size:10px;font-weight:800;color:#a0a8ba}
+  .sres{
+    display:flex;flex-direction:column;gap:3px;text-align:left;width:100%;min-width:0;
+    background:#fff;border:1px solid var(--line2);border-radius:14px;
+    padding:8px 11px 9px;box-shadow:0 1px 3px rgba(28,27,34,.04);
+  }
+  .sres:active{background:#f8f6ff;border-color:#c9bff2}
+  .sr-top{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:10.2px;font-weight:800;color:var(--muted2)}
+  .sr-top .sr-who{color:#1e293b;font-weight:900;font-size:11px}
+  .sr-top .sr-t{color:#a0a8ba;font-weight:700}
+  .sr-top .sr-room{background:#f2eeff;color:#4b3aa0;border-radius:6px;padding:0 5px}
+  .sr-top .sr-day{background:#f4f7fc;color:var(--muted);border-radius:6px;padding:0 5px}
+  .sr-x{font-size:12.5px;line-height:1.55;color:#1e293b;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+  mark.mhl{background:#fff0b8;color:#5a4100;border-radius:3px;padding:0 1px;font-weight:800}
+  .msg.hl .bubble{outline:2px solid rgba(98,80,200,.55);outline-offset:1px}
+  .dayrow{
+    display:flex;flex-direction:column;gap:2px;width:100%;min-width:0;text-align:left;
+    background:#fff;border:1px solid var(--line2);border-radius:14px;
+    padding:9px 12px;margin-bottom:6px;
+  }
+  .dayrow:active{background:#f8f6ff;border-color:#c9bff2}
+  .dayrow .dr-d{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.4px;font-weight:900;color:#1e293b}
+  .dayrow .dr-d em{font-style:normal;font-size:9.4px;font-weight:900;color:#fff;background:var(--violet);border-radius:999px;padding:1px 6px}
+  .dayrow .dr-m{font-size:10.3px;font-weight:700;color:var(--muted2)}
+  .dayrow .dr-x{font-size:11.3px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dlist{max-height:min(64vh,520px);overflow-y:auto;margin:2px 0 0;padding-right:2px}
+  .dlist::-webkit-scrollbar{width:6px}
+  .dlist::-webkit-scrollbar-thumb{background:var(--line2);border-radius:3px}
+
   .chat{
     padding:13px;display:flex;flex-direction:column;gap:11px;
     min-height:170px;max-height:min(58vh,540px);overflow-y:auto;overscroll-behavior:contain;
@@ -858,6 +966,12 @@
     .roombar-new{padding:7px 10px;font-size:11.5px}
     .roomchip-main{max-width:150px}
     .roomchip-main .rc-t{font-size:11px}
+    .daybar{padding:7px 11px 5px}
+    .dtab{font-size:10.4px;padding:5px 9px}
+    .sbar{margin:7px 11px 0;padding:4px 5px 4px 9px}
+    .sbar input{font-size:12.3px}
+    .sres{padding:7px 10px 8px}
+    .sr-x{font-size:12px}
     .chat{padding:11px;max-height:58vh}
     .composer{padding:10px 11px}
     .att .nm{max-width:104px}
@@ -998,6 +1112,19 @@
         <div class="who-list" id="meetWho"></div>
         <span class="spacer"></span>
         <span class="tiny" id="meetState">대기 중</span>
+      </div>
+      <div class="daybar" id="meetDayBar" aria-label="단체회의 날짜별 대화">
+        <div class="dtabs" id="meetDayTabs" role="tablist" aria-label="대화 날짜"></div>
+        <div class="dside">
+          <button class="dbtn" id="meetDayMore" type="button" aria-label="지난 날짜 전체 보기" title="지난 날짜 전체 보기">📅</button>
+          <button class="dbtn" id="meetSearchBtn" type="button" aria-label="대화 검색" aria-expanded="false" title="전체 기간 대화 검색 (날짜·작성자·회의방·본문)">🔍</button>
+        </div>
+      </div>
+      <div class="sbar" id="meetSearchBar" hidden>
+        <span class="si" aria-hidden="true">🔍</span>
+        <input id="meetSearchInput" type="search" placeholder="날짜·작성자·회의방·본문으로 검색" aria-label="단체회의 대화 검색어" autocomplete="off" enterkeyhint="search">
+        <button class="scope" id="meetSearchScope" type="button" aria-pressed="false" title="지금 회의방 대화만 검색">이 방만</button>
+        <button class="sx" id="meetSearchClose" type="button" aria-label="검색 닫기">닫기</button>
       </div>
       <div class="chat" id="chat" aria-live="polite" aria-atomic="false"></div>
       <div class="composer">
@@ -1183,6 +1310,18 @@
       <span class="spacer"></span>
       <button class="btn" type="button" id="mergeCancel">취소</button>
       <button class="btn primary" type="button" id="mergeGo" disabled>선택한 0개 방 합쳐서 새 회의 만들기</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="daysModal" hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="daysTitle">
+    <h3 id="daysTitle">📅 날짜별 대화</h3>
+    <div class="tiny" id="daysNote" style="margin:0 0 9px"></div>
+    <div class="dlist" id="daysList" role="group" aria-label="날짜 목록"></div>
+    <div class="row" style="margin-top:11px">
+      <span class="spacer"></span>
+      <button class="btn" type="button" id="daysClose">닫기</button>
     </div>
   </div>
 </div>
@@ -2171,8 +2310,11 @@
 
   $("exportBtn").addEventListener("click", function(){
     var payload = {
-      app:"sond-office", version:1, savedAt:new Date().toISOString(),
-      candidates:state.candidates, agenda:state.agenda, memo:state.memo, ideas:state.ideas
+      app:"sond-office", version:2, savedAt:new Date().toISOString(),
+      candidates:state.candidates, agenda:state.agenda, memo:state.memo, ideas:state.ideas,
+      /* 단체회의 대화·날짜 아카이브도 함께 백업한다(동기화 파일과 같은 스키마) */
+      activeRoomId: rooms.activeRoomId, seq: rooms.seq,
+      rooms: rooms.rooms.map(syncRoomOut)
     };
     var d = new Date();
     var stamp = d.getFullYear() + String(d.getMonth()+1).padStart(2,"0") + String(d.getDate()).padStart(2,"0");
@@ -2194,7 +2336,7 @@
     rd.onload = function(){
       try{
         var d = JSON.parse(String(rd.result));
-        if(!d || (!Array.isArray(d.candidates) && !Array.isArray(d.agenda) && !Array.isArray(d.ideas))) throw new Error("bad");
+        if(!d || (!Array.isArray(d.candidates) && !Array.isArray(d.agenda) && !Array.isArray(d.ideas) && !Array.isArray(d.rooms))) throw new Error("bad");
         state.candidates = Array.isArray(d.candidates) ? d.candidates.map(function(c){
           return { id:c.id || uid(), name:String(c.name||""), target:String(c.target||""),
                    revenue:String(c.revenue||""), risk:String(c.risk||""),
@@ -2208,8 +2350,32 @@
         state.ideas = Array.isArray(d.ideas) ? d.ideas.map(normIdea).filter(function(x){ return x.title; }) : [];
         resetIdeaEdit();
         memo.value = state.memo; memoStat();
+        /* 단체회의 대화는 덮어쓰지 않고 합친다(다른 기기 대화·날짜 아카이브가 사라지지 않게) */
+        var mergedRooms = 0;
+        if (Array.isArray(d.rooms) && d.rooms.length){
+          var incomingRooms = d.rooms.map(function(r, i){ return normRoom(r, i); }).filter(Boolean);
+          var mergedList = syncMergeRooms(rooms.rooms, incomingRooms, sync.tomb);
+          if (mergedList && mergedList.length){
+            var beforeIds = rooms.rooms.map(function(r){ return r.id; }).join(",");
+            rooms.rooms = mergedList;
+            var mx = Number(rooms.seq) || 0;
+            mergedList.forEach(function(r){ if ((Number(r.seq) || 0) > mx) mx = Number(r.seq); });
+            if (Number(d.seq) > mx) mx = Number(d.seq);
+            rooms.seq = mx || 1;
+            var want = (typeof d.activeRoomId === "string") ? d.activeRoomId : "";
+            if (want && !activeRoom()) rooms.activeRoomId = want;
+            if (!activeRoom()) rooms.activeRoomId = rooms.rooms[0].id;
+            if (rooms.rooms.map(function(r){ return r.id; }).join(",") !== beforeIds) mergedRooms = 1;
+            hydrateActive();
+            meetView.todayKey = meetTodayKey();
+            meetView.day = null;
+            closeMeetSearch(true);
+            persistRooms(); renderRoomBar(); renderChat(); renderMeetStats(); syncButtons();
+          }
+        }
         save(); renderAll();
-        toast("⬆ 불러왔습니다 — 후보 " + state.candidates.length + "개 · 안건 " + state.agenda.length + "개 · 아이디어 " + state.ideas.length + "개");
+        toast("⬆ 불러왔습니다 — 후보 " + state.candidates.length + "개 · 안건 " + state.agenda.length + "개 · 아이디어 " + state.ideas.length + "개" +
+          (Array.isArray(d.rooms) ? " · 회의방 " + rooms.rooms.length + "곳" : ""));
       }catch(e){
         toast("JSON 파일을 읽을 수 없습니다", {error:true});
       }
@@ -2223,6 +2389,7 @@
   document.addEventListener("keydown", function(ev){
     if(ev.key === "Escape" && !$("modal").hidden) $("modal").hidden = true;
     if(ev.key === "Escape" && $("mergeModal") && !$("mergeModal").hidden) $("mergeModal").hidden = true;
+    if(ev.key === "Escape" && $("daysModal") && !$("daysModal").hidden) $("daysModal").hidden = true;
   });
 
   /* ================= 단체회의 (실시간 AI 회의실) ================= */
@@ -2620,6 +2787,276 @@
     renderCostHints();
   }
 
+  /* =========================================================
+     📅 단체회의 날짜별 대화 · 전체 기간 검색 (이슈 #49)
+     · 날짜 키는 메시지의 at(ms)에서 KST(서머타임 없는 UTC+9)로 계산한다.
+     · 저장은 방마다 시간순 msgs 한 벌만 두고, 날짜 버킷은 그때그때 만들어 쓴다.
+       (사본을 따로 저장하지 않으므로 동기화·병합에서 두 벌이 어긋나지 않는다)
+     ========================================================= */
+  var KST_MS = 9 * 60 * 60 * 1000;
+  var WEEK_KO = ["일", "월", "화", "수", "목", "금", "토"];
+  /* 보존 정책 — 80건 절단을 없애고 날짜 단위로 넣넉히 남긴다. 용량이 차면 가장 오래된 날짜부터 정리 */
+  var MEET_KEEP_MAX_MSGS  = 300;      /* 방당 보관 말풍선 상한 */
+  var MEET_KEEP_MAX_CHARS = 120000;   /* 방당 보관 글자수 상한(본문 기준) */
+  var MEET_ROOMS_BUDGET   = 600000;   /* 회의방 전체 저장 예산(문자 수) — localStorage·동기화 파일 보호 */
+  var MEET_SEARCH_MAX     = 200;      /* 화면에 그리는 검색 결과 상한 */
+
+  var meetView = {
+    day: null,          /* null = 오늘(자동) / 'all' = 모든 날짜 / 'YYYY-MM-DD' = 그 날 */
+    todayKey: "",       /* 이 화면이 '오늘'로 보는 KST 날짜 키 */
+    search: "",
+    searchOpen: false,
+    searchRoom: false,  /* true = 지금 회의방만 검색 */
+    hl: ""              /* 검색 결과에서 이동해 강조할 말풍선 id */
+  };
+
+  /* ---------- 순수 함수: 날짜 키·라벨 ---------- */
+  function meetP2(n){ return (n < 10 ? "0" : "") + n; }
+  function meetMsOf(at){
+    if (at === null || at === undefined || at === "") return null;
+    if (typeof at === "number") return isFinite(at) ? at : null;
+    if (at instanceof Date) return isNaN(at.getTime()) ? null : at.getTime();
+    var t = Date.parse(String(at));
+    return isNaN(t) ? null : t;
+  }
+  /* at(ms·ISO·Date) → KST 날짜 키 'YYYY-MM-DD' (잘못된 값은 '') */
+  function meetDayKey(at){
+    var ms = meetMsOf(at);
+    if (ms === null) return "";
+    var d = new Date(ms + KST_MS);
+    return d.getUTCFullYear() + "-" + meetP2(d.getUTCMonth() + 1) + "-" + meetP2(d.getUTCDate());
+  }
+  function meetTodayKey(now){ return meetDayKey(now === undefined || now === null ? Date.now() : now); }
+  function meetSplitKey(key){
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(key || ""));
+    return m ? { y: m[1], mo: m[2], d: m[3] } : null;
+  }
+  function meetWeekday(key){
+    var p = meetSplitKey(key);
+    if (!p) return "";
+    var d = new Date(Date.UTC(Number(p.y), Number(p.mo) - 1, Number(p.d)));
+    return WEEK_KO[d.getUTCDay()] || "";
+  }
+  /* 2026. 11. 29. (일) */
+  function meetDayLabel(key){
+    var p = meetSplitKey(key);
+    if (!p) return "";
+    return p.y + ". " + p.mo + ". " + p.d + ". (" + meetWeekday(key) + ")";
+  }
+  /* 11. 29 (일) — 탭·아카이브용 짧은 표기 */
+  function meetDayShort(key){
+    var p = meetSplitKey(key);
+    if (!p) return "";
+    return p.mo + ". " + p.d + " (" + meetWeekday(key) + ")";
+  }
+  function meetKeyDiff(key, todayKey){
+    var a = meetSplitKey(key), b = meetSplitKey(todayKey);
+    if (!a || !b) return null;
+    var ta = Date.UTC(Number(a.y), Number(a.mo) - 1, Number(a.d));
+    var tb = Date.UTC(Number(b.y), Number(b.mo) - 1, Number(b.d));
+    return Math.round((ta - tb) / 86400000);
+  }
+  function meetRelDay(key, todayKey){
+    var d = meetKeyDiff(key, todayKey);
+    if (d === null) return "";
+    if (d === 0) return "오늘";
+    if (d === -1) return "어제";
+    if (d < 0) return (-d) + "일 전";
+    if (d === 1) return "내일";
+    return "";
+  }
+  /* 메시지들을 날짜별 버킷으로 나눈다 — 최신 날짜부터 */
+  function meetDayGroups(msgs){
+    var map = {}, order = [];
+    (Array.isArray(msgs) ? msgs : []).forEach(function(m){
+      if (!m) return;
+      var k = meetDayKey(m.at);
+      if (!k) return;
+      if (!map[k]){ map[k] = { key: k, msgs: [] }; order.push(k); }
+      map[k].msgs.push(m);
+    });
+    return order.map(function(k){
+      var g = map[k], n = g.msgs.length;
+      return { key: k, label: meetDayLabel(k), short: meetDayShort(k), msgs: g.msgs, n: n,
+               firstAt: Number(g.msgs[0] && g.msgs[0].at) || 0,
+               lastAt: Number(g.msgs[n - 1] && g.msgs[n - 1].at) || 0 };
+    }).sort(function(a, b){ return a.key < b.key ? 1 : (a.key > b.key ? -1 : 0); });
+  }
+  function meetMsgsOfDay(msgs, key){
+    if (!key) return [];
+    return (Array.isArray(msgs) ? msgs : []).filter(function(m){ return m && meetDayKey(m.at) === key; });
+  }
+  function meetTimeLabel(at){
+    var ms = meetMsOf(at);
+    if (ms === null) return "";
+    try{
+      return new Intl.DateTimeFormat("ko-KR", { hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Asia/Seoul" }).format(new Date(ms));
+    }catch(e){
+      var d = new Date(ms + KST_MS);
+      var h = d.getUTCHours(), mi = meetP2(d.getUTCMinutes());
+      var ap = h < 12 ? "오전" : "오후";
+      var h12 = h % 12; if (h12 === 0) h12 = 12;
+      return ap + " " + h12 + ":" + mi;
+    }
+  }
+  function meetAuthorOf(m){
+    if (!m) return "";
+    if (m.kind === "user") return "손성훈 대표";
+    if (m.kind === "pickle") return "피클";
+    var ai = AI_BY[m.who];
+    return ai ? ai.name : String(m.who || "AI");
+  }
+
+  /* ---------- 순수 함수: 검색 ---------- */
+  function meetMsgBody(m){
+    if (!m) return "";
+    var t = String(m.text == null ? "" : m.text);
+    if (m.kind === "pickle"){
+      if (m.title) t += "\n" + m.title;
+      if (m.head) t += "\n" + m.head;
+      if (Array.isArray(m.items)) t += "\n" + m.items.join("\n");
+      if (m.note) t += "\n" + m.note;
+    }
+    return t;
+  }
+  function meetSearchFields(m, opt){
+    opt = opt || {};
+    var ai = m && AI_BY[m.who];
+    var modelTxt = (m && m.model) ? ((ai && (modelEntry(ai, m.model) || {}).label) || m.model) : "";
+    var files = (m && Array.isArray(m.files)) ? m.files.map(function(f){ return String((f && f.name) || ""); }).join(" ") : "";
+    var dk = meetDayKey(m && m.at);
+    var dayTxt = dk ? ([meetDayLabel(dk), meetDayShort(dk), dk, dk.replace(/-/g, "."), dk.slice(5).replace("-", ".")].join(" ")) : "";
+    return {
+      body: meetMsgBody(m),
+      author: [meetAuthorOf(m), ai ? ai.role : ""].join(" "),
+      room: [opt.roomLabel || "", opt.roomTitle || "", opt.roomAgenda || ""].join(" "),
+      day: dayTxt,
+      extra: [modelTxt, files, (m && m.round) ? (m.round + "라운드") : "",
+              (m && m.srcRoom) ? m.srcRoom : "",
+              (m && typeof m.srcSeq === "number") ? (m.srcSeq + "번 방") : ""].join(" ")
+    };
+  }
+  function meetAllTokens(q, max){
+    return String(q == null ? "" : q).trim().toLowerCase().split(/\s+/).filter(Boolean).slice(0, max || 8);
+  }
+  /* 한 낱말이 hay 안에 있는지 — 숫자만인 낱말은 앞뒤에 다른 숫자가 붙으면 다른 수(2026 안의 26 등)로 본다 */
+  function meetTokenHit(hayLow, token){
+    if (!token) return false;
+    if (/^[0-9]+$/.test(token)){
+      var i = 0;
+      while (true){
+        var at = hayLow.indexOf(token, i);
+        if (at < 0) return false;
+        var before = at > 0 ? hayLow.charAt(at - 1) : "";
+        var after = hayLow.charAt(at + token.length);
+        if (!/[0-9]/.test(before) && !/[0-9]/.test(after)) return true;
+        i = at + 1;
+      }
+    }
+    return hayLow.indexOf(token) >= 0;
+  }
+  /* 모든 낱말(AND)이 본문·작성자·회의방·날짜·모델·첨부 중 어딘가에 있으면 맞는 대화로 본다 */
+  function meetSearchHits(msgs, q, opt){
+    opt = opt || {};
+    var tokens = meetAllTokens(q);
+    if (!tokens.length) return [];
+    var out = [];
+    (Array.isArray(msgs) ? msgs : []).forEach(function(m){
+      if (!m) return;
+      var f = meetSearchFields(m, opt);
+      var all = [f.body, f.author, f.room, f.day, f.extra].join(" \n ").toLowerCase();
+      for (var i = 0; i < tokens.length; i++){ if (!meetTokenHit(all, tokens[i])) return; }
+      var bodyLow = f.body.toLowerCase();
+      var inBody = tokens.every(function(t){ return meetTokenHit(bodyLow, t); });
+      var where = "";
+      if (!inBody){
+        var checks = [["author", "작성자"], ["room", "회의방"], ["day", "날짜"], ["extra", "모델·첨부"]];
+        for (var c = 0; c < checks.length && !where; c++){
+          var hay = f[checks[c][0]].toLowerCase();
+          if (tokens.every(function(t){ return meetTokenHit(hay, t); })) where = checks[c][1];
+        }
+        for (var c2 = 0; c2 < checks.length && !where; c2++){
+          var hay2 = f[checks[c2][0]].toLowerCase();
+          if (tokens.some(function(t){ return meetTokenHit(hay2, t); })) where = checks[c2][1];
+        }
+      }
+      var dk = meetDayKey(m.at);
+      out.push({ id: String(m.id || ""), at: Number(m.at) || 0, dayKey: dk, dayLabel: meetDayLabel(dk),
+                 time: meetTimeLabel(m.at), author: meetAuthorOf(m), where: where,
+                 text: meetMsgBody(m), kind: m.kind || "", round: Number(m.round) || 0,
+                 roomId: opt.roomId || "", roomLabel: opt.roomLabel || "", msg: m });
+    });
+    return out;
+  }
+  /* 검색어 강조 — 원문은 자르지 않고 그대로 두고 일치 구간만 <mark>로 감싼다 */
+  function meetMarkHTML(text, q){
+    var t = String(text == null ? "" : text);
+    var tokens = meetAllTokens(q);
+    if (!tokens.length) return esc(t);
+    var low = t.toLowerCase(), ranges = [];
+    tokens.forEach(function(tk){
+      var i = 0;
+      while (i <= low.length){
+        var at = low.indexOf(tk, i);
+        if (at < 0) break;
+        ranges.push([at, at + tk.length]);
+        i = at + Math.max(1, tk.length);
+      }
+    });
+    if (!ranges.length) return esc(t);
+    ranges.sort(function(a, b){ return a[0] - b[0]; });
+    var merged = [];
+    ranges.forEach(function(r){
+      var last = merged[merged.length - 1];
+      if (last && r[0] <= last[1]) last[1] = Math.max(last[1], r[1]);
+      else merged.push([r[0], r[1]]);
+    });
+    var out = "", pos = 0;
+    merged.forEach(function(r){
+      out += esc(t.slice(pos, r[0])) + '<mark class="mhl">' + esc(t.slice(r[0], r[1])) + "</mark>";
+      pos = r[1];
+    });
+    return out + esc(t.slice(pos));
+  }
+
+  /* ---------- 순수 함수: 보존(용량) 정책 ---------- */
+  function meetMsgChars(m){ return String((m && m.text) == null ? "" : m.text).length + 6; }
+  function meetListChars(list){ var s = 0; for (var i = 0; i < (list || []).length; i++) s += meetMsgChars(list[i]); return s; }
+  /* 최신 날짜는 반드시 남기고, 예산을 넘는 순간부터 오래된 날짜를 통째로 덜어낸다 */
+  function meetTrimMsgs(msgs, opt){
+    opt = opt || {};
+    var maxN = opt.maxMsgs || MEET_KEEP_MAX_MSGS;
+    var maxC = opt.maxChars || MEET_KEEP_MAX_CHARS;
+    var list = Array.isArray(msgs) ? msgs.slice() : [];
+    if (list.length <= maxN && meetListChars(list) <= maxC) return { msgs: list, droppedDays: [], dropped: 0 };
+    var groups = meetDayGroups(list);
+    var keepKeys = {}, droppedDays = [], dropped = 0, n = 0, c = 0, cut = groups.length;
+    for (var i = 0; i < groups.length; i++){
+      var g = groups[i];
+      if (i > 0 && (n + g.n > maxN || c + meetListChars(g.msgs) > maxC)){ cut = i; break; }
+      keepKeys[g.key] = true; n += g.n; c += meetListChars(g.msgs);
+    }
+    for (var j = cut; j < groups.length; j++){ droppedDays.push(groups[j].key); dropped += groups[j].n; }
+    var kept = list.filter(function(m){ var k = meetDayKey(m && m.at); return !k || keepKeys[k]; });
+    return { msgs: kept, droppedDays: droppedDays, dropped: dropped };
+  }
+  function meetMergeTrimmedDays(a, b){
+    var out = [];
+    (Array.isArray(a) ? a : []).concat(Array.isArray(b) ? b : []).forEach(function(k){
+      k = String(k || "");
+      if (/^\d{4}-\d{2}-\d{2}$/.test(k) && out.indexOf(k) < 0) out.push(k);
+    });
+    return out.sort().slice(-180);
+  }
+  function meetRetainRoom(r, opt){
+    if (!r || !Array.isArray(r.msgs)) return false;
+    var res = meetTrimMsgs(r.msgs, opt || {});
+    if (!res.dropped) return false;
+    r.msgs = res.msgs;
+    r.trimmedDays = meetMergeTrimmedDays(r.trimmedDays, res.droppedDays);
+    return true;
+  }
+
   /* ---------- 회의방(다중) 저장소 ----------
      rooms: [{ id, seq, title, createdAt, updatedAt, msgs, round, run, agenda, lastAttachmentsSummary }] */
   var rooms = { rooms: [], activeRoomId: "", seq: 0 };
@@ -2634,7 +3071,7 @@
   }
   function roomRecNew(seq){
     return { id: roomIdNew(), seq: seq, title: "", createdAt: Date.now(), updatedAt: Date.now(),
-             msgs: [], round: 0, run: 0, agenda: "", lastAttachmentsSummary: "" };
+             msgs: [], round: 0, run: 0, agenda: "", lastAttachmentsSummary: "", trimmedDays: [] };
   }
   function normRoom(r, i){
     if(!r || typeof r !== "object") return null;
@@ -2644,7 +3081,7 @@
     out.title = typeof r.title === "string" ? r.title : "";
     out.createdAt = typeof r.createdAt === "number" ? r.createdAt : Date.now();
     out.updatedAt = typeof r.updatedAt === "number" ? r.updatedAt : out.createdAt;
-    out.msgs = Array.isArray(r.msgs) ? r.msgs.filter(function(m){ return m && m.kind && typeof m.text === "string"; }).slice(-80) : [];
+    out.msgs = Array.isArray(r.msgs) ? r.msgs.filter(function(m){ return m && m.kind && typeof m.text === "string"; }) : [];
     out.msgs.forEach(function(m){
       if(!m.id) m.id = uid();
       if(m.kind === "pickle"){
@@ -2665,6 +3102,13 @@
     out.agenda = typeof r.agenda === "string" ? r.agenda : "";
     out.lastAttachmentsSummary = typeof r.lastAttachmentsSummary === "string" ? r.lastAttachmentsSummary : "";
     out.mergedFrom = Array.isArray(r.mergedFrom) ? r.mergedFrom : null;
+    /* 80건 절단 패지 — 날짜 단위 아카이브 보존(정책 상한을 넘을 때만 오래된 날짜부터 정리) */
+    out.trimmedDays = meetMergeTrimmedDays(r.trimmedDays, []);
+    var keptTrim = meetTrimMsgs(out.msgs, {});
+    if (keptTrim.dropped){
+      out.msgs = keptTrim.msgs;
+      out.trimmedDays = meetMergeTrimmedDays(out.trimmedDays, keptTrim.droppedDays);
+    }
     return out;
   }
   function activeRoom(){
@@ -2730,10 +3174,50 @@
           rooms.rooms = rooms.rooms.filter(function(x){ return x.id !== victim.id; });
         }
       }
-      localStorage.setItem(ROOMS_KEY, JSON.stringify({
-        v: 2, seq: rooms.seq, activeRoomId: rooms.activeRoomId, rooms: rooms.rooms
-      }));
+      /* 보존 정책: 방마다 날짜 단위로 남기고, 전체 예산을 넘으면 오래된 방·날짜부터 정리 */
+      rooms.rooms.forEach(function(r){ meetRetainRoom(r); });
+      if (meetRoomsSize() > MEET_ROOMS_BUDGET) meetShrinkForBudget(MEET_ROOMS_BUDGET);
+      try{
+        localStorage.setItem(ROOMS_KEY, JSON.stringify(meetRoomsPayload()));
+      }catch(quotaErr){
+        /* localStorage 용량 초과 — 예산을 낮춰 오래된 날짜를 더 정리한 뒤 한 번 더 시도 */
+        if (meetShrinkForBudget(Math.max(150000, Math.floor(MEET_ROOMS_BUDGET * 0.7)))){
+          try{ localStorage.setItem(ROOMS_KEY, JSON.stringify(meetRoomsPayload())); }catch(e2){}
+        }
+      }
     }catch(e){ /* over quota: keep in memory */ }
+  }
+  function meetRoomsPayload(){
+    return { v: 2, seq: rooms.seq, activeRoomId: rooms.activeRoomId, rooms: rooms.rooms };
+  }
+  function meetRoomsSize(){
+    try{ return JSON.stringify(meetRoomsPayload()).length; }catch(e){ return 0; }
+  }
+  /* 저장 예산을 넘을 때만: 가장 오래 손본 방의 가장 오래된 날짜부터 하루씩 정리(최신 날짜는 남긴다) */
+  function meetShrinkForBudget(budget){
+    var limit = budget || MEET_ROOMS_BUDGET;
+    if (meetRoomsSize() <= limit) return false;
+    var changed = false;
+    var order = rooms.rooms.slice().sort(function(a, b){ return (Number(a.updatedAt) || 0) - (Number(b.updatedAt) || 0); });
+    for (var i = 0; i < order.length; i++){
+      var r = order[i];
+      if (!r || !Array.isArray(r.msgs)) continue;
+      var guard = 0;
+      while (meetRoomsSize() > limit && guard++ < 200){
+        var gs = meetDayGroups(r.msgs);
+        if (gs.length > 1){
+          var dropKey = gs[gs.length - 1].key;
+          r.msgs = r.msgs.filter(function(m){ return meetDayKey(m && m.at) !== dropKey; });
+          r.trimmedDays = meetMergeTrimmedDays(r.trimmedDays, [dropKey]);
+          changed = true;
+        } else if (r.msgs.length > 30){
+          r.msgs = r.msgs.slice(r.msgs.length - 30);
+          changed = true;
+        } else break;
+      }
+      if (meetRoomsSize() <= limit) break;
+    }
+    return changed;
   }
 
   function loadMeet(){
@@ -2759,6 +3243,8 @@
       rooms.seq = 1;
     }
     hydrateActive();
+    meetView.todayKey = meetTodayKey();
+    meetView.day = null;
     renderRoomBar();
   }
 
@@ -2766,7 +3252,7 @@
     try{
       var r = activeRoom();
       if(!r) return;
-      if(meet.msgs.length > 80) meet.msgs = meet.msgs.slice(-80);
+      /* 80건 절단 대신 날짜 아카이브 보존 — 정리된 날짜는 trimmedDays에 남는다 */
       r.msgs = meet.msgs;
       r.round = meet.round || 0;
       r.run = meet.run || 0;
@@ -2775,7 +3261,9 @@
       var t = roomTitleText(r);
       if(t) r.title = t;
       r.lastAttachmentsSummary = attachSummaryOf(r);
+      if (meetRetainRoom(r)) meet.msgs = r.msgs;
       persistRooms();
+      if (r.msgs !== meet.msgs) meet.msgs = r.msgs;   /* 정리 후에도 화면과 저장본을 같은 배열로 맞춘다 */
       renderRoomBar();
     }catch(e){ /* over quota: keep in memory */ }
   }
@@ -2873,7 +3361,7 @@
       if((a.srcSeq || 0) !== (b.srcSeq || 0)) return (a.srcSeq || 0) - (b.srcSeq || 0);
       return (a.at || 0) - (b.at || 0);
     });
-    merged.msgs = msgs.slice(-80);
+    merged.msgs = meetTrimMsgs(msgs, {}).msgs;   /* 80건 대신 날짜 아카이브 보존 정책 적용 */
     merged.round = msgs.reduce(function(mx, m){ return Math.max(mx, m.round || 0); }, 0);
     merged.run = 0;
     merged.title = "🔗 합침: " + tag;
@@ -2884,6 +3372,10 @@
     rooms.rooms.push(merged);
     rooms.activeRoomId = merged.id;
     hydrateActive();
+    meetView.todayKey = meetTodayKey();
+    meetView.day = null;
+    meetView.hl = "";
+    closeMeetSearch(true);
     persistRooms();
     renderRoomBar();
     renderChat(); renderMeetStats(); syncButtons();
@@ -2945,6 +3437,11 @@
     saveMeet();
     rooms.activeRoomId = target.id;
     hydrateActive();
+    /* 방마다 날짜가 갈리므로 방을 바꾸면 그 방의 '오늘' 대화로 맞춘다 */
+    meetView.todayKey = meetTodayKey();
+    meetView.day = null;
+    meetView.hl = "";
+    closeMeetSearch(true);
     persistRooms();
     renderRoomBar();
     renderChat(); renderMeetStats(); syncButtons();
@@ -2962,6 +3459,10 @@
     rooms.rooms.push(r);
     rooms.activeRoomId = r.id;
     hydrateActive();
+    meetView.todayKey = meetTodayKey();
+    meetView.day = null;
+    meetView.hl = "";
+    closeMeetSearch(true);
     persistRooms();
     renderRoomBar();
     renderChat(); renderMeetStats(); syncButtons();
@@ -2984,6 +3485,9 @@
       var next = rooms.rooms[Math.min(idx, rooms.rooms.length - 1)];
       rooms.activeRoomId = next.id;
       hydrateActive();
+      meetView.todayKey = meetTodayKey();
+      meetView.day = null;
+      meetView.hl = "";
       renderChat(); renderMeetStats(); syncButtons(); setMeetState("대기 중");
     }
     persistRooms(); renderRoomBar();
@@ -2995,19 +3499,304 @@
     } });
   }
 
+  /* =========================================================
+     📅 날짜별 보기 · 🔍 전체 기간 검색 화면
+     ========================================================= */
+  function meetSelDay(){
+    if (meetView.day === "all") return "all";
+    return meetView.day || meetView.todayKey;
+  }
+  function meetNodeFromHTML(html){
+    var box = document.createElement("div");
+    box.innerHTML = html;
+    return box.firstElementChild || document.createComment("");
+  }
+  function meetDtabHTML(key, label, n, on, isToday){
+    return '<button class="dtab' + (on ? " on" : "") + (isToday ? " today" : "") + '" role="tab" type="button" ' +
+      'data-day="' + esc(key) + '" aria-selected="' + (on ? "true" : "false") + '">' +
+      esc(label) + (n ? "<b>" + n + "</b>" : "") + "</button>";
+  }
+  function renderMeetDayBar(){
+    var tabs = $("meetDayTabs");
+    if (!tabs) return;
+    if (!meetView.todayKey) meetView.todayKey = meetTodayKey();
+    var groups = meetDayGroups(meet.msgs);
+    var counts = {}, total = 0;
+    groups.forEach(function(g){ counts[g.key] = g.n; total += g.n; });
+    var cur = meetSelDay();
+    var today = meetView.todayKey;
+    var past = groups.filter(function(g){ return g.key !== today; });
+    var shown = past.slice(0, 8);
+    if (cur !== "all" && cur !== today && !shown.some(function(g){ return g.key === cur; })){
+      shown = [{ key: cur, n: counts[cur] || 0 }].concat(shown);
+    }
+    var out = [];
+    out.push(meetDtabHTML("all", "전체", total, cur === "all", false));
+    out.push(meetDtabHTML(today, "오늘", counts[today] || 0, cur === today, true));
+    shown.forEach(function(g){ out.push(meetDtabHTML(g.key, meetDayShort(g.key), g.n, cur === g.key, false)); });
+    tabs.innerHTML = out.join("");
+    var on = tabs.querySelector(".dtab.on");
+    if (on && on.scrollIntoView){ try{ on.scrollIntoView({ block: "nearest", inline: "center" }); }catch(e){} }
+    var sb = $("meetSearchBtn");
+    if (sb){
+      var hot = !!(meetView.searchOpen && String(meetView.search).trim());
+      sb.classList.toggle("on", hot);
+      sb.setAttribute("aria-expanded", meetView.searchOpen ? "true" : "false");
+    }
+  }
+  function meetDayHeadHTML(day){
+    var groups = meetDayGroups(meet.msgs);
+    var counts = {}, keys = [];
+    groups.forEach(function(g){ counts[g.key] = g.n; keys.push(g.key); });
+    if (keys.indexOf(meetView.todayKey) < 0) keys.push(meetView.todayKey);
+    keys.sort();
+    var at = keys.indexOf(day);
+    var prev = at > 0 ? keys[at - 1] : "";
+    var next = (at >= 0 && at < keys.length - 1) ? keys[at + 1] : "";
+    var rel = meetRelDay(day, meetView.todayKey) || "지난 대화";
+    var has = counts[day] || 0;
+    return '<div class="dhead">' +
+      '<div class="dh-l"><b>' + esc(meetDayLabel(day)) + "</b>" +
+        "<span>" + esc(rel) + " · 말풍선 " + has + "개" + (has ? "" : " · 이 날짜에는 나눈 대화가 없습니다") + "</span></div>" +
+      '<div class="dh-r">' +
+        '<button type="button" data-day="' + esc(prev) + '"' + (prev ? "" : " disabled") + ' aria-label="이전 날짜">' + (prev ? "‹ " + esc(meetDayShort(prev)) : "‹ 이전") + "</button>" +
+        '<button type="button" data-day="' + esc(next) + '"' + (next ? "" : " disabled") + ' aria-label="다음 날짜">' + (next ? esc(meetDayShort(next)) + " ›" : "다음 ›") + "</button>" +
+        '<button type="button" data-day="all" aria-label="모든 날짜 보기">전체</button>' +
+      "</div></div>";
+  }
+  function meetDaySplitHTML(key){
+    var rel = meetRelDay(key, meetView.todayKey);
+    return '<div class="daysplit' + (rel === "오늘" ? " today" : "") + '">' + esc(meetDayLabel(key)) +
+      (rel ? "<em>" + esc(rel) + "</em>" : "") + "</div>";
+  }
+  /* 날짜 선택 — 'all' | 'YYYY-MM-DD'. 오늘은 null로 두어 자정 자동 전환을 따른다 */
+  function pickMeetDay(key){
+    if (!key) return false;
+    meetView.todayKey = meetTodayKey();
+    meetView.day = (key === "all") ? "all" : ((key === meetView.todayKey) ? null : key);
+    meetView.hl = "";
+    closeMeetSearch(true);
+    renderChat();
+    var host = $("chat");
+    if (host) host.scrollTop = meetView.day === "all" ? 0 : host.scrollHeight;
+    return true;
+  }
+  /* 📅 지난 날짜 아카이브 */
+  function openMeetDays(){
+    var groups = meetDayGroups(meet.msgs);
+    var total = 0;
+    groups.forEach(function(g){ total += g.n; });
+    var rows = groups.map(function(g){
+      var rel = meetRelDay(g.key, meetView.todayKey);
+      var t0 = meetTimeLabel(g.firstAt), t1 = meetTimeLabel(g.lastAt);
+      var first = g.msgs[0] || {};
+      var txt = String(first.text || "").replace(/\s+/g, " ").trim();
+      if (txt.length > 60) txt = txt.slice(0, 60) + "…";
+      return '<button class="dayrow" type="button" data-day="' + esc(g.key) + '">' +
+        '<span class="dr-d"><b>' + esc(meetDayLabel(g.key)) + "</b>" + (rel ? "<em>" + esc(rel) + "</em>" : "") + "</span>" +
+        '<span class="dr-m">' + esc(t0) + (t1 && t1 !== t0 ? " ~ " + esc(t1) : "") + " · 말풍선 " + g.n + "개</span>" +
+        (txt ? '<span class="dr-x">' + esc(txt) + "</span>" : "") +
+      "</button>";
+    }).join("");
+    var room = activeRoom();
+    var trimmed = (room && Array.isArray(room.trimmedDays)) ? room.trimmedDays : [];
+    var note = "날짜를 누르면 그 날 대화만 엽니다 · 이 회의방 전체 <b>" + total + "개</b> 말풍선 · <b>" + groups.length + "</b>일" +
+      (groups.length > 8 ? " (탭에는 최근 8일만 보입니다)" : "");
+    if (trimmed.length) note += "<br>용량 정리로 보관하지 않은 날짜: " + trimmed.slice(-6).map(esc).join(", ");
+    if ($("daysNote")) $("daysNote").innerHTML = note;
+    if ($("daysList")) $("daysList").innerHTML = rows || '<div class="empty">아직 날짜별로 나눌 대화가 없습니다.</div>';
+    if ($("daysModal")) $("daysModal").hidden = false;
+  }
+  /* 🔍 검색 열기/닫기 */
+  function openMeetSearch(on){
+    meetView.searchOpen = (on === undefined || on === null) ? !meetView.searchOpen : !!on;
+    var bar = $("meetSearchBar");
+    if (bar) bar.hidden = !meetView.searchOpen;
+    var sc = $("meetSearchScope");
+    if (sc){
+      sc.classList.toggle("on", meetView.searchRoom);
+      sc.setAttribute("aria-pressed", meetView.searchRoom ? "true" : "false");
+    }
+    var b = $("meetSearchBtn");
+    if (b){
+      b.classList.toggle("on", meetView.searchOpen && !!String(meetView.search).trim());
+      b.setAttribute("aria-expanded", meetView.searchOpen ? "true" : "false");
+    }
+    var inp = $("meetSearchInput");
+    if (meetView.searchOpen){
+      if (inp){
+        inp.value = meetView.search || "";
+        setTimeout(function(){ try{ inp.focus({ preventScroll: true }); }catch(e){ try{ inp.focus(); }catch(e2){} } }, 50);
+      }
+    } else {
+      meetView.search = "";
+      meetView.hl = "";
+      if (inp) inp.value = "";
+    }
+    renderChat();
+  }
+  function closeMeetSearch(quiet){
+    meetView.searchOpen = false;
+    meetView.search = "";
+    meetView.hl = meetView.hl || "";
+    var bar = $("meetSearchBar");
+    if (bar) bar.hidden = true;
+    var b = $("meetSearchBtn");
+    if (b){ b.classList.remove("on"); b.setAttribute("aria-expanded", "false"); }
+    var inp = $("meetSearchInput");
+    if (inp) inp.value = "";
+    if (!quiet) renderChat();
+  }
+  function meetSearchScopeRooms(){
+    if (meetView.searchRoom){
+      var r = activeRoom();
+      return r ? [r] : [];
+    }
+    return rooms.rooms.slice();
+  }
+  function meetSearchAll(q){
+    var hits = [];
+    meetSearchScopeRooms().forEach(function(r){
+      var opt = { roomId: r.id, roomLabel: roomLabel(r), roomTitle: String(r.title || ""),
+                  roomAgenda: String(r.agenda || ""), todayKey: meetView.todayKey };
+      meetSearchHits(r.msgs, q, opt).forEach(function(h){ hits.push(h); });
+    });
+    hits.sort(function(a, b){ return b.at - a.at; });
+    return hits;
+  }
+  function meetSearchHTML(q){
+    var hits = meetSearchAll(q);
+    var scopeN = meetSearchScopeRooms().length;
+    var out = [];
+    out.push('<div class="sres-h"><b>🔍 ' + esc(q) + '</b><span class="sp">' +
+      (meetView.searchRoom ? "이 회의방" : "회의방 " + scopeN + "곳 · 모든 날짜") + " · " + hits.length + "건</span></div>");
+    if (!hits.length){
+      out.push('<div class="empty"><span class="big">🔍</span>맞는 대화가 없습니다.<br>' +
+        "날짜(11. 28) · 작성자(클로드) · 회의방 이름 · 본문 낱말로 찾아보세요." +
+        '<div class="row" style="margin-top:8px;justify-content:center"><button class="btn sm" type="button" data-day="all">모든 날짜 대화 보기</button></div></div>');
+      return out.join("");
+    }
+    var last = "\u0000";
+    hits.slice(0, MEET_SEARCH_MAX).forEach(function(h){
+      var rel = meetRelDay(h.dayKey, meetView.todayKey);
+      var head = h.dayKey + "|" + h.roomLabel;
+      if (head !== last){
+        out.push('<div class="daysplit' + (rel === "오늘" ? " today" : "") + '">' + esc(h.dayLabel) +
+          (rel ? "<em>" + esc(rel) + "</em>" : "") + (scopeN > 1 ? " · " + esc(h.roomLabel) : "") + "</div>");
+        last = head;
+      }
+      out.push('<button class="sres" type="button" data-hit="' + esc(h.roomId) + "|" + esc(h.id) + "|" + esc(h.dayKey) + '">' +
+        '<span class="sr-top"><span class="sr-who">' + esc(h.author) + "</span>" +
+          '<span class="sr-t">' + esc(h.time) + "</span>" +
+          (h.round ? '<span class="sr-day">' + h.round + "라운드</span>" : "") +
+          (h.where ? '<span class="sr-room">' + esc(h.where) + "</span>" : "") +
+          (scopeN > 1 ? '<span class="sr-room">' + esc(h.roomLabel) + "</span>" : "") +
+        "</span>" +
+        '<span class="sr-x">' + meetMarkHTML(h.text, q) + "</span>" +
+      "</button>");
+    });
+    if (hits.length > MEET_SEARCH_MAX){
+      out.push('<div class="tiny" style="text-align:center;padding:6px 0">앞 ' + MEET_SEARCH_MAX + '건만 보입니다 · 검색어를 좁혀 주세요</div>');
+    }
+    return out.join("");
+  }
+  /* 검색 결과 → 그 회의방·그 날짜로 이동하고 말풍선을 강조 */
+  function jumpToMeetHit(roomId, msgId, dayKey){
+    if (meet.running){ toast("회의가 진행 중입니다 — 끝난 뒤에 이동해 주세요", { error:true }); return false; }
+    var target = null;
+    rooms.rooms.forEach(function(r){ if (r.id === roomId) target = r; });
+    closeMeetSearch(true);
+    if (target && target.id !== rooms.activeRoomId) switchRoom(target.id);
+    meetView.todayKey = meetTodayKey();
+    meetView.day = (dayKey && dayKey !== meetView.todayKey) ? dayKey : null;
+    meetView.hl = msgId || "";
+    renderChat();
+    if (meetView.hl) setTimeout(function(){ meetView.hl = ""; }, 2800);
+    return true;
+  }
+  /* 자정이 지나 날짜가 바뀌면 새 날짜 대화로 전환 — 이전 대화는 지우지 않고 날짜 탭에 그대로 */
+  function meetCheckRollover(nowMs){
+    var t = meetTodayKey(nowMs === undefined || nowMs === null ? Date.now() : nowMs);
+    if (!meetView.todayKey){ meetView.todayKey = t; return false; }
+    if (t === meetView.todayKey) return false;
+    var was = meetView.todayKey;
+    meetView.todayKey = t;
+    var onToday = !meetView.day;
+    if (onToday || meetView.day === was) meetView.day = null;
+    renderChat();
+    if (onToday && !meetView.searchOpen){
+      toast("🌅 날짜가 바뀌어 " + meetDayLabel(t) + " 새 대화로 시작합니다", { duration: 3200 });
+    }
+    return true;
+  }
+
   function renderChat(){
     var host = $("chat");
     host.innerHTML = "";
-    if(meet.msgs.length === 0 && !meet.typing){
+    if (!meetView.todayKey) meetView.todayKey = meetTodayKey();
+    var q = String(meetView.search || "").trim();
+
+    /* 🔍 검색 중 — 모든 회의방·모든 날짜의 결과를 전문으로 보여 준다 */
+    if (meetView.searchOpen && q){
+      host.innerHTML = meetSearchHTML(q);
+      host.scrollTop = 0;
+      renderMeetDayBar();
+      updateSeats();
+      return;
+    }
+
+    var sel = meetSelDay();
+    if (meet.msgs.length === 0 && !meet.typing){
       var e = el("div", "empty");
       e.appendChild(el("b", null, "아직 회의가 없습니다"));
       e.appendChild(el("span", null, "🔑 AI API 키를 넣고 안건을 적은 뒤 ‘🚀 회의 시작’을 누르세요. 키가 있는 AI만으로도 진행됩니다."));
+      e.appendChild(el("span", null, "날짜가 바뀌면(자정) 이 화면이 새 대화로 시작합니다 · 이전 대화는 위 날짜 탭·📅에 그대로 남습니다."));
       host.appendChild(e);
+      renderMeetDayBar();
+      updateSeats();
+      return;
     }
-    meet.msgs.forEach(function(m){ host.appendChild(msgNode(m)); });
-    if(meet.typing && AI_BY[meet.typing]) host.appendChild(typingNode(AI_BY[meet.typing]));
-    host.scrollTop = host.scrollHeight;
+
+    var shown = (sel === "all") ? meet.msgs.slice() : meet.msgs.filter(function(m){ return meetDayKey(m && m.at) === sel; });
+    if (sel !== "all") host.appendChild(meetNodeFromHTML(meetDayHeadHTML(sel)));
+
+    var lastDay = (sel !== "all") ? sel : "";
+    shown.forEach(function(m){
+      var dk = meetDayKey(m && m.at);
+      if (sel === "all" && dk && dk !== lastDay){
+        host.appendChild(meetNodeFromHTML(meetDaySplitHTML(dk)));
+        lastDay = dk;
+      }
+      host.appendChild(msgNode(m));
+    });
+
+    if (!shown.length && sel !== "all"){
+      var isToday = (meetRelDay(sel, meetView.todayKey) === "오늘");
+      var e2 = el("div", "empty");
+      e2.appendChild(el("b", null, isToday ? "오늘은 아직 새 대화가 없습니다" : meetDayLabel(sel) + "에는 대화가 없습니다"));
+      e2.appendChild(el("span", null, isToday
+        ? "자정이 지나 날짜가 바뀌면 이 화면이 새 대화로 시작합니다 · 지난 대화는 위 날짜 탭·📅에서 그대로 볼 수 있습니다."
+        : "위 날짜 탭이나 📅에서 다른 날짜를 골라 보세요."));
+      host.appendChild(e2);
+    }
+
+    if (meet.typing && AI_BY[meet.typing]) host.appendChild(typingNode(AI_BY[meet.typing]));
+
+    /* 검색 결과에서 이동해 온 말풍선 강조 */
+    if (meetView.hl){
+      var nodes = host.querySelectorAll(".msg[data-mid]");
+      for (var i = 0; i < nodes.length; i++){
+        if (nodes[i].getAttribute("data-mid") === meetView.hl){
+          nodes[i].classList.add("hl");
+          try{ nodes[i].scrollIntoView({ block: "center" }); }catch(err){}
+          break;
+        }
+      }
+    } else {
+      host.scrollTop = host.scrollHeight;
+    }
     updateSeats();
+    renderMeetDayBar();
   }
 
   /* ---------- 말풍선 개별 삭제(🗑) ---------- */
@@ -4307,6 +5096,11 @@
     /* 📎 입력창에 붙은 첨부를 전송 목록으로 옮긴다(보내고 나면 입력창은 비워진다) */
     var pending = takeAttach();
     var ask = agenda || (pending.length ? "첨부한 파일을 검토해 주세요." : "");
+    /* 회의는 항상 '오늘' 대화에 쌓는다 — 지난 날짜를 보던 중이면 오늘로 돌아온다 */
+    meetView.todayKey = meetTodayKey();
+    meetView.day = null;
+    meetView.hl = "";
+    closeMeetSearch(true);
     meet.agenda = ask || meet.agenda;
     meet.run = (meet.run || 0) + 1;
     meet.round = Math.max(meet.round || 0, round);
@@ -4524,6 +5318,54 @@
   });
   $("startRound1").addEventListener("click", function(){ startRound(1); });
   $("startRound2").addEventListener("click", function(){ startRound(2); });
+
+  /* ---------- 📅 날짜 탭 · 🔍 전체 기간 검색 ---------- */
+  if ($("meetDayTabs")) $("meetDayTabs").addEventListener("click", function(ev){
+    var b = (ev.target && ev.target.closest) ? ev.target.closest("[data-day]") : null;
+    if (b) pickMeetDay(b.getAttribute("data-day"));
+  });
+  if ($("chat")) $("chat").addEventListener("click", function(ev){
+    var t = ev.target;
+    if (!t || !t.closest) return;
+    var hit = t.closest("[data-hit]");
+    if (hit){
+      var parts = String(hit.getAttribute("data-hit") || "").split("|");
+      jumpToMeetHit(parts[0], parts[1], parts[2]);
+      return;
+    }
+    var d = t.closest("[data-day]");
+    if (d) pickMeetDay(d.getAttribute("data-day"));
+  });
+  if ($("meetDayMore")) $("meetDayMore").addEventListener("click", function(){ openMeetDays(); });
+  if ($("meetSearchBtn")) $("meetSearchBtn").addEventListener("click", function(){ openMeetSearch(); });
+  if ($("meetSearchClose")) $("meetSearchClose").addEventListener("click", function(){ openMeetSearch(false); });
+  if ($("meetSearchScope")) $("meetSearchScope").addEventListener("click", function(){
+    meetView.searchRoom = !meetView.searchRoom;
+    this.classList.toggle("on", meetView.searchRoom);
+    this.setAttribute("aria-pressed", meetView.searchRoom ? "true" : "false");
+    renderChat();
+  });
+  var meetSearchDeb = null;
+  if ($("meetSearchInput")) $("meetSearchInput").addEventListener("input", function(){
+    var v = this.value;
+    clearTimeout(meetSearchDeb);
+    meetSearchDeb = setTimeout(function(){ meetView.search = v; renderChat(); }, 120);
+  });
+  if ($("meetSearchInput")) $("meetSearchInput").addEventListener("keydown", function(ev){
+    if (ev.key === "Escape") openMeetSearch(false);
+  });
+  if ($("daysClose")) $("daysClose").addEventListener("click", function(){ $("daysModal").hidden = true; });
+  if ($("daysModal")) $("daysModal").addEventListener("click", function(ev){ if (ev.target === $("daysModal")) $("daysModal").hidden = true; });
+  if ($("daysList")) $("daysList").addEventListener("click", function(ev){
+    var b = (ev.target && ev.target.closest) ? ev.target.closest("[data-day]") : null;
+    if (!b) return;
+    if ($("daysModal")) $("daysModal").hidden = true;
+    pickMeetDay(b.getAttribute("data-day"));
+  });
+  /* 자정(KST 00:00) 날짜 전환 감시 — 탭이 보일 때만, 화면 복귀 시에도 */
+  setInterval(function(){ if (!document.hidden) meetCheckRollover(); }, 20000);
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden) meetCheckRollover(); });
+  window.addEventListener("focus", function(){ meetCheckRollover(); });
   if($("newRoomBtn")) $("newRoomBtn").addEventListener("click", newRoom);
   /* 🔗 회의 합치기 */
   if($("mergeBtn")) $("mergeBtn").addEventListener("click", openMerge);
@@ -4613,7 +5455,7 @@
   var SYNC_PULL_MS   = 15000;
   var SYNC_PUSH_MS   = 1200;
   var SYNC_TTL_MS    = 90 * 24 * 60 * 60 * 1000;   /* 삭제 표시(tombstone) 보관 기간 */
-  var SYNC_MAX_MSGS  = 80;                         /* 방당 보관 말풍선 수(앱과 동일) */
+  var SYNC_MAX_MSGS  = MEET_KEEP_MAX_MSGS;         /* 방당 보관 말풍선 수(앱 보존 정책과 같은 값) */
 
   var sync = {
     token:"", status:"off", denied:false, errMsg:"",
@@ -4757,6 +5599,7 @@
       msgs: (r.msgs || []).map(syncMsgOut).filter(Boolean),
       round: Number(r.round) || 0, run: Number(r.run) || 0,
       agenda: r.agenda || "", lastAttachmentsSummary: r.lastAttachmentsSummary || "",
+      trimmedDays: Array.isArray(r.trimmedDays) ? meetMergeTrimmedDays(r.trimmedDays, []) : [],
       mergedFrom: Array.isArray(r.mergedFrom) ? r.mergedFrom : null
     };
   }
@@ -4825,7 +5668,9 @@
       return by[x].i - by[y].i;
     });
     var out = order.map(function(k){ return by[k].m; });
-    if (out.length > SYNC_MAX_MSGS) out = out.slice(-SYNC_MAX_MSGS);
+    /* 80건 절단 대신 날짜 아카이브 보존 정책 — 새 날짜는 지키고 오래된 날짜부터 정리 */
+    var keptSync = meetTrimMsgs(out, {});
+    if (keptSync.dropped) out = keptSync.msgs;
     return out;
   }
   function syncJoinRoom(A, B, tomb){
@@ -4837,6 +5682,7 @@
     out.updatedAt = Math.max(Number(A.updatedAt) || 0, Number(B.updatedAt) || 0);
     out.seq = Math.max(Number(A.seq) || 0, Number(B.seq) || 0) || 1;
     out.msgs = syncMergeMsgs(A.msgs, B.msgs, tomb && tomb.msgs);
+    out.trimmedDays = meetMergeTrimmedDays(A.trimmedDays, B.trimmedDays);
     if (!out.title) out.title = roomTitleText(out);
     out.lastAttachmentsSummary = attachSummaryOf(out);
     if (!out.mergedFrom) out.mergedFrom = null;
@@ -4981,6 +5827,7 @@
           meet.run = active.run || 0;
           meet.agenda = active.agenda || "";
           meet.typing = null;
+          meetView.todayKey = meetTodayKey();   /* 다른 기기에서 들어온 오늘·날짜 탭을 맞춘다 */
           if ($("agendaIn")){
             if (typing && typingVal){ meet.agenda = typingVal; $("agendaIn").value = typingVal; }
             else $("agendaIn").value = meet.agenda;
@@ -5367,7 +6214,7 @@
 
   // expose a tiny read-only hook for automated checks (no secrets, no writes)
   window.__office = {
-    version: 4,
+    version: 5,
     counts: function(){
       return { candidates: state.candidates.length, agenda: state.agenda.length,
                ideas: state.ideas.length,
@@ -5382,6 +6229,50 @@
                    shown: ideaMatches(x) };
         }) };
     },
+    /* 검증용: 날짜 탭·검색·자정 전환·순수 함수(#49) */
+    days: function(){
+      var g = meetDayGroups(meet.msgs);
+      return { today: meetView.todayKey, sel: meetView.day, selDay: meetSelDay(),
+        searchOpen: meetView.searchOpen, search: meetView.search, searchRoom: meetView.searchRoom,
+        groups: g.map(function(x){ return { key:x.key, label:x.label, n:x.n }; }),
+        tabs: Array.prototype.map.call(document.querySelectorAll("#meetDayTabs .dtab"), function(b){
+          return { day:b.getAttribute("data-day"), text:b.textContent,
+                   on:b.classList.contains("on"), today:b.classList.contains("today") };
+        }),
+        splits: Array.prototype.map.call(document.querySelectorAll("#chat .daysplit"), function(x){ return x.textContent; }),
+        head: (document.querySelector("#chat .dhead .dh-l") || {}).textContent || "",
+        bubbles: document.querySelectorAll("#chat .msg").length,
+        trimmed: (activeRoom() || {}).trimmedDays || [] };
+    },
+    dayCheck: function(ts){ return meetCheckRollover(ts); },
+    pickDay: function(key){ return pickMeetDay(key); },
+    searchNow: function(q, opts){
+      meetView.searchOpen = true;
+      meetView.search = String(q == null ? "" : q);
+      meetView.searchRoom = !!(opts && opts.roomOnly);
+      meetView.todayKey = meetTodayKey();
+      renderChat();
+      var res = Array.prototype.map.call(document.querySelectorAll("#chat .sres"), function(b){
+        var x = b.querySelector(".sr-x");
+        return { top: (b.querySelector(".sr-top") || {}).textContent || "",
+                 text: x ? x.textContent : "", tight: x ? x.innerText.length : 0,
+                 h: Math.round(b.getBoundingClientRect().height) };
+      });
+      return { count: res.length, results: res };
+    },
+    searchHitsAll: function(q){
+      var out = [];
+      rooms.rooms.forEach(function(r){
+        out = out.concat(meetSearchHits(r.msgs, q, { roomId:r.id, roomLabel: roomLabel(r),
+          roomTitle:r.title, roomAgenda:r.agenda, todayKey: meetView.todayKey }));
+      });
+      return out.map(function(h){ return { room:h.roomLabel, day:h.dayKey, author:h.author,
+        where:h.where, id:h.id, round:h.round, text:h.text }; });
+    },
+    pure: { dayKey: meetDayKey, dayLabel: meetDayLabel, dayShort: meetDayShort,
+            weekday: meetWeekday, relDay: meetRelDay, dayGroups: meetDayGroups,
+            msgsOfDay: meetMsgsOfDay, searchHits: meetSearchHits, trimMsgs: meetTrimMsgs,
+            todayKey: meetTodayKey, author: meetAuthorOf, mark: meetMarkHTML },
     meeting: function(){
       return { msgs: meet.msgs.length, round: meet.round, running: meet.running,
                roomId: rooms.activeRoomId, rooms: rooms.rooms.length,
