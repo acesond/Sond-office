@@ -1143,7 +1143,16 @@
     .off-cap{font-size:9.2px}
   }
 
+  @media (max-height:700px){
+    .off-cap{display:none}
+    .office{margin-top:5px}
+  }
   @media (max-width:360px){
+    .off-t{font-size:10.6px}
+    .off-av .av-w svg{width:32px}
+    .off-pin{font-size:8.4px;padding:2px 5px}
+    .off-pin .pn{font-size:8.2px}
+    .off-cap{font-size:8.2px}
     .hd-txt h1{font-size:16px}
     .hd-txt p{display:none}
     .icbtn{width:31px;height:31px;font-size:13px}
@@ -2309,13 +2318,13 @@
      ========================================================= */
   var OFFICE_ROOMS = {
     ceo:    {key:'ceo',    icon:'👑', name:'대장실', pin:[33,19], rect:[32,14,37,29],
-             spots:[[57,37],[46,39],[64,33]]},
-    work:   {key:'work',   icon:'💻', name:'작업실', pin:[11,31], rect:[7,25,35,34],
-             spots:[[34,53],[23,57],[30,44]]},
+             spots:[[59,37],[48,40],[64,33]]},
+    work:   {key:'work',   icon:'💻', name:'작업실', pin:[13,34], rect:[7,25,35,34],
+             spots:[[37,51],[21,58],[29,45]]},
     lounge: {key:'lounge', icon:'☕', name:'휴게실', pin:[82,31], rect:[53,25,39,34],
-             spots:[[65,54],[74,57],[59,48]]},
+             spots:[[64,55],[73,57],[58,48]]},
     dorm:   {key:'dorm',   icon:'🛏️', name:'기숙사', pin:[30,63], rect:[26,52,36,30],
-             spots:[[52,74],[43,78],[58,71]]}
+             spots:[[50,73],[40,77],[57,70]]}
   };
   var OFFICE_ORDER = ['ceo','work','lounge','dorm'];
   var officeEls = {};
