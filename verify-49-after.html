@@ -6359,9 +6359,13 @@ window.addEventListener('error', function(e){ window.__errs.push(String(e.messag
     dayCheck: function(ts){ return meetCheckRollover(ts); },
     pickDay: function(key){ return pickMeetDay(key); },
     searchNow: function(q, opts){
-      meetView.searchOpen = true;
+      openMeetSearch(true);
       meetView.search = String(q == null ? "" : q);
       meetView.searchRoom = !!(opts && opts.roomOnly);
+      var sc = $("meetSearchScope");
+      if (sc){ sc.classList.toggle("on", meetView.searchRoom); sc.setAttribute("aria-pressed", meetView.searchRoom ? "true" : "false"); }
+      var inp = $("meetSearchInput");
+      if (inp) inp.value = meetView.search;
       meetView.todayKey = meetTodayKey();
       renderChat();
       var res = Array.prototype.map.call(document.querySelectorAll("#chat .sres"), function(b){
@@ -6587,6 +6591,7 @@ window.__selftest = function(){
            results: out, errs: window.__errs };
 };
 window.addEventListener('load', function(){
+  if (!/[?(&]selftest=1/.test(location.search)) return;
   setTimeout(function(){
     var r = window.__selftest();
     var host = document.getElementById('selftest');
