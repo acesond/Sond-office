@@ -17,6 +17,8 @@
   var w = parseInt(q.get('w') || '390', 10);
   var h = parseInt(q.get('h') || '1500', 10);
   var p = q.get('p') || 'verify-47-before.html';
+  var v = q.get('v') || '';
+  if (v) p = p + (p.indexOf('?') >= 0 ? '&' : '?') + 'v=' + encodeURIComponent(v);
   document.getElementById('cap').textContent = '검증 프레임 · 폭 ' + w + 'px · ' + p;
   var f = document.createElement('iframe');
   f.id = 'fr'; f.width = w; f.height = h; f.src = p;
