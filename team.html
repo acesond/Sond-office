@@ -219,12 +219,130 @@
   .tl::-webkit-scrollbar-thumb{background:#DCD8EA;border-radius:9px}
   .tl::-webkit-scrollbar-track{background:transparent}
 
+  /* ── 날짜(요일) 구분선 ── 2026. 11. 29. (일) ── */
   .day{
-    align-self:center;margin:4px 0 0;
-    background:#EDEAF6;color:#7C7890;
-    font-size:10px;font-weight:800;letter-spacing:-.01em;
-    padding:4px 12px;border-radius:999px;
+    align-self:center;margin:5px 0 0;
+    display:inline-flex;align-items:center;gap:6px;
+    background:#EDEAF6;color:#767287;
+    font-size:10.2px;font-weight:800;letter-spacing:-.01em;
+    padding:4px 11px;border-radius:999px;
+    border:1px solid #E5E1F0;
   }
+  .day em{
+    font-style:normal;font-size:8.8px;font-weight:900;letter-spacing:0;
+    color:#fff;background:#B4AECB;border-radius:999px;padding:1px 5px;
+  }
+  .day.today{background:#F1ECFF;border-color:var(--violet-line);color:var(--violet-ink)}
+  .day.today em{background:var(--violet)}
+
+  /* ================= 날짜 탭 · 대화 검색 ================= */
+  .daybar{
+    flex:0 0 auto;display:flex;align-items:center;gap:4px;
+    padding:0 10px 6px;
+  }
+  .dtabs{
+    flex:1 1 auto;min-width:0;display:flex;gap:5px;
+    overflow-x:auto;overflow-y:hidden;padding:1px 1px 2px;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  }
+  .dtabs::-webkit-scrollbar{display:none}
+  .dtab{
+    flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;
+    border:1px solid var(--line2);background:var(--surface);color:#6C6880;
+    border-radius:999px;padding:5px 10px;font-size:11px;font-weight:800;letter-spacing:-.01em;
+    line-height:1.3;white-space:nowrap;box-shadow:0 1px 1px rgba(28,27,34,.03);
+    transition:background .12s, color .12s, border-color .12s;
+  }
+  .dtab b{font-size:9.2px;font-weight:900;color:#9C98AE;background:#F3F1F9;border-radius:999px;padding:0 4px;line-height:1.5}
+  .dtab.on{background:var(--violet);border-color:var(--violet);color:#fff;box-shadow:0 3px 10px rgba(108,77,255,.24)}
+  .dtab.on b{background:rgba(255,255,255,.24);color:#fff}
+  .dtab.today:not(.on){border-color:var(--violet-line);color:var(--violet-ink);background:#F7F4FF}
+  .dtab:active{transform:scale(.97)}
+  .dside{flex:0 0 auto;display:flex;gap:3px}
+  .dbtn{
+    width:30px;height:30px;border:1px solid var(--line);background:var(--surface);
+    border-radius:10px;font-size:12.5px;line-height:1;color:#5E5A6E;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 1px 2px rgba(28,27,34,.04);transition:background .12s, border-color .12s;
+  }
+  .dbtn.on{background:var(--violet);border-color:var(--violet);color:#fff}
+  .dbtn:active{transform:scale(.94)}
+  .sbar{
+    flex:0 0 auto;display:flex;align-items:center;gap:6px;
+    margin:0 10px 6px;padding:5px 6px 5px 10px;
+    background:var(--surface);border:1px solid var(--violet-line);border-radius:13px;
+    box-shadow:0 2px 10px rgba(108,77,255,.08);
+  }
+  .sbar .si{flex:0 0 auto;font-size:12px;opacity:.72}
+  .sbar input{
+    flex:1 1 auto;min-width:0;border:0;background:transparent;outline:none;
+    font-size:13px;font-weight:650;color:var(--text);padding:3px 0;
+  }
+  .sbar input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+  .sbar .sx{
+    flex:0 0 auto;border:0;background:#F1EEF9;color:#6E6980;border-radius:8px;
+    padding:5px 8px;font-size:10.4px;font-weight:800;line-height:1.25;
+  }
+  .sbar .sx:active{background:#E7E2F4}
+
+  /* 하루만 보기 머리 */
+  .dhead{
+    flex:0 0 auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+    background:linear-gradient(135deg,#F7F4FF,#FFFFFF);
+    border:1px solid var(--violet-line);border-radius:14px;
+    padding:7px 9px 7px 11px;box-shadow:0 2px 10px rgba(108,77,255,.06);
+  }
+  .dhead .dh-l{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;gap:1px}
+  .dhead .dh-l b{font-size:12.3px;font-weight:900;color:var(--violet-ink);letter-spacing:-.02em}
+  .dhead .dh-l span{font-size:10.1px;font-weight:700;color:#8A8499}
+  .dhead .dh-r{flex:0 0 auto;display:flex;gap:4px}
+  .dhead .dh-r button{
+    border:1px solid var(--violet-line);background:#fff;color:var(--violet-deep);
+    border-radius:9px;padding:4px 8px;font-size:10.1px;font-weight:800;line-height:1.35;
+  }
+  .dhead .dh-r button:disabled{opacity:.35}
+  .dhead .dh-r button:active:not(:disabled){background:var(--violet-soft)}
+
+  /* 검색 결과 */
+  .sres-h{display:flex;align-items:baseline;gap:6px;padding:2px 3px 1px;font-size:11px;color:#8A8499}
+  .sres-h b{font-size:12px;font-weight:900;color:var(--violet-ink);letter-spacing:-.02em}
+  .sres-h span{margin-left:auto;font-weight:800;color:#A9A6B8;font-size:10px}
+  .sres{
+    display:flex;flex-direction:column;gap:3px;text-align:left;width:100%;
+    background:var(--surface);border:1px solid var(--line2);border-radius:14px;
+    padding:8px 11px 9px;box-shadow:0 1px 3px rgba(28,27,34,.04);
+  }
+  .sres:active{background:#F8F6FF;border-color:var(--violet-line)}
+  .sr-top{display:flex;align-items:center;gap:5px;font-size:10.2px;font-weight:800;color:#8A8499;flex-wrap:wrap}
+  .sr-top .sr-who{color:#3A3746;font-weight:900;font-size:11px}
+  .sr-top .sr-t{color:#A9A6B8;font-weight:700}
+  .sr-top .sr-iss{background:#F2EEFF;color:var(--violet-ink);border-radius:6px;padding:0 5px}
+  .sr-x{font-size:12.5px;line-height:1.5;color:#2C2937;word-break:break-word}
+  mark.sr{background:#FFF0B8;color:#5A4100;border-radius:3px;padding:0 1px;font-weight:800}
+
+  /* 검색 결과에서 이동한 말풍선 */
+  .msg.hl .bubble{outline:2px solid rgba(108,77,255,.55);outline-offset:1px;animation:hlp 2.4s ease-out 1}
+  @keyframes hlp{0%{background:#FFF7CF}70%{background:#FFF7CF}100%{}}
+
+  /* 빈 화면 바로가기 */
+  .empty-btns{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:10px}
+  .empty-btns button{
+    border:1px solid var(--violet-line);background:#fff;color:var(--violet-deep);
+    border-radius:10px;padding:6px 10px;font-size:11px;font-weight:800;line-height:1.4;
+  }
+  .empty-btns button:active{background:var(--violet-soft)}
+
+  /* 📅 날짜 아카이브 */
+  .dayrow{
+    display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;
+    background:var(--surface);border:1px solid var(--line2);border-radius:14px;
+    padding:9px 12px;margin-bottom:6px;
+  }
+  .dayrow:active{background:#F8F6FF;border-color:var(--violet-line)}
+  .dayrow .dr-d{display:flex;align-items:center;gap:6px;font-size:12.4px;font-weight:900;color:#2C2937}
+  .dayrow .dr-d em{font-style:normal;font-size:9.4px;font-weight:900;color:#fff;background:var(--violet);border-radius:999px;padding:1px 6px}
+  .dayrow .dr-m{font-size:10.3px;font-weight:700;color:#8A8499}
+  .dayrow .dr-x{font-size:11.3px;color:#5E5A6E;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
   .msg{display:flex;gap:7px;max-width:100%;align-items:flex-start}
   .msg .av{flex:0 0 auto;line-height:0;margin-top:0}
@@ -883,6 +1001,23 @@
     <button id="liveAct" type="button">토큰 연결</button>
   </div>
 
+  <!-- ── 날짜별 대화 (기본 = 오늘 · 날짜가 바뀌면 새 대화) ── -->
+  <nav class="daybar" id="dayBar" aria-label="날짜별 대화">
+    <div class="dtabs" id="dayTabs" role="tablist" aria-label="대화 날짜"></div>
+    <div class="dside">
+      <button class="dbtn" id="dayMore" type="button" aria-label="지난 날짜 전체 보기" title="지난 날짜 전체 보기">📅</button>
+      <button class="dbtn" id="btnSearch" type="button" aria-label="대화 검색" aria-expanded="false" title="대화 검색 (날짜·본문·작성자·이슈 번호)">🔍</button>
+    </div>
+  </nav>
+
+  <!-- ── 검색창 ── -->
+  <div class="sbar" id="searchBar" hidden>
+    <span class="si" aria-hidden="true">🔍</span>
+    <input id="searchInput" type="search" placeholder="날짜·본문·작성자·이슈 번호로 검색" aria-label="대화 검색어" autocomplete="off" enterkeyhint="search">
+    <button class="sx" id="searchClear" type="button" aria-label="검색어 지우기">지우기</button>
+    <button class="sx" id="searchClose" type="button" aria-label="검색 닫기">닫기</button>
+  </div>
+
   <!-- ── timeline ── -->
   <main class="tl" id="timeline" aria-live="polite"></main>
 
@@ -1091,6 +1226,13 @@
     })(),
     readInfo: {idx:-1, n:0},
     readUserScroll: false,
+    /* 📅 날짜별 대화 — null = 오늘(자동), 'all' = 전체, 'YYYY-MM-DD' = 그 날 */
+    day: null,
+    todayKey: '',
+    /* 🔍 검색 */
+    search: '',
+    searchOpen: false,
+    hl: '',
     prefs: (function(){
       try { return JSON.parse(readLS(PREF_KEY) || '{}'); } catch(e){ return {}; }
     })()
@@ -1127,12 +1269,43 @@
       return new Intl.DateTimeFormat('en-CA', {timeZone:KST, year:'numeric', month:'2-digit', day:'2-digit'}).format(d);
     } catch(e){ return d.toISOString().slice(0,10); }
   }
-  function dayLabel(iso){
-    var d = new Date(iso);
-    if (isNaN(d)) return '';
-    try {
-      return new Intl.DateTimeFormat('ko-KR', {timeZone:KST, year:'numeric', month:'long', day:'numeric', weekday:'short'}).format(d);
-    } catch(e){ return dayKey(iso); }
+  var WEEK_KO = ['일','월','화','수','목','금','토'];
+  function splitDay(k){
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(k || ''));
+    return m ? {y:m[1], mo:m[2], d:m[3]} : null;
+  }
+  /* KST 날짜 키('YYYY-MM-DD')의 요일 — 그 날짜의 UTC 자정으로 계산 */
+  function weekdayOf(k){
+    var p = splitDay(k);
+    if (!p) return '';
+    var d = new Date(Date.UTC(Number(p.y), Number(p.mo) - 1, Number(p.d)));
+    return WEEK_KO[d.getUTCDay()] || '';
+  }
+  /* 2026. 11. 29. (일) */
+  function dayLabel(key){
+    var p = splitDay(key);
+    if (!p) return '';
+    return p.y + '. ' + p.mo + '. ' + p.d + '. (' + weekdayOf(key) + ')';
+  }
+  /* 11. 29 (일) — 탭·아카이브용 짧은 표기 */
+  function dayShort(key){
+    var p = splitDay(key);
+    if (!p) return '';
+    return p.mo + '. ' + p.d + ' (' + weekdayOf(key) + ')';
+  }
+  function shiftDay(key, delta){
+    var p = splitDay(key);
+    if (!p) return '';
+    var d = new Date(Date.UTC(Number(p.y), Number(p.mo) - 1, Number(p.d)));
+    d.setUTCDate(d.getUTCDate() + delta);
+    return d.toISOString().slice(0, 10);
+  }
+  function todayKST(){ return dayKey(new Date().toISOString()); }
+  function relLabel(key){
+    var t = state.todayKey || todayKST();
+    if (key === t) return '오늘';
+    if (key === shiftDay(t, -1)) return '어제';
+    return '';
   }
   function nowISO(){ return new Date().toISOString(); }
   function shortSha(s){ return String(s||'').slice(0,7); }
@@ -1508,6 +1681,7 @@
           writeLS(TS_KEY, state.live.at);
           state.loading = false;
           setRefreshSpin(false);
+          checkDayRollover(true);
           buildItems();
           render();
           renderMembers();
@@ -1640,10 +1814,12 @@
   /* 지금 화면에 보이는(비우기·필터 반영) 말풍선들 */
   function visibleItems(){
     var clearedAt = state.clearedAt || 0;
+    var sel = currentDay();
     var out = [];
     state.items.forEach(function(it){
       if (clearedAt && itemTs(it) < clearedAt) return;
       if (state.filter && !(it.kind === 'msg' && it.who === state.filter)) return;
+      if (sel !== 'all' && itemDay(it) !== sel) return;
       out.push(it);
     });
     return out;
@@ -1986,17 +2162,301 @@
     return '<div class="rply">' + rd + rp + '</div>';
   }
 
+  /* =========================================================
+     📅 날짜별 대화 — 기본은 ‘오늘’ 하루, 지난 날짜는 탭·아카이브에서
+     ========================================================= */
+  function itemDay(it){ return dayKey(it && it.t); }
+  function currentDay(){
+    if (state.day === 'all') return 'all';
+    return state.day || state.todayKey;
+  }
+  /* 날짜별 말풍선 수·첫/마지막 시각·미리보기 (최신 날짜 먼저) */
+  function dayStats(){
+    var map = {};
+    var clearedAt = state.clearedAt || 0;
+    state.items.forEach(function(it){
+      if (clearedAt && itemTs(it) < clearedAt) return;
+      var k = itemDay(it);
+      if (!k) return;
+      var s = map[k];
+      if (!s) s = map[k] = {key:k, n:0, first:null, last:null, text:'', who:''};
+      s.n++;
+      if (!s.first || itemTs(it) < itemTs(s.first)) s.first = it;
+      if (!s.last  || itemTs(it) > itemTs(s.last))  s.last  = it;
+      if (!s.text && it.kind === 'me' && it.text) s.text = it.text;
+      if (!s.who && it.kind === 'msg') s.who = it.who || '';
+    });
+    return Object.keys(map).sort().reverse().map(function(k){ return map[k]; });
+  }
+  /* 그 날의 앞뒤 날짜 (대화가 있는 날 기준) */
+  function dayNeighbours(day){
+    var keys = dayStats().map(function(s){ return s.key; });
+    if (keys.indexOf(state.todayKey) < 0) keys.push(state.todayKey);
+    keys.sort();
+    var i = keys.indexOf(day);
+    if (i < 0) return {prev: shiftDay(day, -1), next: shiftDay(day, 1)};
+    return {prev: keys[i-1] || '', next: keys[i+1] || ''};
+  }
+  function dtabHTML(key, label, n, on, isToday){
+    return '<button class="dtab' + (on ? ' on' : '') + (isToday ? ' today' : '') + '" role="tab" type="button" ' +
+      'data-day="' + esc(key) + '" aria-selected="' + (on ? 'true' : 'false') + '">' +
+      esc(label) + (n ? '<b>' + n + '</b>' : '') + '</button>';
+  }
+  function renderDayBar(){
+    var tabs = $('dayTabs');
+    if (!tabs) return;
+    var list = dayStats();
+    var counts = {};
+    var total = 0;
+    list.forEach(function(s){ counts[s.key] = s.n; total += s.n; });
+    var cur = currentDay();
+    var today = state.todayKey;
+    var past = list.filter(function(s){ return s.key !== today; });
+    var shown = past.slice(0, 10);
+    if (cur !== 'all' && cur !== today && !shown.some(function(s){ return s.key === cur; })){
+      shown = [{key:cur, n:counts[cur] || 0}].concat(shown);
+    }
+    var out = [];
+    out.push(dtabHTML('all', '전체', total, cur === 'all', false));
+    out.push(dtabHTML(today, '오늘', counts[today] || 0, cur === today, true));
+    shown.forEach(function(s){ out.push(dtabHTML(s.key, dayShort(s.key), s.n, cur === s.key, false)); });
+    tabs.innerHTML = out.join('');
+    var on = tabs.querySelector('.dtab.on');
+    if (on && on.scrollIntoView){ try { on.scrollIntoView({block:'nearest', inline:'center'}); } catch(e){} }
+    var more = $('dayMore');
+    if (more) more.classList.remove('on');
+    var sb = $('btnSearch');
+    if (sb) sb.classList.toggle('on', !!(state.searchOpen && String(state.search).trim()));
+  }
+  function dayHeadHTML(day){
+    var list = dayStats();
+    var counts = {};
+    list.forEach(function(s){ counts[s.key] = s.n; });
+    var nb = dayNeighbours(day);
+    var rel = relLabel(day) || '지난 대화';
+    var has = counts[day] || 0;
+    var prevTxt = nb.prev ? ('‹ ' + esc(dayShort(nb.prev))) : '‹ 이전';
+    var nextTxt = nb.next ? (esc(dayShort(nb.next)) + ' ›') : '다음 ›';
+    return '<div class="dhead">' +
+      '<div class="dh-l"><b>' + esc(dayLabel(day)) + '</b>' +
+        '<span>' + esc(rel) + ' · 말풍선 ' + has + '개' +
+          (has ? '' : ' · 이 날짜에는 나눈 대화가 없습니다') + '</span></div>' +
+      '<div class="dh-r">' +
+        '<button type="button" data-day="' + esc(nb.prev) + '"' + (nb.prev ? '' : ' disabled') + ' aria-label="이전 날짜">' + prevTxt + '</button>' +
+        '<button type="button" data-day="' + esc(nb.next) + '"' + (nb.next ? '' : ' disabled') + ' aria-label="다음 날짜">' + nextTxt + '</button>' +
+        '<button type="button" data-day="all" aria-label="전체 날짜 보기">전체</button>' +
+      '</div>' +
+    '</div>';
+  }
+  /* 날짜 선택 — 'all' | 'YYYY-MM-DD'. 오늘은 null로 저장해 자정 자동 전환을 따른다 */
+  function pickDay(key){
+    if (!key) return false;
+    state.searchOpen = false;
+    state.search = '';
+    state.hl = '';
+    var sb = $('searchBar');
+    if (sb) sb.hidden = true;
+    var sbtn = $('btnSearch');
+    if (sbtn){ sbtn.classList.remove('on'); sbtn.setAttribute('aria-expanded', 'false'); }
+    var inp = $('searchInput');
+    if (inp) inp.value = '';
+    state.todayKey = todayKST();
+    state.day = (key === 'all') ? 'all' : ((key === state.todayKey) ? null : key);
+    render();
+    if (state.day !== 'all') scrollBottom(true);
+    return true;
+  }
+  /* 📅 지난 날짜 아카이브 시트 */
+  function openDays(){
+    var list = dayStats();
+    var total = 0;
+    list.forEach(function(s){ total += s.n; });
+    var rows = list.map(function(s){
+      var rel = relLabel(s.key);
+      var t0 = s.first ? fmtTime(s.first.t) : '';
+      var t1 = s.last ? fmtTime(s.last.t) : '';
+      var txt = oneLine(s.text || (s.first && s.first.text) || '');
+      if (txt.length > 52) txt = cutSafe(txt, 52);
+      return '<button class="dayrow" type="button" data-day="' + esc(s.key) + '">' +
+        '<span class="dr-d"><b>' + esc(dayLabel(s.key)) + '</b>' + (rel ? '<em>' + esc(rel) + '</em>' : '') + '</span>' +
+        '<span class="dr-m">' + esc(t0) + (t1 && t1 !== t0 ? ' ~ ' + esc(t1) : '') + ' · 말풍선 ' + s.n + '개</span>' +
+        (txt ? '<span class="dr-x">' + esc(txt) + '</span>' : '') +
+      '</button>';
+    }).join('');
+    var html = '<div class="note" style="margin:0 0 9px">날짜를 누르면 그 날 대화만 엽니다 · 전체 <b>' + total + '개</b> 말풍선 · <b>' + list.length + '</b>일' +
+      (list.length > 10 ? ' (탭에는 최근 10일만 보입니다)' : '') + '</div>' +
+      (rows || '<div class="empty">아직 날짜별로 나눌 대화가 없습니다.</div>');
+    openSheet('📅 날짜별 대화', html);
+  }
+  /* 자정이 지나 날짜가 바뀌면 새 날짜 대화로 전환 */
+  function checkDayRollover(silent){
+    var t = todayKST();
+    if (!state.todayKey){ state.todayKey = t; return false; }
+    if (t === state.todayKey) return false;
+    var was = state.todayKey;
+    state.todayKey = t;
+    var onToday = !state.day;
+    if (onToday || state.day === was) state.day = null;
+    renderDayBar();
+    render();
+    if (!silent && onToday && !state.searchOpen){
+      toast('🌅 날짜가 바뀌어 ' + dayLabel(t) + ' 새 대화로 시작합니다', 'ok');
+    }
+    return true;
+  }
+
+  /* =========================================================
+     🔍 대화 검색 — 모든 날짜 · 본문/작성자/이슈 번호/날짜
+     ========================================================= */
+  function searchHits(q){
+    var raw = String(q || '').trim();
+    if (!raw) return [];
+    var k = raw.toLowerCase();
+    var m = /^#?(\d+)$/.exec(k);
+    var num = m ? m[1] : '';
+    var out = [];
+    state.items.forEach(function(it){
+      var p = (it.kind === 'me') ? {name:'성훈님'} : (PEOPLE[it.who] || PEOPLE.sonseonghun1);
+      var dk = itemDay(it);
+      var tagTxt = it.tag ? ('#' + it.tag.n + ' ' + (it.tag.title || '')) : '';
+      var hay = [dayLabel(dk), dayShort(dk), dk,
+        it.text || '', it.full || '',
+        p.name || '', p.alias || '', p.handle || '', tagTxt].join(' \n ').toLowerCase();
+      var hit = hay.indexOf(k) >= 0;
+      if (!hit && num && it.tag && String(it.tag.n) === num) hit = true;
+      if (hit) out.push(it);
+    });
+    out.sort(function(a, b){ return itemTs(b) - itemTs(a); });
+    return out;
+  }
+  function snipHTML(text, q){
+    var t = String(text || '');
+    var k = String(q || '').trim();
+    if (!k) return esc(t.slice(0, 110));
+    var i = t.toLowerCase().indexOf(k.toLowerCase());
+    if (i < 0) return esc(t.length > 110 ? t.slice(0, 110) + '…' : t);
+    var st = Math.max(0, i - 32);
+    var en = Math.min(t.length, i + k.length + 66);
+    return (st > 0 ? '…' : '') + esc(t.slice(st, i)) +
+      '<mark class="sr">' + esc(t.slice(i, i + k.length)) + '</mark>' +
+      esc(t.slice(i + k.length, en)) + (en < t.length ? '…' : '');
+  }
+  function searchHTML(q){
+    var hits = searchHits(q);
+    var out = [];
+    out.push('<div class="sres-h"><b>🔍 ' + esc(q) + '</b><span>모든 날짜 · ' + hits.length + '건</span></div>');
+    if (!hits.length){
+      out.push('<div class="empty"><span class="big">🔍</span>맞는 대화가 없습니다.<br>' +
+        '날짜(11. 28) · 작성자(2호기) · 이슈 번호(#35) · 본문 낱말로 찾아보세요.</div>');
+      return out.join('');
+    }
+    var lastDay = '';
+    hits.slice(0, 80).forEach(function(it){
+      var dk = itemDay(it);
+      if (dk !== lastDay){
+        var rel = relLabel(dk);
+        out.push('<div class="day' + (rel === '오늘' ? ' today' : '') + '">' + esc(dayLabel(dk)) +
+          (rel ? '<em>' + esc(rel) + '</em>' : '') + '</div>');
+        lastDay = dk;
+      }
+      var me = it.kind === 'me';
+      var p = me ? {name:'성훈님'} : (PEOPLE[it.who] || PEOPLE.sonseonghun1);
+      out.push('<button class="sres" type="button" data-jump="' + esc(itemKeyOf(it)) + '">' +
+        '<span class="sr-top"><span class="sr-who">' + (p.rainbow ? '🌈 ' : '') + esc(p.name) + '</span>' +
+          '<span class="sr-t">' + esc(fmtTime(it.t)) + '</span>' +
+          (it.mark ? '<span class="mk mk-' + it.mark.k + '">' + esc(it.mark.label) + '</span>' : '') +
+          (it.tag ? '<span class="sr-iss">#' + it.tag.n + '</span>' : '') +
+        '</span>' +
+        '<span class="sr-x">' + snipHTML(it.text || it.full || '', q) + '</span>' +
+      '</button>');
+    });
+    if (hits.length > 80) out.push('<div class="note">앞 80건만 보입니다. 검색어를 좁혀 주세요.</div>');
+    return out.join('');
+  }
+  function openSearch(on){
+    state.searchOpen = (on == null) ? !state.searchOpen : !!on;
+    var bar = $('searchBar');
+    if (bar) bar.hidden = !state.searchOpen;
+    var b = $('btnSearch');
+    if (b){
+      b.classList.toggle('on', state.searchOpen);
+      b.setAttribute('aria-expanded', state.searchOpen ? 'true' : 'false');
+    }
+    var inp = $('searchInput');
+    if (state.searchOpen){
+      if (inp){
+        inp.value = state.search || '';
+        setTimeout(function(){ try { inp.focus({preventScroll:true}); } catch(e){ try { inp.focus(); } catch(e2){} } }, 50);
+      }
+    } else {
+      state.search = '';
+      state.hl = '';
+      if (inp) inp.value = '';
+    }
+    render();
+  }
+  /* 검색 결과 → 그 날짜 대화로 이동하고 말풍선 강조 */
+  function jumpToItem(key){
+    var it = null;
+    state.items.forEach(function(x){ if (!it && itemKeyOf(x) === key) it = x; });
+    if (!it) return false;
+    state.todayKey = todayKST();
+    state.day = itemDay(it);
+    state.hl = key;
+    state.searchOpen = false;
+    state.search = '';
+    var bar = $('searchBar');
+    if (bar) bar.hidden = true;
+    var sbtn = $('btnSearch');
+    if (sbtn){ sbtn.classList.remove('on'); sbtn.setAttribute('aria-expanded', 'false'); }
+    var inp = $('searchInput');
+    if (inp) inp.value = '';
+    render();
+    setTimeout(function(){
+      var tl = $('timeline');
+      if (!tl) return;
+      var nodes = tl.querySelectorAll('.msg[data-key]');
+      var el = null;
+      for (var i = 0; i < nodes.length; i++){
+        if (nodes[i].getAttribute('data-key') === key){ el = nodes[i]; break; }
+      }
+      if (!el) return;
+      try { el.scrollIntoView({block:'center', behavior:'smooth'}); } catch(e){}
+      setTimeout(function(){
+        state.hl = '';
+        if (el && el.classList) el.classList.remove('hl');
+      }, 2600);
+    }, 70);
+    return true;
+  }
+
   function render(){
     var tl = $('timeline');
-    var stick = nearBottom();
+    var stick = nearBottom() && !state.hl;
     var clearedAt = state.clearedAt || 0;
     var hidden = 0;
     var filtered = [];
     state.items.forEach(function(it, idx){
       if (clearedAt && itemTs(it) < clearedAt){ hidden++; return; }
-      if (!state.filter) { filtered.push({it:it, i:idx}); return; }
-      if (it.kind === 'msg' && it.who === state.filter) filtered.push({it:it, i:idx});
+      if (state.filter && !(it.kind === 'msg' && it.who === state.filter)) return;
+      filtered.push({it:it, i:idx});
     });
+
+    // 🔍 검색 중 — 모든 날짜에서 찾은 결과를 보여 준다
+    if (state.searchOpen && String(state.search).trim()){
+      state.readInfo = {idx:-1, n:0};
+      tl.innerHTML = searchHTML(state.search);
+      renderFilterBar();
+      renderReadFab({idx:-1, n:0});
+      renderDayBar();
+      return;
+    }
+
+    // 📅 날짜별 보기 — 기본은 오늘 하루만 ‘새 대화’처럼
+    var selDay = currentDay();
+    if (selDay !== 'all'){
+      filtered = filtered.filter(function(rec){ return itemDay(rec.it) === selDay; });
+    }
 
     // 읽음 표시선 — 저장된 읽음 위치 뒤의 새 메시지와 그 첫 위치
     // (처음 방문처럼 저장된 위치가 없을 때만 마지막 메시지를 읽음으로 저장 → 다음 방문부터 표시)
@@ -2031,6 +2491,19 @@
       var emptyMsg;
       if (state.filter){
         emptyMsg = esc(PEOPLE[state.filter].name) + ' 피클의 말풍선이 아직 없습니다.<br>아래에서 첫 지시를 보내 보세요.';
+      } else if (selDay !== 'all'){
+        var rel = relLabel(selDay);
+        var other = dayStats().filter(function(s){ return s.key !== selDay; });
+        var recent = other[0] || null;
+        emptyMsg = (rel === '오늘'
+          ? '오늘은 아직 새 대화가 없습니다.<br>자정이 지나 새 메시지가 오면 이 화면에서 새 대화로 시작합니다.'
+          : esc(dayLabel(selDay)) + '에는 나눈 대화가 없습니다.');
+        var btns = [];
+        if (recent){
+          btns.push('<button type="button" data-day="' + esc(recent.key) + '">' + esc(dayShort(recent.key)) + ' 대화 · ' + recent.n + '개</button>');
+        }
+        btns.push('<button type="button" data-day="all">전체 대화 보기</button>');
+        emptyMsg += '<div class="empty-btns">' + btns.join('') + '</div>';
       } else if (state.live){
         emptyMsg = clearedAt
           ? '이전 대화를 모두 숨겼습니다.<br>새 소식이 오면 여기부터 쌓입니다.'
@@ -2044,16 +2517,22 @@
       tl.innerHTML = out.join('');
       renderFilterBar();
       renderReadFab(ri);
+      renderDayBar();
       if (stick) scrollBottom(true);
       return;
     }
-    var lastDay = '';
+    // 하루만 보는 중이면 그 날짜 머리(앞뒤 날짜 이동)
+    if (selDay !== 'all') out.push(dayHeadHTML(selDay));
+
+    var lastDay = (selDay !== 'all') ? selDay : '';
 
     filtered.forEach(function(rec, pos){
       var it = rec.it, mi = rec.i;
-      var dk = dayKey(it.t);
+      var dk = itemDay(it);
       if (dk && dk !== lastDay){
-        out.push('<div class="day">' + esc(dayLabel(it.t)) + '</div>');
+        var drel = relLabel(dk);
+        out.push('<div class="day' + (drel === '오늘' ? ' today' : '') + '">' + esc(dayLabel(dk)) +
+          (drel ? '<em>' + esc(drel) + '</em>' : '') + '</div>');
         lastDay = dk;
       }
 
@@ -2062,7 +2541,7 @@
 
       if (it.kind === 'msg'){
         var p = PEOPLE[it.who] || PEOPLE.sonseonghun1;
-        out.push('<div class="msg" data-who="' + it.who + '">' +
+        out.push('<div class="msg' + (state.hl && itemKeyOf(it) === state.hl ? ' hl' : '') + '" data-key="' + esc(itemKeyOf(it)) + '" data-who="' + it.who + '">' +
           '<span class="av">' + pickleSVG(p, 27) + '</span>' +
           '<div class="bd">' +
             '<div class="who">' +
@@ -2091,7 +2570,7 @@
           '</div>' +
         '</div>');
       } else if (it.kind === 'me'){
-        out.push('<div class="msg me">' +
+        out.push('<div class="msg me' + (state.hl && itemKeyOf(it) === state.hl ? ' hl' : '') + '" data-key="' + esc(itemKeyOf(it)) + '">' +
           '<div class="bd">' +
             '<div class="who"><b>성훈님</b><span class="t">' + esc(fmtTime(it.t)) + '</span>' +
               (it.live ? '<span class="h">· 실시간</span>' : '') + '</div>' +
@@ -2111,6 +2590,7 @@
     tl.innerHTML = out.join('');
     renderFilterBar();
     renderReadFab(ri);
+    renderDayBar();
     hydrateAttImages();
     if (stick) scrollBottom(true);
   }
@@ -3179,7 +3659,9 @@
       autoGrow();
       clearAttach();
 
-      // 보낸 답장을 바로 타임라인에 이어 붙인다
+      // 보낸 답장을 바로 타임라인에 이어 붙인다 (오늘 대화로)
+      state.todayKey = todayKST();
+      state.day = null;
       if (state.live){
         if (res.cm && res.cm.id != null) state.live.comments.push(res.cm);
         if (reopened){
@@ -3325,6 +3807,9 @@
 
   function addSent(text, target, project, issue, autoInfo, attBlock){
     var t = nowISO();
+    // 방금 보낸 지시는 오늘 대화이므로 오늘 보기로 돌아와 보여 준다
+    state.todayKey = todayKST();
+    state.day = null;
     // 방금 보낸 지시는 성훈님 말풍선 하나로만 남긴다 (이슈 카드·접수 카드 없음)
     // 실시간 동기화에서 같은 이슈가 확인되면 이 반향 말풍선은 접힌다
     var me = {
@@ -3381,6 +3866,35 @@
     render();
   });
 
+  // 📅 날짜 탭 · 🔍 검색
+  $('dayTabs').addEventListener('click', function(e){
+    var t = e.target.closest('[data-day]');
+    if (!t) return;
+    pickDay(t.getAttribute('data-day'));
+  });
+  $('dayMore').addEventListener('click', function(){ openDays(); });
+  $('btnSearch').addEventListener('click', function(){ openSearch(); });
+  $('searchClose').addEventListener('click', function(){ openSearch(false); });
+  $('searchClear').addEventListener('click', function(){
+    state.search = '';
+    $('searchInput').value = '';
+    $('searchInput').focus();
+    render();
+  });
+  (function(){
+    var timer = null;
+    $('searchInput').addEventListener('input', function(){
+      var v = $('searchInput').value;
+      state.search = v;
+      clearTimeout(timer);
+      timer = setTimeout(render, 140);
+    });
+    $('searchInput').addEventListener('keydown', function(e){
+      if (e.key === 'Enter'){ e.preventDefault(); state.search = $('searchInput').value; render(); }
+      if (e.key === 'Escape'){ e.preventDefault(); openSearch(false); }
+    });
+  })();
+
   $('btnSend').addEventListener('click', sendInstruction);
 
   // 📎 첨부 — 파일 고르기 · 미리보기 칩 제거
@@ -3426,6 +3940,8 @@
 
   // 시트 안 버튼 위임
   $('sheetBody').addEventListener('click', function(e){
+    var dd = e.target.closest('[data-day]');
+    if (dd){ closeSheet(); setTimeout(function(){ pickDay(dd.getAttribute('data-day')); }, 120); return; }
     var b = e.target.closest('[data-act]');
     if (!b) return;
     var act = b.getAttribute('data-act');
@@ -3544,11 +4060,16 @@
     if (e.key !== 'Escape') return;
     if (!$('lightbox').hidden){ closeLightbox(); return; }
     if (!$('sheet').hidden){ closeSheet(); return; }
+    if (state.searchOpen){ openSearch(false); return; }
     if (state.reply) cancelReply(false);
   });
 
   // 타임라인 안의 안내 카드 버튼 위임
   $('timeline').addEventListener('click', function(e){
+    var jp = e.target.closest('[data-jump]');
+    if (jp){ jumpToItem(jp.getAttribute('data-jump')); return; }
+    var dp = e.target.closest('[data-day]');
+    if (dp){ pickDay(dp.getAttribute('data-day')); return; }
     var bi = e.target.closest('.bimg');
     if (bi){
       var im = bi.querySelector('img');
@@ -3621,6 +4142,7 @@
      시작
      ========================================================= */
   function boot(){
+    state.todayKey = todayKST();
     if (state.prefs.target && TARGET_LABEL[state.prefs.target]) $('selTarget').value = state.prefs.target;
     if (state.prefs.project && PROJECT_LABEL[state.prefs.project]) $('selProject').value = state.prefs.project;
 
@@ -3649,11 +4171,13 @@
     if (state.token) loadLive(true);
   }
 
-  // 탭으로 돌아왔을 때도 04:00 경계를 넘겼는지 확인
+  // 탭으로 돌아왔을 때도 04:00·자정 경계를 넘겼는지 확인
   document.addEventListener('visibilitychange', function(){
-    if (!document.hidden) resetQuotaIfNeeded(false);
+    if (!document.hidden){ resetQuotaIfNeeded(false); checkDayRollover(false); }
   });
-  window.addEventListener('focus', function(){ resetQuotaIfNeeded(false); });
+  window.addEventListener('focus', function(){ resetQuotaIfNeeded(false); checkDayRollover(false); });
+  // 자정이 지나 날짜가 바뀌면 새 대화로 (30초마다 확인)
+  setInterval(function(){ checkDayRollover(false); }, 30000);
 
   boot();
 })();
