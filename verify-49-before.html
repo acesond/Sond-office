@@ -881,6 +881,8 @@
 
 <script>
 /* ===== 검증 하네스: 회의방·날짜 아카이브 합성 데이터 심기 (#49) ===== */
+window.__errs = [];
+window.addEventListener('error', function(e){ window.__errs.push(String(e.message || e) + ' @' + (e.lineno||0)); });
 (function(){
   var KST = 9 * 3600 * 1000;
   var now = Date.now();

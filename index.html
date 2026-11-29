@@ -2989,7 +2989,7 @@
       }
       var dk = meetDayKey(m.at);
       out.push({ id: String(m.id || ""), at: Number(m.at) || 0, dayKey: dk, dayLabel: meetDayLabel(dk),
-                 time: meetTimeLabel(m.at), author: meetAuthorOf(m), where: where,
+                 time: meetTimeLabel(m.at), author: meetAuthorOf(m), where: where, bodyHit: inBody,
                  text: meetMsgBody(m), kind: m.kind || "", round: Number(m.round) || 0,
                  roomId: opt.roomId || "", roomLabel: opt.roomLabel || "", msg: m });
     });
@@ -3668,15 +3668,21 @@
                   roomAgenda: String(r.agenda || ""), todayKey: meetView.todayKey };
       meetSearchHits(r.msgs, q, opt).forEach(function(h){ hits.push(h); });
     });
-    hits.sort(function(a, b){ return b.at - a.at; });
+    hits.sort(function(a, b){
+      /* 본문에서 걸린 것을 먼저, 그 안에서는 최신 순 — 회의방·날짜 이름만 걸린 대화는 뒤로 */
+      if (!!a.bodyHit !== !!b.bodyHit) return a.bodyHit ? -1 : 1;
+      return b.at - a.at;
+    });
     return hits;
   }
   function meetSearchHTML(q){
     var hits = meetSearchAll(q);
     var scopeN = meetSearchScopeRooms().length;
+    var bodyN = hits.filter(function(h){ return h.bodyHit; }).length;
     var out = [];
     out.push('<div class="sres-h"><b>🔍 ' + esc(q) + '</b><span class="sp">' +
-      (meetView.searchRoom ? "이 회의방" : "회의방 " + scopeN + "곳 · 모든 날짜") + " · " + hits.length + "건</span></div>");
+      (meetView.searchRoom ? "이 회의방" : "회의방 " + scopeN + "곳 · 모든 날짜") + " · " + hits.length + "건" +
+      (bodyN && bodyN < hits.length ? " (본문 " + bodyN + ")" : "") + "</span></div>");
     if (!hits.length){
       out.push('<div class="empty"><span class="big">🔍</span>맞는 대화가 없습니다.<br>' +
         "날짜(11. 28) · 작성자(클로드) · 회의방 이름 · 본문 낱말로 찾아보세요." +
