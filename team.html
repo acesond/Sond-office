@@ -2361,13 +2361,22 @@
       }
       var me = it.kind === 'me';
       var p = me ? {name:'성훈님'} : (PEOPLE[it.who] || PEOPLE.sonseonghun1);
+      // 검색어가 본문이 아니라 이슈 제목 쪽에서 맞았으면 그 제목을 보여 준다
+      var ql = String(q).toLowerCase();
+      var bodyTxt = it.text || it.full || '';
+      var tagTitle = it.tag ? ('#' + it.tag.n + ' ' + (it.tag.title || '')) : '';
+      var snipSrc = bodyTxt;
+      if (bodyTxt.toLowerCase().indexOf(ql) < 0){
+        if (tagTitle && tagTitle.toLowerCase().indexOf(ql) >= 0) snipSrc = tagTitle;
+        else if (it.full && it.full.toLowerCase().indexOf(ql) >= 0) snipSrc = it.full;
+      }
       out.push('<button class="sres" type="button" data-jump="' + esc(itemKeyOf(it)) + '">' +
         '<span class="sr-top"><span class="sr-who">' + (p.rainbow ? '🌈 ' : '') + esc(p.name) + '</span>' +
           '<span class="sr-t">' + esc(fmtTime(it.t)) + '</span>' +
           (it.mark ? '<span class="mk mk-' + it.mark.k + '">' + esc(it.mark.label) + '</span>' : '') +
           (it.tag ? '<span class="sr-iss">#' + it.tag.n + '</span>' : '') +
         '</span>' +
-        '<span class="sr-x">' + snipHTML(it.text || it.full || '', q) + '</span>' +
+        '<span class="sr-x">' + snipHTML(snipSrc, q) + '</span>' +
       '</button>');
     });
     if (hits.length > 80) out.push('<div class="note">앞 80건만 보입니다. 검색어를 좁혀 주세요.</div>');
