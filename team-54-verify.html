@@ -4805,6 +4805,7 @@
       p.style.cssText = 'position:fixed;left:0;bottom:0;z-index:99999;background:#fff;color:#111;' +
         'font:11px/1.45 monospace;padding:8px;margin:0;max-height:38vh;overflow:auto;white-space:pre-wrap;' +
         'border-top:2px solid #6C4DFF;width:100%;box-sizing:border-box';
+      if (!q.get('panel')) p.hidden = true;
       document.body.appendChild(p);
     }
     return p;
@@ -4838,9 +4839,6 @@
         pe('pointerup', 2, cx + 120, cy);
         setTimeout(function(){
           log('after-up pct=' + document.getElementById('lbPct').textContent);
-          var g = document.getElementById('lbFit');
-          g.click();
-          log('fit pct=' + document.getElementById('lbPct').textContent);
         }, 150);
       }, 500);
       return;
