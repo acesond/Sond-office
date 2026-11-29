@@ -345,6 +345,30 @@
   .empty b{display:block;color:var(--text);font-size:13.5px;margin-bottom:4px}
   .empty span{font-size:12px}
 
+  /* ---------- ideas (💡 아이디어 메모) ---------- */
+  .chip.on{color:var(--gold-ink);border-color:rgba(225,156,34,.45);background:var(--gold-soft)}
+  .idea-list{display:grid;gap:9px;margin-top:10px}
+  .idea{
+    padding:12px 13px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;
+    background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);
+  }
+  .idea-main{min-width:0;display:flex;flex-direction:column;gap:6px}
+  .idea-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+  .idea-ttl{font-weight:800;font-size:14px;min-width:0;overflow-wrap:anywhere}
+  .idea-body{
+    font-size:12.5px;color:#334155;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;
+    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .idea-body.open{display:block;-webkit-line-clamp:unset;overflow:visible}
+  .idea-more{
+    align-self:flex-start;border:0;background:transparent;color:#2f66c4;font-size:11px;font-weight:800;
+    padding:0;text-decoration:underline;
+  }
+  .idea-meta{font-size:10.5px;color:var(--muted2);font-weight:700}
+  .idea-act{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+  .idea-filter{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:9px}
+  .idea-filter .chip{cursor:pointer}
+
   /* ---------- agenda ---------- */
   .agenda{display:grid;gap:7px;margin-top:10px}
   .item{
@@ -825,6 +849,8 @@
     .pv{max-height:118px}
     .cand{grid-template-columns:minmax(0,1fr)}
     .cand-act{flex-direction:row;justify-content:flex-end}
+    .idea{grid-template-columns:minmax(0,1fr)}
+    .idea-act{flex-direction:row;justify-content:flex-end}
     .item{grid-template-columns:auto minmax(0,1fr) auto}
     .aikey .row-in{grid-template-columns:minmax(0,1fr) 116px}
     .meet-head{padding:10px 11px}
@@ -878,6 +904,7 @@
     <button class="tab" role="tab" id="tabbtn-hq" aria-selected="true" aria-controls="pane-hq" data-pane="hq">👑 대표실</button>
     <button class="tab" role="tab" id="tabbtn-meet" aria-selected="false" aria-controls="pane-meet" data-pane="meet">💬 단체회의 <span class="n" id="cntMeet">0</span></button>
     <button class="tab" role="tab" id="tabbtn-cands" aria-selected="false" aria-controls="pane-cands" data-pane="cands">📊 사업후보 <span class="n" id="cntCand">0</span></button>
+    <button class="tab" role="tab" id="tabbtn-ideas" aria-selected="false" aria-controls="pane-ideas" data-pane="ideas">💡 아이디어 <span class="n" id="cntIdeas">0</span></button>
     <button class="tab" role="tab" id="tabbtn-memo" aria-selected="false" aria-controls="pane-memo" data-pane="memo">📝 메모 <span class="n" id="cntAgenda">0</span></button>
   </div>
 </nav>
@@ -1045,6 +1072,42 @@
     <div class="cand-list" id="candList"></div>
   </section>
 
+  <!-- ================= 아이디어 ================= -->
+  <section class="tabpane" id="pane-ideas" role="tabpanel" aria-labelledby="tabbtn-ideas" hidden>
+    <h2 class="sec">아이디어 메모 <span class="hint">떠오를 때 적어두고, 검색·태그로 다시 꺼내기</span></h2>
+    <form class="card pad" id="ideaForm" autocomplete="off">
+      <div class="field">
+        <label for="i-title">제목 *</label>
+        <input type="text" id="i-title" name="title" placeholder="예: 동네 빵집 재고 할인 알림 서비스" required maxlength="90">
+      </div>
+      <div class="field" style="margin-top:9px">
+        <label for="i-body">내용</label>
+        <textarea id="i-body" name="body" placeholder="누가·무엇을·어떻게·얼마에… 아이디어를 자유롭게 적으세요. (Ctrl+Enter로 저장)" style="min-height:120px"></textarea>
+      </div>
+      <div class="field" style="margin-top:9px">
+        <label for="i-tags">태그 <span class="tiny">쉼표(,)로 구분 · 선택</span></label>
+        <input type="text" id="i-tags" name="tags" placeholder="예: 구독, 자동화, 서울" maxlength="120">
+      </div>
+      <div class="row" style="margin-top:11px">
+        <button class="btn primary" type="submit" id="ideaSubmit">➕ 아이디어 저장</button>
+        <button class="btn" type="button" id="ideaCancel" hidden>취소</button>
+        <span class="spacer"></span>
+        <span class="tiny" id="ideaFormHint">제목에서 Enter · 내용에서 Ctrl+Enter</span>
+      </div>
+    </form>
+
+    <h2 class="sec">아이디어 <span class="hint" id="ideaHint">0개</span></h2>
+    <div class="card pad">
+      <div class="row">
+        <input type="text" id="ideaSearch" placeholder="🔍 제목·내용 검색" aria-label="아이디어 제목·내용 검색" style="flex:1 1 200px;max-width:340px">
+        <button class="btn sm" type="button" id="ideaSearchClear">지우기</button>
+      </div>
+      <div class="idea-filter" id="ideaTagFilter" role="group" aria-label="태그 필터"></div>
+      <div class="idea-list" id="ideaList"></div>
+      <p class="tiny" style="margin:11px 0 0">최신 수정순으로 보입니다. 카드의 태그를 누르면 그 태그만 모아 볼 수 있습니다.</p>
+    </div>
+  </section>
+
   <!-- ================= 메모 ================= -->
   <section class="tabpane" id="pane-memo" role="tabpanel" aria-labelledby="tabbtn-memo" hidden>
     <h2 class="sec">안건 &amp; 결정사항 <span class="hint">체크해서 하나씩 끝내기</span></h2>
@@ -1081,13 +1144,13 @@
         <button class="btn" type="button" id="importBtn">⬆ JSON 불러오기</button>
         <input type="file" id="importFile" accept="application/json,.json" hidden>
       </div>
-      <p class="tiny" style="margin:10px 0 0">후보·안건·메모를 한 파일로 저장합니다. 불러오면 지금 내용을 덮어씁니다.</p>
+      <p class="tiny" style="margin:10px 0 0">후보·안건·아이디어·메모를 한 파일로 저장합니다. 불러오면 지금 내용을 덮어씁니다.</p>
     </div>
   </section>
 
   <footer class="foot">
     <b>인건비 대신 구독료.</b> 반복 업무는 AI가, 최종 승인만 대표가.<br>
-    후보·안건·메모는 이 기기 브라우저(localStorage)에 저장되고, 동기화를 켜면 PC·모바일이 자동으로 같아집니다 · <span id="saveState">자동 저장 켜짐</span>
+    후보·안건·아이디어·메모는 이 기기 브라우저(localStorage)에 저장되고, 동기화를 켜면 PC·모바일이 자동으로 같아집니다 · <span id="saveState">자동 저장 켜짐</span>
   </footer>
 </div>
 
@@ -1131,7 +1194,7 @@
       <b id="syncStateTitle">⚪ 미연결</b>
       <span class="tiny" id="syncStateSub">이 기기 브라우저(localStorage)에만 저장 중입니다</span>
     </div>
-    <p class="tiny" style="margin:0 0 9px">회의방·메시지·대표 승인·요약·후보·안건·메모를 비공개 저장소 <b style="color:#334155">acesond/pickle-team-workspace</b>의 <b style="color:#334155">shared/sond-office-sync.json</b>에 양방향으로 저장합니다. 한쪽에서 바뀌면 1.2초 뒤 자동으로 올라가고, 다른 기기는 열 때·화면으로 돌아올 때·15초마다·<b style="color:#334155">🔄</b> 버튼으로 내려받습니다. 공개 저장소(acesond/Sond-office)에는 아무것도 올라가지 않습니다.</p>
+    <p class="tiny" style="margin:0 0 9px">회의방·메시지·대표 승인·요약·후보·안건·아이디어·메모를 비공개 저장소 <b style="color:#334155">acesond/pickle-team-workspace</b>의 <b style="color:#334155">shared/sond-office-sync.json</b>에 양방향으로 저장합니다. 한쪽에서 바뀌면 1.2초 뒤 자동으로 올라가고, 다른 기기는 열 때·화면으로 돌아올 때·15초마다·<b style="color:#334155">🔄</b> 버튼으로 내려받습니다. 공개 저장소(acesond/Sond-office)에는 아무것도 올라가지 않습니다.</p>
     <div class="field">
       <label for="syncToken">GitHub 토큰 <span class="tiny">(Contents: Read and write)</span></label>
       <input type="password" id="syncToken" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="github_pat_... 또는 ghp_...">
@@ -1452,10 +1515,23 @@
   ];
 
   /* ---------- state ---------- */
-  var state = { candidates:[], agenda:[], memo:"" };
+  var state = { candidates:[], agenda:[], memo:"", ideas:[] };
   var editingId = null;
 
   function uid(){ return "id" + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+  /* 아이디어 한 건의 모양을 통일한다: {id,title,body,tags,createdAt,updatedAt} */
+  function normIdea(x){
+    x = (x && typeof x === "object") ? x : {};
+    var tags = Array.isArray(x.tags) ? x.tags : (typeof x.tags === "string" ? x.tags.split(",") : []);
+    tags = tags.map(function(t){ return String(t == null ? "" : t).trim().replace(/^#+/, ""); })
+               .filter(function(t, i, a){ return t && a.indexOf(t) === i; }).slice(0, 10);
+    var created = Number(x.createdAt) || Date.now();
+    return { id: x.id ? String(x.id) : uid(),
+             title: String(x.title == null ? "" : x.title).trim(),
+             body: String(x.body == null ? "" : x.body),
+             tags: tags, createdAt: created, updatedAt: Number(x.updatedAt) || created };
+  }
 
   function load(){
     try{
@@ -1465,12 +1541,14 @@
         state.candidates = Array.isArray(d.candidates) ? d.candidates : [];
         state.agenda = Array.isArray(d.agenda) ? d.agenda : [];
         state.memo = typeof d.memo === "string" ? d.memo : "";
+        state.ideas = Array.isArray(d.ideas) ? d.ideas.map(normIdea).filter(function(x){ return x.title; }) : [];
         return;
       }
     }catch(e){ /* corrupted store -> start fresh */ }
     state.candidates = [];
     state.agenda = SEED_AGENDA.map(function(t){ return {id:uid(), text:t, done:false}; });
     state.memo = "";
+    state.ideas = [];
   }
 
   var saveTimer = null;
@@ -1488,7 +1566,7 @@
     try{
       localStorage.setItem(STORE_KEY, JSON.stringify({
         app:"sond-office", version:1, savedAt:new Date().toISOString(),
-        candidates:state.candidates, agenda:state.agenda, memo:state.memo
+        candidates:state.candidates, agenda:state.agenda, memo:state.memo, ideas:state.ideas
       }));
       return true;
     }catch(e){ return false; }
@@ -1797,15 +1875,193 @@
     $("kpiAgenda").innerHTML = left + "<small>건</small>";
     $("cntCand").textContent = c;
     $("cntAgenda").textContent = left;
+    if($("cntIdeas")) $("cntIdeas").textContent = state.ideas.length;
   }
 
   function renderAll(){
-    renderCandidates(); renderAgenda(); renderKpis();
+    renderCandidates(); renderAgenda(); renderIdeas(); renderKpis();
+  }
+
+  /* ================= 아이디어 (💡 아이디어 메모) ================= */
+  var editingIdeaId = null;
+  var ideaFilter = { q:"", tag:"" };
+
+  function ideaTagsOf(x){ return Array.isArray(x.tags) ? x.tags : []; }
+  function parseIdeaTags(s){
+    return String(s || "").split(",")
+      .map(function(t){ return t.trim().replace(/^#+/, ""); })
+      .filter(function(t, i, a){ return t && a.indexOf(t) === i; }).slice(0, 10);
+  }
+  function fmtIdeaWhen(ts){
+    var d = new Date(Number(ts) || 0);
+    if(!ts || isNaN(d.getTime())) return "";
+    return (d.getMonth()+1) + "월 " + d.getDate() + "일 " +
+      String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
+  }
+  function sortedIdeas(){
+    return state.ideas.slice().sort(function(a,b){
+      var d = (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0);
+      if(d !== 0) return d;
+      return (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0);
+    });
+  }
+  function ideaMatches(x){
+    var q = String(ideaFilter.q || "").trim().toLowerCase();
+    if(ideaFilter.tag && ideaTagsOf(x).indexOf(ideaFilter.tag) < 0) return false;
+    if(!q) return true;
+    var hay = (x.title + "\n" + x.body + "\n" + ideaTagsOf(x).join(" ")).toLowerCase();
+    return hay.indexOf(q) >= 0;
+  }
+  function allIdeaTags(){
+    var cnt = {}, order = [];
+    state.ideas.forEach(function(x){
+      ideaTagsOf(x).forEach(function(t){
+        if(!Object.prototype.hasOwnProperty.call(cnt, t)){ cnt[t] = 0; order.push(t); }
+        cnt[t]++;
+      });
+    });
+    order.sort(function(a,b){ return (cnt[b] - cnt[a]) || (a < b ? -1 : (a > b ? 1 : 0)); });
+    return order.map(function(t){ return { tag:t, n:cnt[t] }; });
+  }
+  function renderIdeaTagFilter(){
+    var host = $("ideaTagFilter");
+    if(!host) return;
+    host.innerHTML = "";
+    var tags = allIdeaTags();
+    if(ideaFilter.tag && !tags.some(function(t){ return t.tag === ideaFilter.tag; })) ideaFilter.tag = "";
+    if(!tags.length) return;
+    var all = el("button", "chip" + (ideaFilter.tag ? "" : " on"), "전체 " + state.ideas.length);
+    all.type = "button";
+    all.setAttribute("aria-pressed", ideaFilter.tag ? "false" : "true");
+    all.addEventListener("click", function(){ ideaFilter.tag = ""; renderIdeas(); });
+    host.appendChild(all);
+    tags.forEach(function(t){
+      var on = ideaFilter.tag === t.tag;
+      var chip = el("button", "chip" + (on ? " on" : ""), "#" + t.tag + " " + t.n);
+      chip.type = "button";
+      chip.setAttribute("aria-pressed", on ? "true" : "false");
+      chip.title = on ? "태그 필터 해제" : "이 태그만 보기";
+      chip.addEventListener("click", function(){
+        ideaFilter.tag = on ? "" : t.tag;
+        renderIdeas();
+      });
+      host.appendChild(chip);
+    });
+  }
+  function renderIdeas(){
+    var host = $("ideaList");
+    if(!host) return;
+    host.innerHTML = "";
+    renderIdeaTagFilter();
+
+    var all = sortedIdeas();
+    var list = all.filter(ideaMatches);
+
+    if(all.length === 0){
+      var e = el("div", "empty");
+      e.appendChild(el("b", null, "아직 아이디어가 없습니다"));
+      e.appendChild(el("span", null, "머릿속에 맴도는 사업 아이디어를 위에 적어 두세요. 검색·태그로 다시 꺼내 볼 수 있습니다."));
+      host.appendChild(e);
+    } else if(list.length === 0){
+      var e2 = el("div", "empty");
+      e2.appendChild(el("b", null, "조건에 맞는 아이디어가 없습니다"));
+      e2.appendChild(el("span", null, "검색어나 태그를 바꿔 보세요."));
+      host.appendChild(e2);
+    }
+
+    list.forEach(function(x){
+      var card = el("article", "idea");
+      var main = el("div", "idea-main");
+
+      var top = el("div", "idea-top");
+      top.appendChild(el("div", "idea-ttl", x.title));
+      ideaTagsOf(x).forEach(function(t){
+        var tc = el("button", "chip", "#" + t);
+        tc.type = "button";
+        tc.title = "이 태그로 거르기";
+        tc.setAttribute("aria-label", t + " 태그로 거르기");
+        tc.addEventListener("click", function(){
+          ideaFilter.tag = (ideaFilter.tag === t) ? "" : t;
+          renderIdeas();
+        });
+        top.appendChild(tc);
+      });
+      main.appendChild(top);
+
+      if(x.body){
+        var bd = el("div", "idea-body", x.body);
+        main.appendChild(bd);
+        if(x.body.length > 180 || x.body.split("\n").length > 4){
+          var more = el("button", "idea-more", "더보기");
+          more.type = "button";
+          more.addEventListener("click", function(){
+            var open = bd.classList.toggle("open");
+            more.textContent = open ? "접기" : "더보기";
+          });
+          main.appendChild(more);
+        }
+      }
+
+      var meta = "작성 " + fmtIdeaWhen(x.createdAt);
+      if((Number(x.updatedAt) || 0) > (Number(x.createdAt) || 0) + 1500) meta += " · 수정 " + fmtIdeaWhen(x.updatedAt);
+      main.appendChild(el("div", "idea-meta", meta));
+      card.appendChild(main);
+
+      var act = el("div", "idea-act");
+      var edit = el("button", "iconbtn", "✏️");
+      edit.type = "button";
+      edit.setAttribute("aria-label", x.title + " 수정");
+      edit.addEventListener("click", function(){ startIdeaEdit(x.id); });
+      var del = el("button", "iconbtn", "🗑");
+      del.type = "button";
+      del.setAttribute("aria-label", x.title + " 삭제");
+      del.addEventListener("click", function(){
+        var idx = state.ideas.findIndex(function(v){ return v.id === x.id; });
+        if(idx < 0) return;
+        var removed = state.ideas.splice(idx, 1)[0];
+        if(editingIdeaId === x.id) resetIdeaEdit();
+        save(); renderIdeas(); renderKpis();
+        toast("아이디어를 지웠습니다", { actionLabel:"되돌리기", onAction:function(){
+          state.ideas.splice(Math.min(idx, state.ideas.length), 0, removed); save(); renderIdeas(); renderKpis();
+        }, duration:4000 });
+      });
+      act.appendChild(edit); act.appendChild(del);
+      card.appendChild(act);
+      host.appendChild(card);
+    });
+
+    var hint = $("ideaHint");
+    if(hint){
+      hint.textContent = all.length
+        ? ((list.length === all.length ? all.length : list.length + " / " + all.length) + "개")
+        : "0개";
+    }
+  }
+  function startIdeaEdit(id){
+    var x = state.ideas.find(function(v){ return v.id === id; });
+    if(!x) return;
+    editingIdeaId = id;
+    $("i-title").value = x.title || "";
+    $("i-body").value = x.body || "";
+    $("i-tags").value = ideaTagsOf(x).join(", ");
+    $("ideaSubmit").textContent = "✔ 수정 저장";
+    $("ideaCancel").hidden = false;
+    $("ideaFormHint").textContent = "수정 중 · 저장하면 같은 자리를 업데이트합니다";
+    $("ideaForm").scrollIntoView({behavior:"smooth", block:"center"});
+    $("i-title").focus();
+    try{ $("i-title").select(); }catch(e){}
+  }
+  function resetIdeaEdit(){
+    editingIdeaId = null;
+    $("ideaForm").reset();
+    $("ideaSubmit").textContent = "➕ 아이디어 저장";
+    $("ideaCancel").hidden = true;
+    $("ideaFormHint").textContent = "제목에서 Enter · 내용에서 Ctrl+Enter";
   }
 
   /* ================= tabs ================= */
   function showPane(name){
-    ["hq","meet","cands","memo"].forEach(function(k){
+    ["hq","meet","cands","ideas","memo"].forEach(function(k){
       var pane = $("pane-" + k), btn = $("tabbtn-" + k);
       if(!pane || !btn) return;
       var on = k === name;
@@ -1881,10 +2137,51 @@
     });
   });
 
+  /* ---------- 💡 아이디어 메모 ---------- */
+  $("ideaForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var title = $("i-title").value.trim();
+    if(!title){ $("i-title").focus(); return; }
+    var body = $("i-body").value;
+    var tags = parseIdeaTags($("i-tags").value);
+    if(editingIdeaId){
+      var x = state.ideas.find(function(v){ return v.id === editingIdeaId; });
+      if(x){
+        x.title = title; x.body = body; x.tags = tags; x.updatedAt = Date.now();
+      }
+      resetIdeaEdit();
+      toast("아이디어를 수정했습니다");
+    } else {
+      var now = Date.now();
+      state.ideas.push({ id:uid(), title:title, body:body, tags:tags, createdAt:now, updatedAt:now });
+      $("ideaForm").reset();
+      toast("💡 아이디어를 저장했습니다");
+    }
+    save(); renderIdeas(); renderKpis();
+  });
+  $("ideaCancel").addEventListener("click", function(){ resetIdeaEdit(); });
+  $("i-body").addEventListener("keydown", function(ev){
+    if((ev.ctrlKey || ev.metaKey) && ev.key === "Enter"){
+      ev.preventDefault();
+      $("ideaSubmit").click();
+    }
+  });
+  $("ideaSearch").addEventListener("input", function(){
+    ideaFilter.q = this.value;
+    renderIdeas();
+  });
+  $("ideaSearchClear").addEventListener("click", function(){
+    $("ideaSearch").value = "";
+    ideaFilter.q = "";
+    ideaFilter.tag = "";
+    renderIdeas();
+    $("ideaSearch").focus();
+  });
+
   $("exportBtn").addEventListener("click", function(){
     var payload = {
       app:"sond-office", version:1, savedAt:new Date().toISOString(),
-      candidates:state.candidates, agenda:state.agenda, memo:state.memo
+      candidates:state.candidates, agenda:state.agenda, memo:state.memo, ideas:state.ideas
     };
     var d = new Date();
     var stamp = d.getFullYear() + String(d.getMonth()+1).padStart(2,"0") + String(d.getDate()).padStart(2,"0");
@@ -1906,7 +2203,7 @@
     rd.onload = function(){
       try{
         var d = JSON.parse(String(rd.result));
-        if(!d || (!Array.isArray(d.candidates) && !Array.isArray(d.agenda))) throw new Error("bad");
+        if(!d || (!Array.isArray(d.candidates) && !Array.isArray(d.agenda) && !Array.isArray(d.ideas))) throw new Error("bad");
         state.candidates = Array.isArray(d.candidates) ? d.candidates.map(function(c){
           return { id:c.id || uid(), name:String(c.name||""), target:String(c.target||""),
                    revenue:String(c.revenue||""), risk:String(c.risk||""),
@@ -1917,9 +2214,11 @@
           return { id:a.id || uid(), text:String(a.text||""), done:!!a.done };
         }).filter(function(a){ return a.text; }) : [];
         state.memo = typeof d.memo === "string" ? d.memo : "";
+        state.ideas = Array.isArray(d.ideas) ? d.ideas.map(normIdea).filter(function(x){ return x.title; }) : [];
+        resetIdeaEdit();
         memo.value = state.memo; memoStat();
         save(); renderAll();
-        toast("⬆ 불러왔습니다 — 후보 " + state.candidates.length + "개 · 안건 " + state.agenda.length + "개");
+        toast("⬆ 불러왔습니다 — 후보 " + state.candidates.length + "개 · 안건 " + state.agenda.length + "개 · 아이디어 " + state.ideas.length + "개");
       }catch(e){
         toast("JSON 파일을 읽을 수 없습니다", {error:true});
       }
@@ -4484,7 +4783,7 @@
       rooms: rooms.rooms.map(syncRoomOut),
       tombstones: { rooms: sync.tomb.rooms, msgs: sync.tomb.msgs },
       officeAt: sync.officeAt || 0,
-      office: { candidates: state.candidates, agenda: state.agenda, memo: state.memo }
+      office: { candidates: state.candidates, agenda: state.agenda, memo: state.memo, ideas: state.ideas }
     };
     /* 이미 들어 있던 기도 처음 올릴 때도 상대 기기가 받도록 0 이 아닌 값으로 보낸다 */
     if (sync.keysOn){ doc.apiKeysAt = sync.keysAt || 1; doc.apiKeys = syncKeysOut(); }
@@ -4700,13 +4999,17 @@
         changed = true;
       }
 
-      /* 3) 대표실(후보·안건·메모) */
+      /* 3) 대표실(후보·안건·아이디어·메모) */
       if (doc.office && typeof doc.office === "object"){
         var oAt = Number(doc.officeAt || doc.updatedAt || 0);
         if (oAt > (Number(sync.officeAt) || 0)){
           state.candidates = Array.isArray(doc.office.candidates) ? doc.office.candidates : state.candidates;
           state.agenda = Array.isArray(doc.office.agenda) ? doc.office.agenda : state.agenda;
           state.memo = typeof doc.office.memo === "string" ? doc.office.memo : state.memo;
+          if (Array.isArray(doc.office.ideas)){
+            state.ideas = doc.office.ideas.map(normIdea).filter(function(x){ return x.title; });
+            if (editingIdeaId && !state.ideas.some(function(x){ return x.id === editingIdeaId; })) resetIdeaEdit();
+          }
           sync.officeAt = oAt;
           saveOfficeRaw();
           renderAll();
@@ -5049,6 +5352,7 @@
   renderPrompts();
   renderCandidates();
   renderAgenda();
+  renderIdeas();
   renderKpis();
   memo.value = state.memo;
   memoStat();
@@ -5072,10 +5376,20 @@
 
   // expose a tiny read-only hook for automated checks (no secrets, no writes)
   window.__office = {
-    version: 3,
+    version: 4,
     counts: function(){
       return { candidates: state.candidates.length, agenda: state.agenda.length,
+               ideas: state.ideas.length,
                top: state.candidates.filter(function(c){ return c.status === "1순위"; }).length };
+    },
+    /* 검증용 · 읽기 전용: 아이디어 목록과 현재 필터 */
+    ideas: function(){
+      return { filter: { q: ideaFilter.q, tag: ideaFilter.tag },
+        list: sortedIdeas().map(function(x){
+          return { id:x.id, title:x.title, bodyLen:String(x.body || "").length,
+                   tags: ideaTagsOf(x).slice(), createdAt:x.createdAt, updatedAt:x.updatedAt,
+                   shown: ideaMatches(x) };
+        }) };
     },
     meeting: function(){
       return { msgs: meet.msgs.length, round: meet.round, running: meet.running,
@@ -5137,7 +5451,7 @@
                pushing: sync.pushBusy, pulling: sync.pulling,
                keysOn: !!sync.keysOn, writer: sync.writerId,
                rooms: rooms.rooms.length, activeRoomId: rooms.activeRoomId, list: roomsLite,
-               office: { candidates: state.candidates.length, agenda: state.agenda.length, memo: String(state.memo || "").length },
+               office: { candidates: state.candidates.length, agenda: state.agenda.length, memo: String(state.memo || "").length, ideas: state.ideas.length },
                remoteRooms: (sync.remoteDoc && Array.isArray(sync.remoteDoc.rooms)) ? sync.remoteDoc.rooms.length : -1 };
     },
     /* 검증용: 원격 파일에 올라간 내용과 같은 스키마를 그대로 돌려준다(API 키 제외) */
