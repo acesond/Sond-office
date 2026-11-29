@@ -1822,6 +1822,12 @@ window.addEventListener('error', function(e){ window.__errs.push(String(e.messag
     if(text !== undefined && text !== null) n.textContent = String(text);
     return n;
   }
+  /* HTML 문자열을 만들 때 쓰는 이스케이프 (날짜 탭·검색 결과) */
+  function esc(s){
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
   function $(id){ return document.getElementById(id); }
 
   /* ---------- toast ---------- */
