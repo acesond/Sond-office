@@ -4828,9 +4828,12 @@
     var t = tabs.filter(function(b){ return /^전체/.test((b.textContent || '').trim()); })[0];
     if (t) t.click();
     setTimeout(function(){
-      if (document.querySelector('.bimg')) cb();
-      else log('no .bimg');
-    }, 500);
+      simHydrate();
+      setTimeout(function(){
+        if (document.querySelector('.bimg')) cb();
+        else log('no .bimg');
+      }, 400);
+    }, 600);
   }
   function openFirst(){
     ensureAll(function(){
