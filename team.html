@@ -1088,9 +1088,9 @@
   .lb-st.st-work{color:#1A5FC4}
   .lb-st.st-lounge{color:#0B7A3F}
   .lb-st.st-dorm{color:#6A4FBF}
-  /* 로비 행 — 방 선택 힌트(▾) · 수동 고정 표시 */
+  /* 로비 행 — 방 선택 힌트(▾) · 수동 고정 표시(📌) */
+  .lb-nm .lb-pin{font-style:normal;font-size:7.8px;line-height:1;flex:0 0 auto;opacity:.9}
   .lb-rm .lb-cv{color:#B49BFF;font-weight:900;letter-spacing:0}
-  .lb-rm .lb-fix{color:#8B79D8;font-weight:900}
   .lb-row:hover{border-color:#DCCFF6}
   .lb-row[aria-expanded="true"]{border-color:#B49BFF;background:#FBFAFF;box-shadow:0 0 0 2px rgba(108,77,255,.18)}
 
@@ -2761,9 +2761,10 @@
           'aria-label="' + esc(officeAria(k, it)) + '">' +
           '<span class="lb-av">' + pickleSVG(PEOPLE[k], 20) + '</span>' +
           '<span class="lb-tx">' +
-            '<span class="lb-nm"><i class="qd q-' + esc(it.q.state) + '"></i>' + esc(PEOPLE[k].name) + '</span>' +
+            '<span class="lb-nm"><i class="qd q-' + esc(it.q.state) + '"></i>' + esc(PEOPLE[k].name) +
+              (it.manual ? '<i class="lb-pin" title="수동 고정" aria-hidden="true">📌</i>' : '') + '</span>' +
             '<span class="lb-rm">' + R.icon + ' ' + esc(R.name) +
-              (it.manual ? ' <span class="lb-fix">고정</span>' : ' <span class="lb-cv" aria-hidden="true">▾</span>') + '</span>' +
+              (it.manual ? '' : ' <span class="lb-cv" aria-hidden="true">▾</span>') + '</span>' +
             '<span class="lb-st' + stCls + '">' + esc(status) + '</span>' +
           '</span>' +
         '</button>';
