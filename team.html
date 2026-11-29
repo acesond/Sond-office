@@ -288,11 +288,37 @@
     transition:background .12s, color .12s, border-color .12s;
   }
   .rbtn:active{background:var(--violet-soft);border-color:var(--violet-line);color:var(--violet-ink)}
+  .rbtn.on{background:var(--violet-soft);border-color:var(--violet-line);color:var(--violet-ink);opacity:1}
   @media (hover:hover){
     .rbtn{opacity:.6}
     .msg:hover .rbtn, .rbtn:focus-visible{opacity:1}
     .rbtn:hover{background:#F4F1FF;color:var(--violet-deep);border-color:var(--violet-line);opacity:1}
   }
+
+  /* ── 읽음 표시선 ── 여기까지 읽음 · 새 메시지 N개 ── */
+  .readline{
+    display:flex;flex-direction:column;align-items:center;gap:5px;
+    margin:1px 0 -2px;padding:0 1px;
+  }
+  .rl-row{display:flex;align-items:center;gap:7px;width:100%}
+  .rl-l{
+    flex:1 1 auto;height:1px;border-radius:2px;
+    background:linear-gradient(90deg,rgba(108,77,255,0),rgba(108,77,255,.45));
+  }
+  .rl-l.r{background:linear-gradient(90deg,rgba(108,77,255,.45),rgba(108,77,255,0))}
+  .rl-t{
+    flex:0 0 auto;display:inline-block;
+    background:var(--violet-soft);border:1px solid var(--violet-line);
+    color:var(--violet-ink);border-radius:999px;padding:2px 9px;
+    font-size:9.8px;font-weight:800;letter-spacing:-.01em;line-height:1.6;white-space:nowrap;
+  }
+  .rl-t b{color:var(--violet-deep);font-weight:900}
+  .rl-b{
+    border:1px solid var(--violet-line);background:#fff;color:var(--violet-deep);
+    border-radius:999px;padding:2px 9px;font-size:9.6px;font-weight:800;line-height:1.55;
+    letter-spacing:-.01em;
+  }
+  .rl-b:active{background:var(--violet-soft)}
   .rpb{
     display:flex;align-items:stretch;gap:6px;
     background:linear-gradient(180deg,#FAF7FF,#F4EEFF);
@@ -572,6 +598,24 @@
   .cmp-hint.multi{display:block;white-space:normal;line-height:1.45;padding:1px 6px 0;word-break:keep-all;overflow-wrap:normal;min-height:0}
   .cmp-hint.multi b{white-space:nowrap}
 
+  /* ── 플로팅 새 메시지 배지 (입력창 위) ── */
+  .readfab{
+    position:absolute;right:12px;bottom:calc(100% + 5px);z-index:16;
+    display:flex;align-items:center;gap:4px;
+    animation:rfpop .16s ease-out;
+  }
+  @keyframes rfpop{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+  .readfab button{
+    border:1px solid var(--violet-line);border-radius:999px;
+    font-size:10.4px;font-weight:800;letter-spacing:-.01em;line-height:1.5;
+    padding:5px 10px;box-shadow:0 3px 12px rgba(60,45,140,.16);
+  }
+  .readfab button:active{transform:scale(.95)}
+  .rf-jump{background:var(--violet);color:#fff;border-color:var(--violet-deep)}
+  .rf-jump b{font-weight:900}
+  .rf-all{background:#fff;color:var(--violet-deep)}
+  .rf-all:active{background:var(--violet-soft)}
+
   /* ================= sheet ================= */
   .veil{
     position:fixed;inset:0;z-index:60;background:rgba(24,20,44,.38);
@@ -846,6 +890,10 @@
 
   <!-- ── composer ── -->
   <footer class="cmp">
+    <div class="readfab" id="readFab" hidden>
+      <button class="rf-jump" id="rfJump" type="button" aria-label="새 메시지 위치로 이동">↓ 새 메시지 <b id="rfN">0</b>개</button>
+      <button class="rf-all" id="rfAll" type="button" aria-label="모두 읽음으로 표시">✓ 모두 읽음</button>
+    </div>
     <div class="rpb" id="replyBar" hidden>
       <span class="rpb-ic" aria-hidden="true">↩</span>
       <div class="rpb-tx">
@@ -923,6 +971,7 @@
   var TS_KEY    = 'pickle_team_last_sync';
   var PREF_KEY  = 'pickle_team_prefs';
   var CLEAR_KEY = 'pickle_team_cleared_at';
+  var READ_KEY  = 'pickle_team_last_read_v1';
 
   /* 📎 첨부파일 */
   var ATT_MAX        = 5;                       // 한 번에 최대 5개
@@ -1027,6 +1076,16 @@
       var v = parseInt(readLS(CLEAR_KEY) || '', 10);
       return (v > 0) ? v : 0;
     })(),
+    /* 마지막으로 읽은 위치 — {key, ts}. 새로고침해도 이 위치 다음 첫 새 메시지 위에 표시선 */
+    lastRead: (function(){
+      try {
+        var o = JSON.parse(readLS(READ_KEY) || 'null');
+        if (o && (o.key || o.ts)) return {key:String(o.key || ''), ts:Number(o.ts) || 0};
+      } catch(e){}
+      return null;
+    })(),
+    readInfo: {idx:-1, n:0},
+    readUserScroll: false,
     prefs: (function(){
       try { return JSON.parse(readLS(PREF_KEY) || '{}'); } catch(e){ return {}; }
     })()
@@ -1316,7 +1375,7 @@
   function snapshotComments(){
     return SNAP_COMMENT_DATA.map(function(r, i){
       return {
-        id:'snap' + i, body:r.b, created_at:r.at,
+        id:'snap-' + r.n + '-' + r.at, body:r.b, created_at:r.at,
         issue_url:'https://api.github.com/repos/' + REPO + '/issues/' + r.n
       };
     });
@@ -1432,6 +1491,7 @@
           render();
           renderMembers();
           renderLiveBar();
+          if (quiet && state.readInfo && state.readInfo.n) jumpToReadLine();
           if (!quiet) toast('GitHub에서 새로고침했습니다 · 댓글 ' + merged.length + '건', 'ok');
           return true;
         });
@@ -1537,6 +1597,100 @@
   }
 
   /* =========================================================
+     읽음 위치 — ‘여기까지 읽음’ 표시선
+     · 마지막으로 읽은 말풍선의 key·ts를 localStorage에 저장
+     · 페이지를 열 때 저장된 위치를 기준으로 그 뒤 첫 새 메시지 위에 구분선
+     · 저장된 위치는 새 메시지가 있어도 화면에 그릴 때 덮어쓰지 않는다
+     ========================================================= */
+  function itemKeyOf(it){
+    if (!it) return '';
+    if (it.key) return String(it.key);
+    return 't:' + (it.t || '');
+  }
+  function readSave(key, ts){
+    state.lastRead = {key:String(key || ''), ts:Number(ts) || 0};
+    writeLS(READ_KEY, JSON.stringify(state.lastRead));
+  }
+  function markReadTo(it){
+    if (!it) return false;
+    readSave(itemKeyOf(it), itemTs(it));
+    return true;
+  }
+  /* 지금 화면에 보이는(비우기·필터 반영) 말풍선들 */
+  function visibleItems(){
+    var clearedAt = state.clearedAt || 0;
+    var out = [];
+    state.items.forEach(function(it){
+      if (clearedAt && itemTs(it) < clearedAt) return;
+      if (state.filter && !(it.kind === 'msg' && it.who === state.filter)) return;
+      out.push(it);
+    });
+    return out;
+  }
+  /* 저장된 읽음 위치 뒤에 붙은 새 메시지 수와 그 첫 위치 */
+  function readInfoOf(vis){
+    var lr = state.lastRead;
+    var res = {idx:-1, n:0};
+    if (!lr || (!lr.key && !lr.ts)) return res;
+    var at = -1, i;
+    if (lr.key){
+      for (i = vis.length - 1; i >= 0; i--){
+        if (itemKeyOf(vis[i]) === lr.key){ at = i; break; }
+      }
+    }
+    if (at >= 0){
+      res.n = vis.length - at - 1;
+      res.idx = res.n > 0 ? at + 1 : -1;
+      return res;
+    }
+    // 저장된 말풍선이 지금 목록에 없으면(지난 대화 비우기·필터) 시각으로 비교
+    var first = -1, n = 0;
+    vis.forEach(function(it, k){
+      if (itemTs(it) > lr.ts){ if (first < 0) first = k; n++; }
+    });
+    res.idx = first; res.n = n;
+    return res;
+  }
+  function readLineHTML(n){
+    return '<div class="readline" id="readLine" role="separator" data-readline="1" ' +
+        'aria-label="여기까지 읽음 · 새 메시지 ' + n + '개">' +
+      '<div class="rl-row">' +
+        '<span class="rl-l" aria-hidden="true"></span>' +
+        '<span class="rl-t">여기까지 읽음 · 새 메시지 <b>' + n + '</b>개</span>' +
+        '<span class="rl-l r" aria-hidden="true"></span>' +
+      '</div>' +
+      '<button class="rl-b" type="button" data-act="readall">✓ 여기까지 읽음 처리</button>' +
+    '</div>';
+  }
+  function markAllRead(){
+    var vis = visibleItems();
+    if (!vis.length){ toast('읽음으로 표시할 메시지가 없습니다'); return; }
+    markReadTo(vis[vis.length - 1]);
+    render();
+    toast('✓ 여기까지 읽음으로 표시했습니다');
+  }
+  function renderReadFab(ri){
+    var fab = $('readFab');
+    if (!fab) return;
+    var n = (ri && ri.n) || 0;
+    if (n > 0){
+      var b = $('rfN');
+      if (b) b.textContent = String(n);
+      fab.hidden = false;
+    } else {
+      fab.hidden = true;
+    }
+  }
+  function jumpToReadLine(){
+    var el = $('readLine');
+    if (el && el.scrollIntoView){
+      el.scrollIntoView({block:'center', behavior:'smooth'});
+      return true;
+    }
+    return false;
+  }
+
+  /* =========================================================
      대화 말풍선 만들기
      · 성훈님 지시 = 이슈 본문의 ‘## 무엇을 / ## 업무 개요’ 요약 1줄
      · 피클 답변 = 이슈 댓글 그대로 (#번호 제목 태그만 작게)
@@ -1584,6 +1738,7 @@
       var iEx = extractAtts(i.body);
       items.push({
         kind:'me', who:'sonseonghun1', t:i.created_at, live:!!live,
+        key:'i' + i.number,
         ref:i.number, full:i.title, atts:iEx.atts,
         text:issueSay({body: iEx.body, title: i.title}), closed:closedOfIssue(i)
       });
@@ -1599,6 +1754,7 @@
         if (!utext) return;
         items.push({
           kind:'me', who:'sonseonghun1', t:cm.created_at, live:!!live,
+          key:'c' + (cm.id != null ? cm.id : (cm.created_at + '-' + num)),
           ref: num ? Number(num) : 0,
           full: iss ? iss.title : '', atts: cmEx.atts,
           text: utext, closed: closedOfIssue(iss)
@@ -1609,6 +1765,7 @@
       if (!text && !cmEx.atts.length) return;
       items.push({
         kind:'msg', who:whoFromComment(cm.body, iss), t:cm.created_at, live:!!live,
+        key:'c' + (cm.id != null ? cm.id : (cm.created_at + '-' + num)),
         mark: markOfComment(cm.body), atts: cmEx.atts,
         text: text,
         tag: num ? {n:Number(num), title: iss ? stripHead(iss.title) : '', closed: closedOfIssue(iss)} : null
@@ -1722,9 +1879,13 @@
 
   function replyRowHTML(it, mi){
     var n = issueNoOf(it);
-    if (!n) return '';
-    return '<div class="rply"><button class="rbtn" type="button" data-reply="' + mi + '" ' +
-      'aria-label="#' + n + ' 이슈에 답장"><span aria-hidden="true">↩</span> 답장</button></div>';
+    var on = !!(state.lastRead && state.lastRead.key && itemKeyOf(it) === state.lastRead.key);
+    var rd = '<button class="rbtn rd' + (on ? ' on' : '') + '" type="button" data-read="' + mi + '"' +
+      ' aria-label="이 말풍선까지 읽음 표시" title="여기까지 읽음 위치 저장">' +
+      '<span aria-hidden="true">🔖</span> ' + (on ? '읽은 위치' : '여기까지') + '</button>';
+    var rp = n ? ('<button class="rbtn" type="button" data-reply="' + mi + '" ' +
+      'aria-label="#' + n + ' 이슈에 답장"><span aria-hidden="true">↩</span> 답장</button>') : '';
+    return '<div class="rply">' + rd + rp + '</div>';
   }
 
   function render(){
@@ -1738,6 +1899,15 @@
       if (!state.filter) { filtered.push({it:it, i:idx}); return; }
       if (it.kind === 'msg' && it.who === state.filter) filtered.push({it:it, i:idx});
     });
+
+    // 읽음 표시선 — 저장된 읽음 위치 뒤의 새 메시지와 그 첫 위치
+    // (처음 방문처럼 저장된 위치가 없을 때만 마지막 메시지를 읽음으로 저장 → 다음 방문부터 표시)
+    var vis = filtered.map(function(rec){ return rec.it; });
+    if (!state.lastRead && vis.length && (!state.token || state.live)){
+      markReadTo(vis[vis.length - 1]);
+    }
+    var ri = readInfoOf(vis);
+    state.readInfo = ri;
 
     var out = [];
 
@@ -1775,18 +1945,22 @@
       out.push('<div class="empty"><span class="big">💬</span>' + emptyMsg + '</div>');
       tl.innerHTML = out.join('');
       renderFilterBar();
+      renderReadFab(ri);
       if (stick) scrollBottom(true);
       return;
     }
     var lastDay = '';
 
-    filtered.forEach(function(rec){
+    filtered.forEach(function(rec, pos){
       var it = rec.it, mi = rec.i;
       var dk = dayKey(it.t);
       if (dk && dk !== lastDay){
         out.push('<div class="day">' + esc(dayLabel(it.t)) + '</div>');
         lastDay = dk;
       }
+
+      // 새 메시지의 첫 번째 바로 위에 ‘여기까지 읽음’ 구분선
+      if (ri.n > 0 && ri.idx === pos) out.push(readLineHTML(ri.n));
 
       if (it.kind === 'msg'){
         var p = PEOPLE[it.who] || PEOPLE.sonseonghun1;
@@ -1838,6 +2012,7 @@
 
     tl.innerHTML = out.join('');
     renderFilterBar();
+    renderReadFab(ri);
     hydrateAttImages();
     if (stick) scrollBottom(true);
   }
@@ -2916,11 +3091,14 @@
           });
         }
         buildItems();
+        if (state.items.length) markReadTo(state.items[state.items.length - 1]);
         render();
         renderMembers();
       } else {
         var me = {kind:'me', who:'sonseonghun1', t:nowISO(), text:text, ref:n, full:'',
+          key:'l' + Date.now(),
           atts: (res.prep && res.prep.block) ? extractAtts(res.prep.block).atts : null};
+        markReadTo(me);
         state.localItems.push(me);
         state.items.push(me);
         render();
@@ -3049,9 +3227,11 @@
     // 실시간 동기화에서 같은 이슈가 확인되면 이 반향 말풍선은 접힌다
     var me = {
       kind:'me', t:t, text:text, echoOf:issue.number, ref:issue.number, full:issue.title || '',
+      key:'l' + Date.now(),
       atts: attBlock ? extractAtts(attBlock).atts : null,
       chips:[{type:'issue', n:issue.number, title:'올라감'}]
     };
+    markReadTo(me);
     state.localItems.push(me);
     state.items.push(me);
     render();
@@ -3278,6 +3458,17 @@
       openReply(replyTargetOf(state.items[rmi]));
       return;
     }
+    var rb = e.target.closest('[data-read]');
+    if (rb){
+      var rbi = Number(rb.getAttribute('data-read'));
+      var rit = state.items[rbi];
+      if (rit){
+        markReadTo(rit);
+        render();
+        toast('🔖 여기까지 읽음 위치를 저장했습니다');
+      }
+      return;
+    }
     var r = e.target.closest('[data-ri]');
     if (r){
       var mi = Number(r.getAttribute('data-mi'));
@@ -3298,7 +3489,31 @@
     if (act === 'outputs') openOutputs();
     if (act === 'refresh') loadLive(false);
     if (act === 'unclear') restoreTimeline();
+    if (act === 'readall'){ markAllRead(); return; }
   });
+
+  // 읽음 배지 — 새 메시지로 이동 / 모두 읽음
+  $('rfJump').addEventListener('click', function(){
+    if (!jumpToReadLine()) scrollBottom(true);
+  });
+  $('rfAll').addEventListener('click', function(){ markAllRead(); });
+
+  /* 맨 아래까지 스크롤해 새 메시지를 다 보면 읽음 처리 (처음 열 때 자동 스크롤은 제외) */
+  (function(){
+    var tl = $('timeline');
+    var timer = null;
+    ['touchstart','pointerdown','wheel'].forEach(function(ev){
+      tl.addEventListener(ev, function(){ state.readUserScroll = true; }, {passive:true});
+    });
+    tl.addEventListener('scroll', function(){
+      if (!state.readUserScroll) return;
+      if (!state.readInfo || !state.readInfo.n || !nearBottom()) return;
+      clearTimeout(timer);
+      timer = setTimeout(function(){
+        if (state.readUserScroll && state.readInfo && state.readInfo.n && nearBottom()) markAllRead();
+      }, 700);
+    }, {passive:true});
+  })();
 
   /* =========================================================
      시작
@@ -3322,8 +3537,11 @@
     autoGrow();
 
     requestAnimationFrame(function(){
-      scrollBottom(true);
-      setTimeout(function(){ scrollBottom(true); }, 120);
+      // 안 읽은 새 메시지가 있으면 그 첫 메시지(구분선)로, 아니면 맨 아래로
+      if (!(state.readInfo && state.readInfo.n && jumpToReadLine())) scrollBottom(true);
+      setTimeout(function(){
+        if (!(state.readInfo && state.readInfo.n && $('readLine'))) scrollBottom(true);
+      }, 120);
     });
 
     if (state.token) loadLive(true);
