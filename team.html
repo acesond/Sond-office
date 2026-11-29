@@ -2401,6 +2401,7 @@
   };
   var OFFICE_ORDER = ['ceo','work','lounge','dorm'];
   var OFFICE_RATIO_KEY = 'pickle_team_office_ratio';   /* 무대 높이 ÷ 폭 */
+  var OFFICE_RATIO_MIN = 0.42, OFFICE_RATIO_MAX = 0.90;
   var OFFICE_MIN_STAGE = 96;
   var OFFICE_MIN_FEED  = 130;                          /* 메시지함 최소 높이 */
   var officeEls = {};
@@ -2450,7 +2451,8 @@
     if (!st || !cv) return;
     var w = st.clientWidth, h = st.clientHeight;
     if (!w || !h) return;
-    var k = Math.max(w / 1400, h / 933);
+    /* contain — 어떤 높이에서도 방이 잘리지 않고 통째로 보인다 */
+    var k = Math.min(w / 1400, h / 933);
     var cw = 1400 * k, ch = 933 * k;
     cv.style.width  = cw.toFixed(1) + 'px';
     cv.style.height = ch.toFixed(1) + 'px';
@@ -2458,13 +2460,21 @@
     cv.style.top    = ((h - ch) / 2).toFixed(1) + 'px';
   }
 
-  /* 무대가 커질 수 있는 한도 — 메시지함에 최소 높이를 남긴다 */
+  /* 무대 높이 한도 — 메시지함 최소 높이를 남기고, 로비보다 작아지지 않게 */
+  function officeMinStageH(){
+    var st = $('officeStage'), lb = $('officeLobby');
+    var w = st ? st.clientWidth : 300;
+    var byLobby = lb ? lb.offsetHeight : 0;
+    return Math.max(OFFICE_MIN_STAGE, Math.round(w * OFFICE_RATIO_MIN), byLobby);
+  }
   function officeMaxStageH(){
     var app = $('app'), office = $('office'), tl = $('timeline'), st = $('officeStage');
     if (!app || !office || !tl || !st) return 320;
+    var w = st.clientWidth || 300;
     var chrome = office.offsetHeight - st.offsetHeight;                    /* 머리·손잡이·설명 */
     var others = app.clientHeight - office.offsetHeight - tl.offsetHeight; /* 아래 고정 영역 */
-    return Math.max(OFFICE_MIN_STAGE, app.clientHeight - others - chrome - OFFICE_MIN_FEED);
+    var byFeed = app.clientHeight - others - chrome - OFFICE_MIN_FEED;
+    return Math.max(officeMinStageH(), Math.min(byFeed, Math.round(w * OFFICE_RATIO_MAX)));
   }
 
   function applyOfficeHeight(){
@@ -2474,10 +2484,12 @@
     var w = st.clientWidth;
     if (!w) return;
     var ratio = state.officeRatio || (2 / 3);
+    if (ratio > OFFICE_RATIO_MAX) ratio = OFFICE_RATIO_MAX;
+    if (ratio < OFFICE_RATIO_MIN) ratio = OFFICE_RATIO_MIN;
     var h = Math.round(w * ratio);
     var max = officeMaxStageH();
     if (h > max) h = Math.round(max);
-    if (h < OFFICE_MIN_STAGE) h = OFFICE_MIN_STAGE;
+    if (h < officeMinStageH()) h = officeMinStageH();
     st.style.height = h + 'px';
     layoutOfficeCanvas();
   }
@@ -4769,7 +4781,7 @@
         var st = $('officeStage');
         if (!st) return;
         var max = officeMaxStageH();
-        h = Math.max(OFFICE_MIN_STAGE, Math.min(max, h));
+        h = Math.max(officeMinStageH(), Math.min(max, h));
         st.style.height = Math.round(h) + 'px';
         state.officeRatio = +((Math.round(h)) / (st.clientWidth || 1)).toFixed(3);
         layoutOfficeCanvas();
@@ -4781,6 +4793,7 @@
         officeDrag = {y:e.clientY, h:st.offsetHeight};
         grip.classList.add('drag');
         try { grip.setPointerCapture(e.pointerId); } catch(err){}
+        try { grip.focus({preventScroll:true}); } catch(err){}
         e.preventDefault();
       });
       grip.addEventListener('pointermove', function(e){
