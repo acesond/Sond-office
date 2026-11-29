@@ -2691,6 +2691,10 @@
   function openRoomPop(k){
     if (!PEOPLE[k]) return;
     if (roomPopKey === k && $('roomPop') && !$('roomPop').hidden){ closeRoomPop(); return; }
+    if (roomPopKey){
+      var old = document.querySelector('.lb-row[data-who="' + roomPopKey + '"]');
+      if (old) old.setAttribute('aria-expanded', 'false');
+    }
     roomPopKey = k;
     renderRoomPop();
     var row = document.querySelector('.lb-row[data-who="' + k + '"]');
