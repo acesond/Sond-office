@@ -1028,6 +1028,121 @@
   .toast.err{background:#7A2323}
   @keyframes tin{from{transform:translateY(8px);opacity:0}to{transform:translateY(0);opacity:1}}
 
+  /* ================= 🏢 피클팀 오피스 (아이소메트릭) =================
+     · 배경: team-office.jpg (방 4개 · 캐릭터·글자 없음)
+     · 방 좌표·핀·피클 자리는 모두 % 좌표 → 어떤 폭에서도 비율 유지
+     ========================================================= */
+  .office{
+    flex:0 0 auto;position:relative;z-index:10;
+    margin:7px 10px 1px;border-radius:17px;overflow:hidden;
+    background:linear-gradient(180deg,#FFFDF8 0%,#FBF5EA 100%);
+    border:1px solid #EFE5D3;
+    box-shadow:0 2px 10px rgba(122,95,55,.08);
+  }
+  .off-hd{display:flex;align-items:center;gap:6px;padding:6px 8px 5px 11px}
+  .off-t{flex:0 0 auto;font-size:11.2px;font-weight:900;letter-spacing:-.02em;color:#4A3520;white-space:nowrap}
+  .off-sum{
+    flex:1 1 auto;min-width:0;font-size:9.3px;font-weight:800;color:#8A7458;
+    letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .off-tg{
+    flex:0 0 auto;appearance:none;-webkit-appearance:none;border:1px solid #EADFC9;
+    background:#fff;color:#7A6444;font-size:9.3px;font-weight:900;
+    border-radius:999px;padding:3px 8px;line-height:1.3;
+  }
+  .off-tg:active{background:#F7EFE0}
+
+  .off-stage{
+    position:relative;width:calc(100% - 12px);margin:0 6px;
+    aspect-ratio:3/2;border-radius:12px;overflow:hidden;
+    background:#F1E6D3;box-shadow:inset 0 0 0 1px rgba(122,95,55,.13);
+    touch-action:manipulation;isolation:isolate;
+  }
+  .off-stage .off-bg{
+    position:absolute;inset:0;width:100%;height:100%;
+    object-fit:fill;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none;
+  }
+  .office.closed .off-stage,.office.closed .off-cap{display:none}
+
+  .off-room{
+    position:absolute;border-radius:16px;pointer-events:none;opacity:0;
+    transition:opacity .22s ease;z-index:1;
+    background:radial-gradient(ellipse at 50% 66%, rgba(255,236,180,.60), rgba(255,236,180,0) 74%);
+    box-shadow:0 0 0 2px rgba(255,255,255,.80), 0 0 10px rgba(255,206,110,.50);
+  }
+  .off-room.on{opacity:1}
+
+  .off-pin{
+    position:absolute;transform:translate(-50%,-50%);z-index:3;
+    display:inline-flex;align-items:center;gap:3px;
+    background:rgba(255,255,255,.96);border:1px solid rgba(146,118,78,.22);
+    border-radius:999px;padding:2px 6px 2px 5px;
+    font-size:9px;font-weight:900;color:#4A3620;letter-spacing:-.02em;
+    white-space:nowrap;box-shadow:0 2px 6px rgba(90,70,40,.17);
+    transition:transform .14s ease, box-shadow .14s ease;
+  }
+  .off-pin .pi{font-size:9.5px;line-height:1}
+  .off-pin .pn{font-size:8.9px;line-height:1.3}
+  .off-pin .pc{
+    display:inline-grid;place-items:center;min-width:12px;height:12px;padding:0 3px;
+    border-radius:999px;background:#F1E7D6;color:#6B563A;font-size:8px;font-weight:900;
+    font-variant-numeric:tabular-nums;
+  }
+  .off-pin .pd{width:4.5px;height:4.5px;border-radius:50%;background:#12A05C;flex:0 0 auto}
+  .off-pin.none{color:#8C7B64}
+  .off-pin.none .pd{background:#C4BAA8}
+  .off-pin.on{box-shadow:0 0 0 2px #FFCF6B, 0 6px 14px rgba(90,70,40,.26)}
+
+  .off-av{
+    position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-100%);
+    z-index:4;display:flex;flex-direction:column;align-items:center;
+    padding:0;border:0;background:transparent;color:inherit;
+    transition:left .55s cubic-bezier(.22,.9,.3,1), top .55s cubic-bezier(.22,.9,.3,1);
+    will-change:left,top;
+  }
+  .off-av .av-w{position:relative;line-height:0;filter:drop-shadow(0 4px 3px rgba(80,55,25,.30));animation:offbob 4.6s ease-in-out infinite}
+  .off-av:nth-child(2) .av-w{animation-delay:.6s}
+  .off-av:nth-child(3) .av-w{animation-delay:1.2s}
+  .off-av:nth-child(4) .av-w{animation-delay:1.8s}
+  @keyframes offbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+  .off-av .av-w svg{display:block;width:36px;height:auto}
+  .off-av .av-n{
+    margin-top:-1px;display:inline-flex;align-items:center;gap:3px;
+    background:rgba(255,255,255,.96);border:1px solid rgba(146,118,78,.20);
+    border-radius:999px;padding:0 5px;line-height:1.5;
+    font-size:8.5px;font-weight:900;color:#3B2E1E;letter-spacing:-.03em;
+    white-space:nowrap;box-shadow:0 1px 3px rgba(90,70,40,.15);
+  }
+  .off-av .av-n .qd{width:4.5px;height:4.5px;border-radius:50%;flex:0 0 auto;background:#12A05C}
+  .off-av .av-n .qd.q-normal{background:#E0A33A}
+  .off-av .av-n .qd.q-low{background:#D9534F}
+  .off-av.on .av-n{border-color:#B49BFF;box-shadow:0 0 0 2px rgba(108,77,255,.32)}
+  .off-av .av-b{
+    position:absolute;left:50%;top:-10px;transform:translateX(-50%);
+    background:#fff;border:1px solid rgba(146,118,78,.16);border-radius:8px;
+    padding:0 5px;line-height:1.5;font-size:8.2px;font-weight:900;color:#7C5C1C;
+    white-space:nowrap;box-shadow:0 1px 4px rgba(90,70,40,.18);
+  }
+  .off-av .av-b.sleep{color:#5B4C8F;background:#F5F2FF;border-color:#E0DAFF}
+  .off-av .av-b.crown{color:#8A5B09;background:#FFF7E2;border-color:#F2E2B7}
+  .off-av .av-b.work{color:#1A5FC4;background:#EFF5FF;border-color:#D8E6FF}
+
+  .off-cap{
+    display:flex;align-items:center;gap:0;justify-content:center;
+    padding:4px 8px 6px;font-size:8.8px;font-weight:750;color:#94805F;
+    letter-spacing:-.02em;white-space:nowrap;overflow:hidden;
+  }
+  .off-cap b{font-weight:900;color:#6F5B3C}
+  .off-cap .mid{margin:0 4px;color:#D8CCB4}
+  @media (min-width:641px){
+    .off-av .av-w svg{width:42px}
+    .off-pin{font-size:9.6px;padding:2px 7px 2px 6px}
+    .off-pin .pn{font-size:9.4px}
+    .off-av .av-n{font-size:9px}
+    .off-av .av-b{font-size:8.6px}
+    .off-cap{font-size:9.2px}
+  }
+
   @media (max-width:360px){
     .hd-txt h1{font-size:16px}
     .hd-txt p{display:none}
@@ -1065,8 +1180,24 @@
     </div>
   </header>
 
-  <!-- ── team critters ── -->
-  <div class="stage" id="teamBar" role="group" aria-label="팀원 피클"></div>
+  <!-- ── 🏢 피클팀 오피스 (아이소메트릭 · 상태에 따라 방 이동) ── -->
+  <section class="office" id="office" aria-label="피클팀 오피스">
+    <div class="off-hd">
+      <span class="off-t">🏢 피클팀 오피스</span>
+      <span class="off-sum" id="officeSummary"></span>
+      <button class="off-tg" id="officeToggle" type="button" aria-expanded="true" aria-controls="officeStage">접기</button>
+    </div>
+    <div class="off-stage" id="officeStage">
+      <img class="off-bg" src="team-office.jpg" alt="피클팀 사무실 평면도" draggable="false">
+      <div id="officeRooms" aria-hidden="true"></div>
+      <div id="officePins"></div>
+      <div id="officeAvs"></div>
+    </div>
+    <div class="off-cap" id="officeCap"></div>
+  </section>
+
+  <!-- ── team critters (오피스 아래 숨김 · 같은 기능은 오피스 아바타가 담당) ── -->
+  <div class="stage" id="teamBar" role="group" aria-label="팀원 피클" hidden></div>
 
   <div class="livebar" id="liveBar">
     <span class="pip"></span>
@@ -1323,6 +1454,8 @@
     hl: '',
     /* 🔽 자세히 보기 — 펼친 메시지 키 (실시간 동기화 재렌더에도 유지) */
     openMsg: {},
+    /* 🏢 오피스 — 지금 눌러서 보고 있는 방 (null = 전체 보기) */
+    officeFocus: null,
     prefs: (function(){
       try { return JSON.parse(readLS(PREF_KEY) || '{}'); } catch(e){ return {}; }
     })()
@@ -2162,6 +2295,171 @@
         '<span class="cr-q q-' + esc(q.state) + '" title="한도 ' + esc(qTxt) + ' · 매일 04:00 자동 리셋">' + esc(qTxt) + '</span>' +
       '</button>';
     }).join('');
+    renderOffice();
+  }
+
+  /* =========================================================
+     🏢 피클팀 오피스 — 방 배정 · 배치 · 방 핀
+     ───────────────────────────────────────────────────────
+     · 대장(sonseonghun1)                      → 👑 대장실 (항상)
+     · 한도가 끝난 피클 (한도 ‘부족’ / 잔여 0%)  → 🛏️ 기숙사
+     · 한도 남음 + status:doing 일감 1건 이상   → 💻 작업실
+     · 한도 남음 + status:doing 일감 0건        → ☕ 휴게실
+     · 좌표는 모두 % — 배경 이미지(3:2) 위에 그대로 올라간다
+     ========================================================= */
+  var OFFICE_ROOMS = {
+    ceo:    {key:'ceo',    icon:'👑', name:'대장실', pin:[33,19], rect:[32,14,37,29],
+             spots:[[57,37],[46,39],[64,33]]},
+    work:   {key:'work',   icon:'💻', name:'작업실', pin:[11,31], rect:[7,25,35,34],
+             spots:[[34,53],[23,57],[30,44]]},
+    lounge: {key:'lounge', icon:'☕', name:'휴게실', pin:[82,31], rect:[53,25,39,34],
+             spots:[[65,54],[74,57],[59,48]]},
+    dorm:   {key:'dorm',   icon:'🛏️', name:'기숙사', pin:[30,63], rect:[26,52,36,30],
+             spots:[[52,74],[43,78],[58,71]]}
+  };
+  var OFFICE_ORDER = ['ceo','work','lounge','dorm'];
+  var officeEls = {};
+
+  /* 지금 이 피클이 어느 방에 있어야 하는지 */
+  function officeInfo(){
+    var open = allIssues().filter(function(i){
+      if (!i || i.state === 'closed') return false;
+      return statusOfIssue(i) !== 'done';
+    });
+    var info = {};
+    ORDER.forEach(function(k){
+      var q = quotaOf(k);
+      var doing = 0, todo = 0;
+      open.forEach(function(i){
+        if (issueWho(i) !== k) return;
+        if (statusOfIssue(i) === 'doing') doing++; else todo++;
+      });
+      var ended = (q.state === 'low') || (q.pct === 0);
+      var room = (k === LEADER) ? 'ceo' : (ended ? 'dorm' : (doing > 0 ? 'work' : 'lounge'));
+      info[k] = {key:k, q:q, doing:doing, todo:todo, open:doing + todo, ended:ended, room:room};
+    });
+    return info;
+  }
+
+  function officeBubble(it){
+    if (it.room === 'ceo')    return {txt:'👑', cls:'crown'};
+    if (it.room === 'dorm')   return {txt:'Zzz', cls:'sleep'};
+    if (it.room === 'work')   return {txt:'일감 ' + it.doing, cls:'work'};
+    return {txt:'☕', cls:''};
+  }
+  function officeStateTxt(it){
+    if (it.room === 'ceo')  return ' (대장)';
+    if (it.room === 'dorm') return ' (한도 끝)';
+    if (it.room === 'work') return ' (일감 ' + it.doing + ')';
+    return ' (대기)';
+  }
+  function officeAria(k, it){
+    return PEOPLE[k].name + ' · ' + OFFICE_ROOMS[it.room].name + ' · 일감 ' + it.open +
+      ' · 한도 ' + quotaText(it.q) + ' 상세';
+  }
+
+  function renderOffice(){
+    if (!$('officeStage')) return;
+    var info = officeInfo();
+    var groups = {ceo:[], work:[], lounge:[], dorm:[]};
+    ORDER.forEach(function(k){ groups[info[k].room].push(k); });
+
+    /* 방 하이라이트 */
+    var roomsBox = $('officeRooms');
+    if (roomsBox){
+      roomsBox.innerHTML = OFFICE_ORDER.map(function(r){
+        var R = OFFICE_ROOMS[r];
+        return '<div class="off-room' + (state.officeFocus === r ? ' on' : '') + '" style="left:' +
+          R.rect[0] + '%;top:' + R.rect[1] + '%;width:' + R.rect[2] + '%;height:' + R.rect[3] + '%"></div>';
+      }).join('');
+    }
+
+    /* 방 핀 — 아이콘 · 이름 · 인원 · 상태 점 */
+    var pinsBox = $('officePins');
+    if (pinsBox){
+      pinsBox.innerHTML = OFFICE_ORDER.map(function(r){
+        var R = OFFICE_ROOMS[r];
+        var n = groups[r].length;
+        var on = (state.officeFocus === r);
+        return '<button class="off-pin' + (n ? '' : ' none') + (on ? ' on' : '') + '" type="button" ' +
+          'data-room="' + r + '" style="left:' + R.pin[0] + '%;top:' + R.pin[1] + '%" ' +
+          'aria-pressed="' + (on ? 'true' : 'false') + '" ' +
+          'aria-label="' + esc(R.name + ' ' + n + '명 · 눌러서 입실 현황 보기') + '">' +
+          '<span class="pi" aria-hidden="true">' + R.icon + '</span>' +
+          '<span class="pn">' + esc(R.name) + '</span>' +
+          '<span class="pc">' + n + '</span>' +
+          '<span class="pd" aria-hidden="true"></span>' +
+        '</button>';
+      }).join('');
+    }
+
+    /* 피클 아바타 — 방마다 자리 3칸, 같은 방이면 차례로 겹치지 않게 */
+    var avsBox = $('officeAvs');
+    if (avsBox){
+      var keep = {};
+      ORDER.forEach(function(k){
+        var it = info[k];
+        var R = OFFICE_ROOMS[it.room];
+        var idx = groups[it.room].indexOf(k);
+        var spot = R.spots[Math.min(idx < 0 ? 0 : idx, R.spots.length - 1)];
+        keep[k] = true;
+        var el = officeEls[k];
+        if (!el){
+          el = document.createElement('button');
+          el.type = 'button';
+          el.className = 'off-av';
+          el.setAttribute('data-who', k);
+          el.innerHTML = '<span class="av-b"></span>' +
+            '<span class="av-w">' + pickleSVG(PEOPLE[k], 36) + '</span>' +
+            '<span class="av-n"><i class="qd"></i><b></b></span>';
+          avsBox.appendChild(el);
+          officeEls[k] = el;
+        }
+        el.style.setProperty('--x', spot[0] + '%');
+        el.style.setProperty('--y', spot[1] + '%');
+        el.style.zIndex = String(4 + idx);
+        var bub = officeBubble(it);
+        var bb = el.querySelector('.av-b');
+        bb.textContent = bub.txt;
+        bb.className = 'av-b' + (bub.cls ? ' ' + bub.cls : '');
+        el.querySelector('.av-n b').textContent = PEOPLE[k].name;
+        el.querySelector('.av-n .qd').className = 'qd q-' + it.q.state;
+        if (state.filter === k) el.classList.add('on'); else el.classList.remove('on');
+        el.setAttribute('aria-label', officeAria(k, it));
+      });
+      Object.keys(officeEls).forEach(function(k){
+        if (!keep[k]){ officeEls[k].remove(); delete officeEls[k]; }
+      });
+    }
+
+    /* 요약 줄 — 방을 누르면 그 방 입실 현황 */
+    var sum = $('officeSummary');
+    if (sum){
+      if (state.officeFocus){
+        var fr = state.officeFocus, FR = OFFICE_ROOMS[fr];
+        sum.textContent = FR.icon + ' ' + FR.name + ' · ' + (groups[fr].length
+          ? groups[fr].map(function(k){ return PEOPLE[k].name + officeStateTxt(info[k]); }).join(' · ')
+          : '지금은 비어 있어요');
+      } else {
+        sum.textContent = OFFICE_ORDER.map(function(r){
+          return OFFICE_ROOMS[r].icon + ' ' + groups[r].length;
+        }).join('  ');
+      }
+    }
+    var cap = $('officeCap');
+    if (cap){
+      cap.innerHTML = '일하는 중 <b>💻</b><span class="mid">·</span>끝나면 <b>☕</b>' +
+        '<span class="mid">·</span>한도 끝 <b>🛏️</b><span class="mid">·</span>피클을 누르면 상세';
+    }
+
+    var office = $('office');
+    var closed = !!state.prefs.officeClosed;
+    if (office) office.classList.toggle('closed', closed);
+    var tg = $('officeToggle');
+    if (tg){
+      tg.textContent = closed ? '펴기' : '접기';
+      tg.setAttribute('aria-expanded', closed ? 'false' : 'true');
+    }
   }
 
   /* =========================================================
@@ -4296,6 +4594,28 @@
     if (!b) return;
     openMember(b.getAttribute('data-who'));
   });
+
+  /* 🏢 오피스 — 피클 누르면 상세 시트 · 방 핀 누르면 입실 현황 · 접기/펴기 */
+  (function(){
+    var avs = $('officeAvs'), pins = $('officePins'), tg = $('officeToggle');
+    if (avs) avs.addEventListener('click', function(e){
+      var b = e.target.closest('[data-who]');
+      if (b) openMember(b.getAttribute('data-who'));
+    });
+    if (pins) pins.addEventListener('click', function(e){
+      var b = e.target.closest('[data-room]');
+      if (!b) return;
+      var r = b.getAttribute('data-room');
+      state.officeFocus = (state.officeFocus === r) ? null : r;
+      renderOffice();
+    });
+    if (tg) tg.addEventListener('click', function(){
+      state.prefs.officeClosed = !state.prefs.officeClosed;
+      if (typeof savePrefs === 'function') savePrefs();
+      else writeLS(PREF_KEY, JSON.stringify(state.prefs));
+      renderOffice();
+    });
+  })();
 
   $('btnToken').addEventListener('click', openToken);
   $('btnTasks').addEventListener('click', function(){ openTasks(); });
