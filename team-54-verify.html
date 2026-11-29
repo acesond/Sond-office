@@ -4822,10 +4822,21 @@
     p.textContent += (p.textContent ? '\n' : '') + s;
     document.title = '[검증] ' + s;
   }
+  function ensureAll(cb){
+    if (document.querySelector('.bimg')) { cb(); return; }
+    var tabs = [].slice.call(document.querySelectorAll('[role=tab], nav button, button'));
+    var t = tabs.filter(function(b){ return /^전체/.test((b.textContent || '').trim()); })[0];
+    if (t) t.click();
+    setTimeout(function(){
+      if (document.querySelector('.bimg')) cb();
+      else log('no .bimg');
+    }, 500);
+  }
   function openFirst(){
-    var bi = document.querySelector('.bimg');
-    if (!bi) { log('no .bimg'); return false; }
-    bi.click();
+    ensureAll(function(){
+      var bi = document.querySelector('.bimg');
+      if (bi) bi.click(); else log('no .bimg');
+    });
     return true;
   }
 
