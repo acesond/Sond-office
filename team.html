@@ -1085,8 +1085,9 @@
     font-size:7.8px;font-weight:800;color:#9A8767;letter-spacing:-.03em;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35;
   }
-  .lb-st.q-low{color:#A82F2F}
-  .lb-st.q-normal{color:#8A5B09}
+  .lb-st.st-work{color:#1A5FC4}
+  .lb-st.st-lounge{color:#0B7A3F}
+  .lb-st.st-dorm{color:#6A4FBF}
 
   /* ── 사무실 무대 ── */
   .off-stage{
@@ -1112,26 +1113,34 @@
   }
   .off-room.on{opacity:1}
 
-  /* 방 핀 — 아이콘 + 인원 숫자만 */
+  /* 방 명패 — 나무 팻말(방 이름) + 인원 숫자 */
   .off-pin{
     position:absolute;transform:translate(-50%,-50%);z-index:3;
-    display:inline-flex;align-items:center;gap:2px;
-    background:rgba(255,255,255,.96);border:1px solid rgba(146,118,78,.22);
-    border-radius:999px;padding:1px 5px 1px 4px;
-    font-weight:900;color:#4A3620;line-height:1.4;
-    white-space:nowrap;box-shadow:0 2px 6px rgba(90,70,40,.17);
+    display:inline-flex;align-items:center;gap:3px;
+    background:linear-gradient(180deg,#FFFCF4 0%,#F8EEDB 100%);
+    border:1px solid #DCC7A2;border-radius:4px;
+    padding:1px 4px 1px 4px;
+    font-weight:900;color:#5B4525;line-height:1.35;letter-spacing:-.01em;
+    white-space:nowrap;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(196,170,126,.35),
+               0 2px 5px rgba(90,70,40,.22);
     transition:transform .14s ease, box-shadow .14s ease;
   }
-  .off-pin .pi{font-size:9.5px;line-height:1}
-  .off-pin .pc{font-size:8.6px;font-weight:900;font-variant-numeric:tabular-nums;min-width:8px;text-align:center}
-  @supports (container-type:inline-size){
-    .off-pin .pi{font-size:clamp(8px, 3.4cqw, 11px)}
-    .off-pin .pc{font-size:clamp(7.6px, 3.1cqw, 10px)}
+  .off-pin .pi{font-size:9px;line-height:1}
+  .off-pin .pn{font-size:8.3px;font-weight:900}
+  .off-pin .pc{
+    font-size:7.8px;font-weight:900;font-variant-numeric:tabular-nums;
+    background:#EFE1C6;color:#7A5C2E;border-radius:999px;
+    padding:0 3px;min-width:10px;text-align:center;line-height:1.5;
   }
-  .off-pin .pd{width:4px;height:4px;border-radius:50%;background:#12A05C;flex:0 0 auto}
-  .off-pin.none{color:#9A8B74}
-  .off-pin.none .pd{background:#C4BAA8}
-  .off-pin.on{box-shadow:0 0 0 2px #FFCF6B, 0 6px 14px rgba(90,70,40,.26)}
+  @supports (container-type:inline-size){
+    .off-pin .pi{font-size:clamp(7.6px, 3.2cqw, 10.5px)}
+    .off-pin .pn{font-size:clamp(6.9px, 2.9cqw, 9.4px)}
+    .off-pin .pc{font-size:clamp(6.4px, 2.7cqw, 8.8px)}
+  }
+  .off-pin.none{color:#9C8C74;border-color:#E3D6BE;background:linear-gradient(180deg,#FDFAF3 0%,#F6EFE2 100%)}
+  .off-pin.none .pc{background:#F0E9DC;color:#A3947C}
+  .off-pin.on{box-shadow:0 0 0 2px #FFCF6B, 0 6px 14px rgba(90,70,40,.28)}
 
   /* 피클 아바타 — 캐릭터(숫자 포함) + 상태 배지만 */
   .off-av{
@@ -1360,7 +1369,7 @@
       <span class="selchip">
         <select id="selTarget" aria-label="대상 피클">
           <option value="all">전체</option>
-          <option value="auto">자동(여유)</option>
+          <option value="auto">자동(충분)</option>
           <option value="sonseonghun1">대장</option>
           <option value="belbes8">1호기</option>
           <option value="eomma70">2호기</option>
@@ -1477,7 +1486,7 @@
   };
 
   var TARGET_LABEL = {
-    all:'전체', auto:'자동(여유)', sonseonghun1:'[손디]', belbes8:'[1호기]', eomma70:'[2호기]', sond3:'[3호기]'
+    all:'전체', auto:'자동(충분)', sonseonghun1:'[손디]', belbes8:'[1호기]', eomma70:'[2호기]', sond3:'[3호기]'
   };
 
   /* 📌 피클별 전담 업무 · 지금 하는 일 */
@@ -1512,7 +1521,7 @@
   var AUTO_POOL   = ['belbes8','eomma70','sond3'];   // 자동 배정 우선 대상(실무 팀원 3명)
   var LEADER      = 'sonseonghun1';                  // 대장 — 자동 배정에서 항상 마지막 순위
   var QUOTA_STATES = {
-    free:  {key:'free',   label:'여유', tone:'green'},
+    free:  {key:'free',   label:'충분', tone:'green'},
     normal:{key:'normal', label:'보통', tone:'amber'},
     low:   {key:'low',    label:'부족', tone:'red'}
   };
@@ -1715,7 +1724,7 @@
     saveQuota();
     renderMembers();
     renderHint();
-    if (notify) toast('04:00 한도 리셋 · 한도 여유를 ‘여유’(미입력)로 되돌렸습니다');
+    if (notify) toast('04:00 한도 리셋 · 한도를 ‘충분’(미입력)으로 되돌렸습니다');
     return true;
   }
   function scheduleQuotaReset(){
@@ -2459,7 +2468,10 @@
       });
       var ended = (q.state === 'low') || (q.pct === 0);
       var room = (k === LEADER) ? 'ceo' : (ended ? 'dorm' : (doing > 0 ? 'work' : 'lounge'));
-      info[k] = {key:k, q:q, doing:doing, todo:todo, open:doing + todo, ended:ended, room:room};
+      /* 상태 라벨 — 작업실 ‘바쁨’ · 휴게실 ‘대기’ · 기숙사 ‘휴식’ */
+      var label = (room === 'dorm') ? '휴식' : (room === 'lounge' ? '대기' : '바쁨');
+      info[k] = {key:k, q:q, doing:doing, todo:todo, open:doing + todo,
+                 ended:ended, room:room, label:label};
     });
     return info;
   }
@@ -2551,14 +2563,17 @@
     if (lobby){
       lobby.innerHTML = ORDER.map(function(k){
         var it = info[k], R = OFFICE_ROOMS[it.room];
-        var status = (it.doing ? '일감 ' + it.doing + ' · ' : '') + quotaText(it.q);
+        var status = (it.room === 'dorm') ? '휴식'
+                   : (it.room === 'lounge') ? '대기'
+                   : (it.doing ? '일감 ' + it.doing + ' · 바쁨' : '바쁨');
+        var stCls = (it.room === 'dorm') ? ' st-dorm' : (it.room === 'lounge' ? ' st-lounge' : ' st-work');
         return '<button class="lb-row' + (state.filter === k ? ' on' : '') + '" type="button" ' +
           'data-who="' + k + '" aria-label="' + esc(officeAria(k, it)) + '">' +
           '<span class="lb-av">' + pickleSVG(PEOPLE[k], 20) + '</span>' +
           '<span class="lb-tx">' +
             '<span class="lb-nm"><i class="qd q-' + esc(it.q.state) + '"></i>' + esc(PEOPLE[k].name) + '</span>' +
             '<span class="lb-rm">' + R.icon + ' ' + esc(R.name) + '</span>' +
-            '<span class="lb-st q-' + esc(it.q.state) + '">' + esc(status) + '</span>' +
+            '<span class="lb-st' + stCls + '">' + esc(status) + '</span>' +
           '</span>' +
         '</button>';
       }).join('');
@@ -2587,8 +2602,8 @@
           'aria-pressed="' + (on ? 'true' : 'false') + '" ' +
           'aria-label="' + esc(R.name + ' ' + n + '명 · 눌러서 입실 현황 보기') + '">' +
           '<span class="pi" aria-hidden="true">' + R.icon + '</span>' +
+          '<span class="pn">' + esc(R.name) + '</span>' +
           '<span class="pc">' + n + '</span>' +
-          '<span class="pd" aria-hidden="true"></span>' +
         '</button>';
       }).join('');
     }
@@ -3369,12 +3384,12 @@
       var lead, tail = '';
       if (pick.leader){
         lead = '팀원 셋 다 <b>부족</b> → 대장이 맨 마지막 순위로';
-        tail = ' · 대장은 여유를 지키고, 팀원 한도가 풀리면 다시 넘깁니다';
+        tail = ' · 대장은 한도를 지키고, 팀원 한도가 풀리면 다시 넘깁니다';
       } else if (pick.allLow){
         lead = '셋 다 <b>부족</b> → 일감 가장 적은';
         tail = ' · 대장도 부족해 팀원 중에서 고릅니다';
-      } else if (pick.state === 'free') lead = '지금 가장 여유로운';
-      else lead = '여유가 없어 <b>보통</b> 중 여유로운';
+      } else if (pick.state === 'free') lead = '지금 가장 충분한';
+      else lead = '충분한 피클이 없어 <b>보통</b> 중에서';
       hint.classList.add('multi');
       hint.innerHTML = '자동 배정 · ' + lead + ' <b>' + esc(nm) + '</b>(' + esc(qTx) + ')에게 ' +
         '<b>' + esc(pfx) + '</b> + owner:' + esc(pick.key) + '로 올라갑니다' + tail;
@@ -3429,7 +3444,7 @@
     if (key === LEADER){
       return head + ' · 대장은 자동 배정에서 항상 맨 마지막 순위 · 팀원 셋 다 부족할 때만 맡습니다 · 매일 04:00 리셋';
     }
-    return head + ' · 자동(여유) 배정에 바로 반영 · 매일 04:00에 ‘여유’(미입력)로 리셋';
+    return head + ' · 자동(충분) 배정에 바로 반영 · 매일 04:00에 ‘충분’(미입력)으로 리셋';
   }
   function quotaSectionHTML(key){
     var q = quotaOf(key);
@@ -3680,6 +3695,14 @@
   }
 
   /* ── 팀원 시트 ── */
+  /* 시트 상단 ‘상태’ — 어느 방에서 무엇을 하는 중인지 */
+  function sheetStateTxt(key, p){
+    var oi = officeInfo()[key];
+    if (!oi) return p.status;
+    var R = OFFICE_ROOMS[oi.room];
+    return R.icon + ' ' + R.name + ' · ' + oi.label;
+  }
+
   function openMember(key){
     var p = PEOPLE[key];
     if (!p) return;
@@ -3745,7 +3768,7 @@
           '<div class="mh-sub">' + esc(p.handle) + ' · ' + esc(p.role) + '</div></div>' +
       '</div>' +
       '<dl class="kv">' +
-        '<dt>상태</dt><dd>' + esc(p.status) + '</dd>' +
+        '<dt>상태</dt><dd>' + esc(sheetStateTxt(key, p)) + '</dd>' +
         '<dt>합류</dt><dd>' + joinTxt + '</dd>' +
         '<dt>GitHub</dt><dd>' + esc(ghTxt) + '</dd>' +
         '<dt>일감</dt><dd>' + loadTxt + '</dd>' +
@@ -3753,7 +3776,7 @@
       chatOpenHTML(key) +
       workHTML(key) +
       messagesHTML(key) +
-      '<h3 class="sh">한도 여유 설정 <span class="n">매일 04:00 리셋</span></h3>' +
+      '<h3 class="sh">한도 설정 <span class="n">매일 04:00 리셋</span></h3>' +
       quotaSectionHTML(key) +
       '<h3 class="sh">배정된 이슈 <span class="n">' + (issues.length || '0') + '</span></h3>' + rows +
       '<h3 class="sh">✅ 완료한 일 <span class="n">' + doneList.length + '</span></h3>' + doneHTML +
