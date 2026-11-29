@@ -71,6 +71,58 @@
   .drive-link:active{transform:translateY(1px)}
   .drive-link .lbl-long{display:none}
 
+  /* ---------- 🔄 PC·모바일 자동 동기화 ---------- */
+  .syncbtn{
+    display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;max-width:40vw;
+    background:#fff;border:1px solid var(--line2);border-radius:999px;
+    padding:7px 10px;font-size:11.5px;font-weight:800;color:var(--muted);
+  }
+  .syncbtn .dot{width:8px;height:8px;border-radius:50%;background:#94a3b8;flex:0 0 auto}
+  .syncbtn.ok{color:var(--teal-ink);border-color:rgba(14,154,131,.45);background:var(--teal-soft)}
+  .syncbtn.ok .dot{background:var(--teal)}
+  .syncbtn.denied{color:var(--red-ink);border-color:rgba(217,70,58,.42);background:var(--red-soft)}
+  .syncbtn.denied .dot{background:var(--red)}
+  .syncbtn.waiting{color:var(--gold-ink);border-color:rgba(225,156,34,.45);background:var(--gold-soft)}
+  .syncbtn.waiting .dot{background:var(--gold2)}
+  .syncbtn-txt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .syncbtn-ico{display:none;line-height:1}
+  .sc-dot{width:9px;height:9px;border-radius:50%;background:#94a3b8;flex:0 0 auto}
+  .synccard{
+    display:flex;align-items:center;gap:9px;flex-wrap:wrap;
+    margin-top:10px;padding:10px 12px;border-radius:14px;
+    background:linear-gradient(180deg,#fff,#f7fafe);border:1px solid var(--line);
+    box-shadow:0 6px 16px rgba(15,23,42,.05);
+  }
+  .synccard.ok .sc-dot{background:var(--teal);box-shadow:0 0 0 3px rgba(14,154,131,.16)}
+  .synccard.denied .sc-dot{background:var(--red);box-shadow:0 0 0 3px rgba(217,70,58,.14)}
+  .synccard.waiting .sc-dot{background:var(--gold2);box-shadow:0 0 0 3px rgba(242,181,68,.18)}
+  .synccard .sc-main{display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 170px}
+  .synccard .sc-txt{min-width:0;display:flex;flex-direction:column;gap:1px}
+  .synccard .sc-txt b{font-size:12.5px;font-weight:800;letter-spacing:-.01em}
+  .synccard .sc-txt span{font-size:10.5px;color:var(--muted);line-height:1.35}
+  .synccard .sc-act{display:flex;gap:6px;flex:0 0 auto;margin-left:auto}
+  .synccard .sc-act .btn{padding:7px 10px;font-size:11.5px;white-space:nowrap}
+  .syncbox-state{
+    display:flex;align-items:center;gap:7px;flex-wrap:wrap;
+    padding:9px 11px;border-radius:12px;background:var(--card2);border:1px solid var(--line);margin-bottom:10px;
+  }
+  .syncbox-state b{font-size:12.5px;font-weight:800}
+  .syncbox-state .tiny{flex:1 1 100%;margin:0}
+  .syncbox-state.ok .sc-dot{background:var(--teal)}
+  .syncbox-state.denied .sc-dot{background:var(--red)}
+  .syncbox-state.waiting .sc-dot{background:var(--gold2)}
+  .synctoggle{margin-left:0;align-items:flex-start;gap:8px;font-weight:700;color:var(--text);line-height:1.45}
+  .synctoggle input{margin-top:1px}
+  .synctoggle .tiny{display:block;font-weight:600;color:var(--muted)}
+  @media (max-width:520px){
+    .syncbtn{padding:7px 8px;gap:4px}
+    .syncbtn-txt{display:none}
+    .syncbtn-ico{display:inline}
+    .synccard{padding:9px 10px;gap:7px}
+    .synccard .sc-act{margin-left:0;flex:1 1 100%;justify-content:flex-end}
+    .synccard .sc-act .btn{padding:6px 9px;font-size:11px}
+  }
+
   /* ---------- tabs ---------- */
   .tabs{
     position:sticky;top:65px;z-index:29;
@@ -812,6 +864,9 @@
         <p>손성훈 대표 · 온라인 사무실</p>
       </div>
     </div>
+    <button class="syncbtn" id="syncBtn" type="button" title="PC·모바일 자동 동기화 설정" aria-label="PC·모바일 자동 동기화 설정" aria-haspopup="dialog">
+      <span class="dot" aria-hidden="true"></span><span class="syncbtn-ico" aria-hidden="true">🔄</span><span class="syncbtn-txt" id="syncBtnTxt">미연결</span>
+    </button>
     <a class="drive-link" id="driveLink" href="https://drive.google.com/drive/folders/1vBbTb8d0J9nNhSxWMpSP7-FPkn8gRVDs" target="_blank" rel="noopener">
       <span aria-hidden="true">📂</span><span>공용 사무실</span>
     </a>
@@ -838,6 +893,20 @@
         <span class="hero-s">회의실에서 3개 AI가 순서대로 토론하고, 피클이 실행안을 정리합니다</span>
       </div>
       <button class="btn sm primary hero-btn" type="button" data-goto="meet">회의실 입장 →</button>
+    </div>
+
+    <div class="synccard" id="syncCard">
+      <div class="sc-main">
+        <span class="sc-dot" aria-hidden="true"></span>
+        <div class="sc-txt">
+          <b id="scTitle">⚪ 미연결 · 이 기기에만 저장</b>
+          <span id="scSub">토큰을 넣으면 PC와 모바일이 자동으로 같은 내용이 됩니다</span>
+        </div>
+      </div>
+      <div class="sc-act">
+        <button class="btn sm" type="button" id="scPull">🔄 지금 동기화</button>
+        <button class="btn sm primary" type="button" id="scSetup">🔑 동기화 설정</button>
+      </div>
     </div>
 
     <div class="kpis" style="margin-top:10px">
@@ -878,7 +947,7 @@
       <div id="keyPanel" hidden>
         <div class="keygrid" id="keyGrid"></div>
         <p class="costline" id="keyCostHint">💡 현재 선택 모델 기준 1라운드 예상 비용을 계산 중…</p>
-        <p class="tiny" style="margin:10px 2px 0">키는 내 브라우저(<b style="color:#334155">localStorage</b>)에만 저장되며 외부 서버나 GitHub에 올라가지 않습니다. 이 기기에서 각 AI사 API로 직접 호출합니다. 입력칸 오른쪽 <b style="color:#334155">👁️</b>로 키를 확인하고, 아래 미리보기(앞 8자·끝 4자·글자 수)로 제대로 붙여넣었는지 보세요 — 공백·줄바꿈·보이지 않는 문자는 자동으로 정리됩니다.</p>
+        <p class="tiny" style="margin:10px 2px 0">키는 이 브라우저(<b style="color:#334155">localStorage</b>)에 저장되고, 이 기기에서 각 AI사 API로 직접 호출합니다. 위 <b style="color:#334155">🔄 동기화</b>에서 <b style="color:#334155">API 키도 함께 동기화</b>를 켜면 비공개 저장소(pickle-team-workspace)에만 함께 저장되며, 공개 저장소에는 올라가지 않습니다. 입력칸 오른쪽 <b style="color:#334155">👁️</b>로 키를 확인하고, 아래 미리보기(앞 8자·끝 4자·글자 수)로 제대로 붙여넣었는지 보세요 — 공백·줄바꿈·보이지 않는 문자는 자동으로 정리됩니다.</p>
         <div class="row" style="margin-top:9px">
           <button class="btn sm danger" type="button" id="clearKeys">저장된 키 모두 지우기</button>
         </div>
@@ -1019,7 +1088,7 @@
 
   <footer class="foot">
     <b>인건비 대신 구독료.</b> 반복 업무는 AI가, 최종 승인만 대표가.<br>
-    후보·안건·메모는 이 기기 브라우저(localStorage)에만 저장됩니다 · <span id="saveState">자동 저장 켜짐</span>
+    후보·안건·메모는 이 기기 브라우저(localStorage)에 저장되고, 동기화를 켜면 PC·모바일이 자동으로 같아집니다 · <span id="saveState">자동 저장 켜짐</span>
   </footer>
 </div>
 
@@ -1052,6 +1121,37 @@
       <span class="spacer"></span>
       <button class="btn" type="button" id="mergeCancel">취소</button>
       <button class="btn primary" type="button" id="mergeGo" disabled>선택한 0개 방 합쳐서 새 회의 만들기</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="syncModal" hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="syncTitle">
+    <h3 id="syncTitle">🔄 PC·모바일 자동 동기화</h3>
+    <div class="syncbox-state" id="syncStateBox">
+      <span class="sc-dot" aria-hidden="true"></span><b id="syncStateTitle">⚪ 미연결</b>
+      <span class="tiny" id="syncStateSub">이 기기 브라우저(localStorage)에만 저장 중입니다</span>
+    </div>
+    <p class="tiny" style="margin:0 0 9px">회의방·메시지·대표 승인·요약·후보·안건·메모를 비공개 저장소 <b style="color:#334155">acesond/pickle-team-workspace</b>의 <b style="color:#334155">shared/sond-office-sync.json</b>에 양방향으로 저장합니다. 한쪽에서 바뀌면 1.2초 뒤 자동으로 올라가고, 다른 기기는 열 때·화면으로 돌아올 때·15초마다·<b style="color:#334155">🔄</b> 버튼으로 내려받습니다. 공개 저장소(acesond/Sond-office)에는 아무것도 올라가지 않습니다.</p>
+    <div class="field">
+      <label for="syncToken">GitHub 토큰 <span class="tiny">(Contents: Read and write)</span></label>
+      <input type="password" id="syncToken" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="github_pat_... 또는 ghp_...">
+      <p class="tiny" id="syncTokenHint" style="margin:6px 0 0">team.html에 넣은 토큰이 있으면 자동으로 함께 씁니다. 없으면 여기에 붙여넣으세요.</p>
+    </div>
+    <label class="toggle synctoggle" for="syncKeysOn" style="margin-top:10px">
+      <input type="checkbox" id="syncKeysOn" checked>
+      <span>API 키도 함께 동기화 <span class="tiny">비공개 저장소에만 저장됩니다 · 기본 켜짐</span></span>
+    </label>
+    <div class="row" style="margin-top:11px">
+      <button class="btn primary" type="button" id="syncSaveToken">저장하고 동기화</button>
+      <button class="btn" type="button" id="syncNow">🔄 지금 동기화</button>
+      <span class="spacer"></span>
+      <button class="btn sm danger" type="button" id="syncDelToken">토큰 삭제</button>
+    </div>
+    <p class="tiny" style="margin:9px 0 0">필요 권한: <b style="color:#334155">Contents: Read and write</b> (acesond/pickle-team-workspace) · 토큰은 이 브라우저(localStorage)에만 남고 화면에 다시 표시하지 않습니다.</p>
+    <div class="row" style="margin-top:9px">
+      <span class="spacer"></span>
+      <button class="btn" type="button" id="syncClose">닫기</button>
     </div>
   </div>
 </div>
@@ -1378,18 +1478,21 @@
   function save(){
     clearTimeout(saveTimer);
     saveTimer = setTimeout(function(){
-      try{
-        localStorage.setItem(STORE_KEY, JSON.stringify({
-          app:"sond-office", version:1, savedAt:new Date().toISOString(),
-          candidates:state.candidates, agenda:state.agenda, memo:state.memo
-        }));
-        var el = document.getElementById("saveState");
-        if(el) el.textContent = "방금 저장됨";
-      }catch(e){
-        var el2 = document.getElementById("saveState");
-        if(el2) el2.textContent = "저장 실패(용량 초과)";
-      }
+      var ok = saveOfficeRaw();
+      var el = document.getElementById("saveState");
+      if(el) el.textContent = ok ? "방금 저장됨" : "저장 실패(용량 초과)";
+      if(ok) syncOnChange("office");
     }, 180);
+  }
+  /* 동기화가 원격 상태를 내려놓을 때처럼, 올리지 않고 저장만 하는 경로 */
+  function saveOfficeRaw(){
+    try{
+      localStorage.setItem(STORE_KEY, JSON.stringify({
+        app:"sond-office", version:1, savedAt:new Date().toISOString(),
+        candidates:state.candidates, agenda:state.agenda, memo:state.memo
+      }));
+      return true;
+    }catch(e){ return false; }
   }
 
   /* ---------- dom helpers ---------- */
@@ -2030,6 +2133,10 @@
     }catch(e){ /* ignore broken store */ }
   }
   function saveKeyStore(){
+    saveKeyStoreRaw();
+    syncOnChange("keys");
+  }
+  function saveKeyStoreRaw(){
     try{
       var out = {};
       AIS.forEach(function(a){
@@ -2320,6 +2427,10 @@
   }
 
   function persistRooms(){
+    persistRoomsRaw();
+    syncOnChange("rooms");
+  }
+  function persistRoomsRaw(){
     try{
       /* 회의방은 최대 10개, 오래 건드리지 않은 방부터 정리(활성 방은 유지) */
       if(rooms.rooms.length > 10){
@@ -2579,6 +2690,7 @@
     var snapRooms = rooms.rooms.slice(), snapActive = rooms.activeRoomId;
     var wasActive = id === rooms.activeRoomId;
     rooms.rooms = rooms.rooms.filter(function(r){ return r.id !== id; });
+    syncTombRoom(id, true);                       /* 다른 기기에서도 지운 방이 되살아나지 않게 */
     if(wasActive){
       var next = rooms.rooms[Math.min(idx, rooms.rooms.length - 1)];
       rooms.activeRoomId = next.id;
@@ -2588,6 +2700,7 @@
     persistRooms(); renderRoomBar();
     toast("🗂 회의방을 지웠습니다: " + roomLabel(victim), { actionLabel:"되돌리기", duration:6000, onAction:function(){
       rooms.rooms = snapRooms; rooms.activeRoomId = snapActive;
+      syncTombRoom(id, false);                    /* 되돌렸으니 삭제 표시도 함께 되돌린다 */
       hydrateActive(); persistRooms(); renderRoomBar();
       renderChat(); renderMeetStats(); syncButtons();
     } });
@@ -2632,6 +2745,7 @@
     var snap = meet.msgs.slice(), snapAgenda = meet.agenda;
     var attachSnap = (m.kind === "user" && m.files && m.files.length && m.run) ? attachStore[attKey(m.run)] : null;
     meet.msgs = meet.msgs.filter(function(x){ return x !== m; });
+    syncTombMsg(m.id, rooms.activeRoomId, true);  /* 다른 기기에서도 지운 말풍선이 되살아나지 않게 */
     if(m.kind === "user"){
       /* 지운 질문이 마지막 안건이면 남은 마지막 질문으로 안건을 되돌린다(안건이 계속 전달되는 것 방지) */
       var lastUser = null;
@@ -2651,6 +2765,7 @@
         meet.agenda = snapAgenda;
         if($("agendaIn")) $("agendaIn").value = meet.agenda;
         if(attachSnap) attachStore[attKey(m.run)] = attachSnap;
+        syncTombMsg(m.id, rooms.activeRoomId, false);   /* 되돌렸으니 삭제 표시도 되돌린다 */
         saveMeet(); renderChat(); renderMeetStats(); syncButtons();
       } });
   }
@@ -4189,6 +4304,744 @@
     });
   });
 
+  /* =========================================================
+     🔄 PC ↔ 모바일 자동 동기화
+     저장 위치는 비공개 저장소 acesond/pickle-team-workspace 의
+     shared/sond-office-sync.json 한 곳뿐이다.
+     - 호출 대상은 아래 고정 경로뿐이며, 공개 저장소(acesond/Sond-office)에는 아무것도 쓰지 않는다.
+     - 토큰이 없거나 권한이 없으면 지금까지처럼 localStorage 로컬 모드로 그대로 동작한다.
+     ========================================================= */
+  var SYNC_REPO      = "acesond/pickle-team-workspace";
+  var SYNC_BRANCH    = "main";
+  var SYNC_PATH      = "shared/sond-office-sync.json";
+  var SYNC_CONTENT   = "https://api.github.com/repos/" + SYNC_REPO + "/contents/" + SYNC_PATH;
+  var SYNC_REPO_API  = "https://api.github.com/repos/" + SYNC_REPO;
+  var SYNC_FILE_PAGE = "https://github.com/" + SYNC_REPO + "/blob/" + SYNC_BRANCH + "/" + SYNC_PATH;
+  var SYNC_META_KEY  = "sond-office-sync-meta-v1";
+  var SYNC_OPT_KEY   = "sond-office-sync-options-v1";
+  /* team.html 은 pickle_team_gh_token 을 쓴다 — 두 키를 함께 읽고 함께 저장한다 */
+  var SYNC_TOK_KEYS  = ["pickle_team_github_token_v1", "pickle_team_gh_token"];
+  var SYNC_PULL_MS   = 15000;
+  var SYNC_PUSH_MS   = 1200;
+  var SYNC_TTL_MS    = 90 * 24 * 60 * 60 * 1000;   /* 삭제 표시(tombstone) 보관 기간 */
+  var SYNC_MAX_MSGS  = 80;                         /* 방당 보관 말풍선 수(앱과 동일) */
+
+  var sync = {
+    token:"", status:"off", denied:false, errMsg:"",
+    sha:"", lastAt:0, lastPullAt:0, lastPushAt:0,
+    pulling:false, pushBusy:false, pushLater:false, applying:false,
+    writerId:"", officeAt:0, keysAt:0, keysOn:true, firstApplyDone:false,
+    tomb:{ rooms:{}, msgs:{} },
+    remoteDoc:null, pushedSig:"",
+    timer:null, pushTimer:null, statusTimer:null
+  };
+
+  /* ---------- UTF-8 ↔ base64 (한글이 깨지지 않게 바이트 단위로 변환) ---------- */
+  function syncB64Enc(str){
+    var bytes = new TextEncoder().encode(String(str));
+    var bin = "", CH = 0x8000;
+    for (var i = 0; i < bytes.length; i += CH){
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+    }
+    return btoa(bin);
+  }
+  function syncB64Dec(b64){
+    var bin = atob(String(b64 || "").replace(/\s+/g, ""));
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder("utf-8").decode(bytes);
+  }
+
+  function syncHeaders(json){
+    var h = { "Accept":"application/vnd.github+json", "X-GitHub-Api-Version":"2022-11-28" };
+    if (sync.token) h["Authorization"] = "Bearer " + sync.token;
+    if (json) h["Content-Type"] = "application/json";
+    return h;
+  }
+
+  /* ---------- 토큰 ---------- */
+  function syncReadToken(){
+    for (var i = 0; i < SYNC_TOK_KEYS.length; i++){
+      try{ var v = String(localStorage.getItem(SYNC_TOK_KEYS[i]) || "").trim(); if (v) return v; }catch(e){}
+    }
+    return "";
+  }
+  function syncStoreToken(v){
+    for (var i = 0; i < SYNC_TOK_KEYS.length; i++){ try{ localStorage.setItem(SYNC_TOK_KEYS[i], v); }catch(e){} }
+  }
+  function syncDropToken(){
+    for (var i = 0; i < SYNC_TOK_KEYS.length; i++){ try{ localStorage.removeItem(SYNC_TOK_KEYS[i]); }catch(e){} }
+  }
+
+  /* ---------- 로컬 기억(마지막 sha·삭제 표시·수정 시각) ---------- */
+  function syncLoadMeta(){
+    var d = null;
+    try{ d = JSON.parse(localStorage.getItem(SYNC_META_KEY) || "null"); }catch(e){ d = null; }
+    if (d && typeof d === "object"){
+      sync.writerId = (typeof d.writerId === "string" && d.writerId) ? d.writerId : "";
+      sync.sha = (typeof d.sha === "string") ? d.sha : "";
+      sync.lastAt = Number(d.lastAt) || 0;
+      sync.officeAt = Number(d.officeAt) || 0;
+      sync.keysAt = Number(d.keysAt) || 0;
+      if (d.tombstones && typeof d.tombstones === "object"){
+        sync.tomb.rooms = (d.tombstones.rooms && typeof d.tombstones.rooms === "object") ? d.tombstones.rooms : {};
+        sync.tomb.msgs  = (d.tombstones.msgs && typeof d.tombstones.msgs === "object") ? d.tombstones.msgs : {};
+      }
+    }
+    if (!sync.writerId) sync.writerId = "w" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    var o = null;
+    try{ o = JSON.parse(localStorage.getItem(SYNC_OPT_KEY) || "null"); }catch(e){ o = null; }
+    sync.keysOn = !(o && typeof o === "object" && o.keysOn === false);
+  }
+  function syncSaveMeta(){
+    try{
+      localStorage.setItem(SYNC_META_KEY, JSON.stringify({
+        writerId: sync.writerId, sha: sync.sha, lastAt: sync.lastAt,
+        officeAt: sync.officeAt, keysAt: sync.keysAt, tombstones: sync.tomb
+      }));
+    }catch(e){}
+  }
+  function syncSaveOpts(){
+    try{ localStorage.setItem(SYNC_OPT_KEY, JSON.stringify({ keysOn: sync.keysOn })); }catch(e){}
+  }
+
+  /* ---------- 삭제 표시(tombstone) : 지운 방·말풍선이 다른 기기에서 되살아나지 않게 ---------- */
+  function syncTombRoom(id, on){
+    if (!id) return;
+    if (on === false) delete sync.tomb.rooms[id];
+    else sync.tomb.rooms[id] = Date.now();
+    syncSaveMeta();
+  }
+  function syncTombMsg(id, roomId, on){
+    if (!id) return;
+    if (on === false) delete sync.tomb.msgs[id];
+    else sync.tomb.msgs[id] = { room: roomId || "", ts: Date.now() };
+    syncSaveMeta();
+  }
+  function syncTombPrune(){
+    var now = Date.now();
+    Object.keys(sync.tomb.rooms || {}).forEach(function(k){
+      if (now - (Number(sync.tomb.rooms[k]) || 0) > SYNC_TTL_MS) delete sync.tomb.rooms[k];
+    });
+    Object.keys(sync.tomb.msgs || {}).forEach(function(k){
+      var v = sync.tomb.msgs[k];
+      if (now - ((v && v.ts) || 0) > SYNC_TTL_MS) delete sync.tomb.msgs[k];
+    });
+  }
+
+  /* ---------- 스키마 { version:1, updatedAt, rooms, activeRoomId, apiKeys? } ---------- */
+  function syncMsgOut(m){
+    if (!m || typeof m !== "object") return null;
+    var o = { id: m.id || "", kind: m.kind || "", text: String(m.text == null ? "" : m.text) };
+    if (m.who) o.who = m.who;
+    if (m.model) o.model = m.model;
+    if (typeof m.round === "number") o.round = m.round;
+    if (typeof m.run === "number") o.run = m.run;
+    if (typeof m.at === "number") o.at = m.at;
+    if (m.title) o.title = m.title;
+    if (m.head) o.head = m.head;
+    if (Array.isArray(m.items)) o.items = m.items.slice(0, 20);
+    if (m.copyText) o.copyText = m.copyText;
+    if (m.approval) o.approval = m.approval;
+    if (typeof m.approvedAt === "number") o.approvedAt = m.approvedAt;
+    if (m.note) o.note = m.note;
+    if (typeof m.srcSeq === "number") o.srcSeq = m.srcSeq;
+    if (m.srcRoom) o.srcRoom = m.srcRoom;
+    if (m.ghIssue && typeof m.ghIssue.number === "number"){
+      o.ghIssue = { number:m.ghIssue.number, url:String(m.ghIssue.url || ""), at:Number(m.ghIssue.at) || 0 };
+    }
+    if (m.files && m.files.length){
+      o.files = m.files.map(function(f){
+        var x = { name:String(f.name || ""), kind:String(f.kind || ""), size:Number(f.size) || 0 };
+        if (f.mime) x.mime = f.mime;
+        if (f.chars) x.chars = f.chars;
+        if (f.truncated) x.truncated = true;
+        return x;
+      });
+    }
+    return o;
+  }
+  function syncRoomOut(r){
+    return {
+      id: r.id, seq: Number(r.seq) || 0, title: r.title || "",
+      createdAt: Number(r.createdAt) || 0, updatedAt: Number(r.updatedAt) || 0,
+      msgs: (r.msgs || []).map(syncMsgOut).filter(Boolean),
+      round: Number(r.round) || 0, run: Number(r.run) || 0,
+      agenda: r.agenda || "", lastAttachmentsSummary: r.lastAttachmentsSummary || "",
+      mergedFrom: Array.isArray(r.mergedFrom) ? r.mergedFrom : null
+    };
+  }
+  function syncKeysOut(){
+    var out = {};
+    AIS.forEach(function(a){
+      out[a.id] = { key: keyStore[a.id].key, model: keyStore[a.id].model, join: joinStore[a.id] !== false };
+    });
+    return out;
+  }
+  function syncDocOut(){
+    var doc = {
+      version: 1, updatedAt: Date.now(), writerId: sync.writerId,
+      seq: Number(rooms.seq) || 0, activeRoomId: rooms.activeRoomId || "",
+      rooms: rooms.rooms.map(syncRoomOut),
+      tombstones: { rooms: sync.tomb.rooms, msgs: sync.tomb.msgs },
+      officeAt: sync.officeAt || 0,
+      office: { candidates: state.candidates, agenda: state.agenda, memo: state.memo }
+    };
+    /* 이미 들어 있던 기도 처음 올릴 때도 상대 기기가 받도록 0 이 아닌 값으로 보낸다 */
+    if (sync.keysOn){ doc.apiKeysAt = sync.keysAt || 1; doc.apiKeys = syncKeysOut(); }
+    return doc;
+  }
+  function syncSig(doc){
+    if (!doc) return "";
+    return JSON.stringify({
+      rooms: doc.rooms || [], tombstones: doc.tombstones || {},
+      office: doc.office || null, officeAt: Number(doc.officeAt) || 0,
+      apiKeys: doc.apiKeys || null, apiKeysAt: Number(doc.apiKeysAt) || 0,
+      seq: Number(doc.seq) || 0
+    });
+  }
+
+  /* ---------- 병합: 방 ID · 메시지 ID/시각 기준 union merge ---------- */
+  function syncMsgKey(m){
+    if (m && m.id) return m.id;
+    return "auto:" + ((m && m.kind) || "") + ":" + ((m && Number(m.at)) || 0) + ":" +
+      String((m && m.text) || "").slice(0, 24);
+  }
+  function syncMergeMsgs(a, b, tombMsgs){
+    var by = {}, order = [];
+    function add(m){
+      if (!m || typeof m.text !== "string") return;
+      if (m.kind === "err" && !m.who) return;
+      var mm = syncMsgOut(m);
+      mm.id = syncMsgKey(m);
+      if (tombMsgs && tombMsgs[mm.id]) return;
+      if (!by[mm.id]){ by[mm.id] = { m: mm, i: order.length }; order.push(mm.id); return; }
+      var cur = by[mm.id].m;
+      var tn = Number(mm.at) || 0, tc = Number(cur.at) || 0;
+      var win = (tn > tc) ? mm : cur;
+      var oth = (win === mm) ? cur : mm;
+      if (!win.approval && oth.approval){ win.approval = oth.approval; win.approvedAt = oth.approvedAt; }
+      if (!win.note && oth.note) win.note = oth.note;
+      if (!win.ghIssue && oth.ghIssue) win.ghIssue = oth.ghIssue;
+      if (!win.files && oth.files) win.files = oth.files;
+      by[mm.id].m = win;
+    }
+    (a || []).forEach(add);
+    (b || []).forEach(add);
+    order.sort(function(x, y){
+      var A = by[x].m, B = by[y].m;
+      var ka = [Number(A.run) || 0, Number(A.at) || 0, Number(A.round) || 0];
+      var kb = [Number(B.run) || 0, Number(B.at) || 0, Number(B.round) || 0];
+      for (var i = 0; i < 3; i++){ if (ka[i] !== kb[i]) return ka[i] - kb[i]; }
+      return by[x].i - by[y].i;
+    });
+    var out = order.map(function(k){ return by[k].m; });
+    if (out.length > SYNC_MAX_MSGS) out = out.slice(-SYNC_MAX_MSGS);
+    return out;
+  }
+  function syncJoinRoom(A, B, tomb){
+    var newer = ((Number(B.updatedAt) || 0) > (Number(A.updatedAt) || 0)) ? B : A;
+    var out = {};
+    Object.keys(newer).forEach(function(k){ out[k] = newer[k]; });
+    out.id = A.id;
+    out.createdAt = Math.min(Number(A.createdAt) || 0, Number(B.createdAt) || 0) || Number(newer.createdAt) || Date.now();
+    out.updatedAt = Math.max(Number(A.updatedAt) || 0, Number(B.updatedAt) || 0);
+    out.seq = Math.max(Number(A.seq) || 0, Number(B.seq) || 0) || 1;
+    out.msgs = syncMergeMsgs(A.msgs, B.msgs, tomb && tomb.msgs);
+    if (!out.title) out.title = roomTitleText(out);
+    out.lastAttachmentsSummary = attachSummaryOf(out);
+    if (!out.mergedFrom) out.mergedFrom = null;
+    return out;
+  }
+  function syncMergeRooms(listA, listB, tomb){
+    var by = {}, order = [];
+    function put(r, remote){
+      if (!r || !r.id) return;
+      if (!by[r.id]){ by[r.id] = { a:null, b:null }; order.push(r.id); }
+      if (remote) by[r.id].b = r; else by[r.id].a = r;
+    }
+    (listA || []).forEach(function(r){ put(r, false); });
+    (listB || []).forEach(function(r){ put(r, true); });
+    var out = [];
+    order.forEach(function(id){
+      if (tomb && tomb.rooms && tomb.rooms[id]) return;      /* 지운 방은 되살리지 않는다 */
+      var A = by[id].a, B = by[id].b;
+      var r = (!A) ? B : (!B ? A : syncJoinRoom(A, B, tomb));
+      if (!r) return;
+      if (tomb && tomb.msgs && Array.isArray(r.msgs)){
+        r.msgs = r.msgs.filter(function(m){ return !(m.id && tomb.msgs[m.id]); });
+      }
+      out.push(r);
+    });
+    return out;
+  }
+  function syncMergeDocs(A, B){
+    if (!A) return B || null;
+    if (!B) return A;
+    var doc = { version:1, updatedAt:Date.now(), writerId: sync.writerId,
+                seq: Math.max(Number(A.seq) || 0, Number(B.seq) || 0) || 0,
+                activeRoomId: A.activeRoomId || B.activeRoomId || "",
+                rooms: [], tombstones: { rooms:{}, msgs:{} } };
+    ["rooms","msgs"].forEach(function(k){
+      var dst = doc.tombstones[k];
+      [ (A.tombstones || {})[k] || {}, (B.tombstones || {})[k] || {} ].forEach(function(src){
+        Object.keys(src).forEach(function(id){
+          var v = src[id];
+          if (k === "rooms"){
+            var ts = Number(v) || 0;
+            if (!dst[id] || ts > dst[id]) dst[id] = ts;
+          } else {
+            var o = (v && typeof v === "object") ? v : { ts:Number(v) || 0 };
+            var cur = dst[id];
+            var t = Number(o.ts) || 0;
+            if (!cur || t > cur.ts) dst[id] = { room: o.room || (cur && cur.room) || "", ts: t };
+          }
+        });
+      });
+    });
+    var tomb = doc.tombstones, by = {}, order = [];
+    function put(r, remote){
+      if (!r || !r.id) return;
+      if (!by[r.id]){ by[r.id] = { a:null, b:null }; order.push(r.id); }
+      if (remote) by[r.id].b = r; else by[r.id].a = r;
+    }
+    (A.rooms || []).forEach(function(r){ put(r, false); });
+    (B.rooms || []).forEach(function(r){ put(r, true); });
+    order.forEach(function(id){
+      if (tomb.rooms[id]) return;
+      var X = by[id].a, Y = by[id].b;
+      var r = (!X) ? Y : (!Y ? X : syncJoinRoom(X, Y, tomb));
+      if (!r) return;
+      if (Array.isArray(r.msgs)) r.msgs = r.msgs.filter(function(m){ return !(m.id && tomb.msgs[m.id]); });
+      doc.rooms.push(r);
+    });
+    var oA = Number(A.officeAt) || 0, oB = Number(B.officeAt) || 0;
+    doc.officeAt = Math.max(oA, oB);
+    doc.office = (oA >= oB) ? (A.office || B.office || null) : (B.office || A.office || null);
+    var kA = Number(A.apiKeysAt) || 0, kB = Number(B.apiKeysAt) || 0;
+    if (A.apiKeys || B.apiKeys){
+      doc.apiKeysAt = Math.max(kA, kB);
+      doc.apiKeys = (kA >= kB) ? (A.apiKeys || B.apiKeys) : (B.apiKeys || A.apiKeys);
+    }
+    return doc;
+  }
+
+  /* 아직 아무 내용도 없는 기본 회의방(앱이 처음 만든 방)인지 */
+  function syncIsBlankRoom(r){
+    return !!r && (!r.msgs || r.msgs.length === 0) && !String(r.agenda || "").trim() &&
+      !String(r.title || "").trim() &&
+      ((Number(r.updatedAt) || 0) - (Number(r.createdAt) || 0)) < 120000;
+  }
+
+  /* ---------- 원격 병합 결과를 화면·localStorage 에 반영 ---------- */
+  function syncApplyDoc(doc){
+    if (!doc || typeof doc !== "object") return false;
+    if (meet.running) return false;          /* 회의 중에는 화면을 건드리지 않는다 */
+    sync.applying = true;
+    var changed = false;
+    try{
+      /* 1) 삭제 표시 합치기 */
+      var rt = doc.tombstones || {};
+      ["rooms","msgs"].forEach(function(k){
+        var src = rt[k] || {}, dst = sync.tomb[k] || (sync.tomb[k] = {});
+        Object.keys(src).forEach(function(id){
+          var v = src[id];
+          if (k === "rooms"){
+            var ts = Number(v) || 0;
+            if (!dst[id] || ts > dst[id]) dst[id] = ts;
+          } else {
+            var o = (v && typeof v === "object") ? v : { ts:Number(v) || 0 };
+            var cur = dst[id];
+            var t = Number(o.ts) || 0;
+            if (!cur || t > (Number(cur) || 0) || t > (cur.ts || 0)) dst[id] = { room: o.room || (cur && cur.room) || "", ts: t };
+          }
+        });
+      });
+
+      /* 2) 회의방 */
+      var incoming = (Array.isArray(doc.rooms) ? doc.rooms : []).map(function(r, i){ return normRoom(r, i); }).filter(Boolean);
+      var before = syncSig({ rooms: rooms.rooms.map(syncRoomOut) });
+      /* 처음 동기화에서 이 기기가 방금 만든 빈 기본 방은 버리고 상대 기기 내용을 그대로 연다 */
+      var dropBlank = "";
+      if (!sync.firstApplyDone && incoming.length && rooms.rooms.length === 1 && syncIsBlankRoom(rooms.rooms[0])){
+        dropBlank = rooms.rooms[0].id;
+      }
+      var localList = dropBlank ? rooms.rooms.filter(function(r){ return r.id !== dropBlank; }) : rooms.rooms;
+      var merged = syncMergeRooms(localList, incoming, sync.tomb);
+      if (!merged.length) merged = localList.length ? localList : rooms.rooms;
+      var ids = merged.map(function(r){ return r.id; });
+      var nextActive = rooms.activeRoomId;
+      if (incoming.length) sync.firstApplyDone = true;
+      if (ids.indexOf(nextActive) < 0){
+        nextActive = (doc.activeRoomId && ids.indexOf(doc.activeRoomId) >= 0) ? doc.activeRoomId : (ids[0] || "");
+      }
+      if (syncSig({ rooms: merged.map(syncRoomOut) }) !== before || nextActive !== rooms.activeRoomId){
+        var typing = (document.activeElement === $("agendaIn"));
+        var typingVal = typing ? $("agendaIn").value : "";
+        rooms.rooms = merged;
+        rooms.activeRoomId = nextActive;
+        var mx = Number(rooms.seq) || 0;
+        merged.forEach(function(r){ if ((Number(r.seq) || 0) > mx) mx = Number(r.seq) || 0; });
+        if (Number(doc.seq) > mx) mx = Number(doc.seq);
+        rooms.seq = mx || 1;
+        persistRoomsRaw();
+        var active = activeRoom();
+        if (active){
+          meet.msgs = active.msgs;
+          meet.round = active.round || 0;
+          meet.run = active.run || 0;
+          meet.agenda = active.agenda || "";
+          meet.typing = null;
+          if ($("agendaIn")){
+            if (typing && typingVal){ meet.agenda = typingVal; $("agendaIn").value = typingVal; }
+            else $("agendaIn").value = meet.agenda;
+          }
+          renderRoomBar(); renderChat(); renderMeetStats(); syncButtons();
+        }
+        changed = true;
+      }
+
+      /* 3) 대표실(후보·안건·메모) */
+      if (doc.office && typeof doc.office === "object"){
+        var oAt = Number(doc.officeAt || doc.updatedAt || 0);
+        if (oAt > (Number(sync.officeAt) || 0)){
+          state.candidates = Array.isArray(doc.office.candidates) ? doc.office.candidates : state.candidates;
+          state.agenda = Array.isArray(doc.office.agenda) ? doc.office.agenda : state.agenda;
+          state.memo = typeof doc.office.memo === "string" ? doc.office.memo : state.memo;
+          sync.officeAt = oAt;
+          saveOfficeRaw();
+          renderAll();
+          if ($("memo") && document.activeElement !== $("memo")) $("memo").value = state.memo;
+          try{ memoStat(); }catch(e){}
+          changed = true;
+        }
+      }
+
+      /* 4) API 키(선택) */
+      if (sync.keysOn && doc.apiKeys && typeof doc.apiKeys === "object"){
+        var kAt = Number(doc.apiKeysAt) || 0;
+        if (kAt > (Number(sync.keysAt) || 0)){
+          var any = false;
+          AIS.forEach(function(a){
+            var r = doc.apiKeys[a.id];
+            if (!r) return;
+            var k = (typeof r.key === "string") ? cleanKey(r.key) : "";
+            if (k && k !== keyStore[a.id].key){ keyStore[a.id].key = k; any = true; }
+            if (typeof r.model === "string" && a.models.some(function(m){ return m.v === r.model; }) && keyStore[a.id].model !== r.model){
+              keyStore[a.id].model = r.model; any = true;
+            }
+            var j = r.join === false ? false : true;
+            if ((joinStore[a.id] !== false) !== j){ joinStore[a.id] = j; any = true; }
+          });
+          sync.keysAt = kAt;
+          if (any){
+            saveKeyStoreRaw();
+            renderKeyPanel(); renderKeySummary(); renderMeetWho();
+            if (typeof renderCostHints === "function") renderCostHints();
+            changed = true;
+          }
+        }
+      }
+
+      syncTombPrune();
+      syncSaveMeta();
+    }catch(e){ /* 병합 실패는 동기화만 건너뛰고 앱은 그대로 쓴다 */ }
+    sync.applying = false;
+    return changed;
+  }
+
+  /* ---------- GitHub Contents API ---------- */
+  async function syncFetchRemote(){
+    try{
+      var res = await fetch(SYNC_CONTENT + "?ref=" + SYNC_BRANCH + "&nocache=" + Date.now(),
+                            { headers: syncHeaders(), cache: "no-store" });
+      var txt = await res.text();
+      var data = null;
+      try{ data = txt ? JSON.parse(txt) : null; }catch(e){ data = null; }
+      if (res.status === 200 && data && typeof data.content === "string"){
+        var doc = null;
+        try{ doc = JSON.parse(syncB64Dec(data.content)); }catch(e){ doc = null; }
+        return { ok:true, doc:doc, sha:data.sha || "" };
+      }
+      return { ok:false, status:res.status, data:data };
+    }catch(e){ return { ok:false, status:0, err:e }; }
+  }
+  async function syncProbeRepo(){
+    try{
+      var res = await fetch(SYNC_REPO_API, { headers: syncHeaders(), cache:"no-store" });
+      return res.status === 200;
+    }catch(e){ return false; }
+  }
+
+  /* ---------- 내려받기(열 때·화면 복귀·15초·🔄) ---------- */
+  async function syncPull(reason){
+    if (!sync.token){ syncSetStatus("off"); syncRender(); return false; }
+    if (sync.pulling) return false;
+    if (meet.running) return false;               /* 회의 중에는 받아서 덮어쓰지 않는다 */
+    sync.pulling = true;
+    try{
+      var r = await syncFetchRemote();
+      if (r.ok && r.doc){
+        sync.denied = false; sync.errMsg = "";
+        sync.sha = r.sha || sync.sha;
+        sync.remoteDoc = r.doc;
+        var applied = syncApplyDoc(r.doc);
+        sync.lastPullAt = sync.lastAt = Date.now();
+        syncSetStatus("ok"); syncSaveMeta(); syncRender();
+        /* 병합 결과가 원격과 다르면(이 기기에만 있는 내용) 올린다 */
+        var localSig = syncSig(syncMergeDocs(syncDocOut(), r.doc) || syncDocOut());
+        if (applied || localSig !== syncSig(r.doc)) syncSchedulePush();
+        return applied;
+      }
+      if (r.ok && !r.doc){
+        sync.errMsg = "원격 파일을 읽지 못했습니다(JSON 형식 확인)";
+        syncSetStatus("err"); syncRender(); return false;
+      }
+      if (r.status === 404){
+        /* 파일이 없는 것인지, 저장소에 접근하지 못하는 것인지 확인한다 */
+        var accessible = await syncProbeRepo();
+        if (!accessible){
+          sync.denied = true;
+          sync.errMsg = "토큰에 acesond/pickle-team-workspace · Contents: Read and write 권한이 필요합니다";
+          syncSetStatus("denied"); syncRender(); return false;
+        }
+        sync.denied = false; sync.sha = "";
+        sync.lastPullAt = sync.lastAt = Date.now();
+        syncSetStatus("ok"); syncSaveMeta(); syncRender();
+        await syncPush(true);
+        return true;
+      }
+      if (r.status === 401 || r.status === 403){
+        sync.denied = true;
+        sync.errMsg = r.status === 401 ? "토큰이 만료되었거나 올바르지 않습니다" : "토큰 권한이 부족합니다(Contents: Read and write)";
+        syncSetStatus("denied"); syncRender(); return false;
+      }
+      sync.errMsg = "HTTP " + (r.status || 0) + ((r.data && r.data.message) ? " · " + r.data.message : "");
+      syncSetStatus("err"); syncRender(); return false;
+    }catch(e){
+      sync.errMsg = "네트워크 오류로 동기화하지 못했습니다";
+      syncSetStatus("err"); syncRender(); return false;
+    }finally{
+      sync.pulling = false;
+    }
+  }
+
+  /* ---------- 올리기(변경 1.2초 뒤·🔄) ---------- */
+  async function syncPush(force){
+    if (!sync.token){ syncSetStatus("off"); syncRender(); return false; }
+    if (sync.pushBusy){ sync.pushLater = true; return false; }
+    sync.pushBusy = true; sync.pushLater = false;
+    try{
+      var doc = syncMergeDocs(syncDocOut(), sync.remoteDoc) || syncDocOut();
+      var sig = syncSig(doc);
+      if (!force && sig === sync.pushedSig && sync.sha){ return true; }
+      for (var attempt = 0; attempt < 3; attempt++){
+        var payload = {
+          message: "office-sync: " + new Date().toISOString(),
+          branch: SYNC_BRANCH,
+          content: syncB64Enc(JSON.stringify(doc))
+        };
+        if (sync.sha) payload.sha = sync.sha;
+        var res = await fetch(SYNC_CONTENT, { method:"PUT", headers: syncHeaders(true),
+                                              body: JSON.stringify(payload), cache:"no-store" });
+        var txt = await res.text();
+        var data = null;
+        try{ data = txt ? JSON.parse(txt) : null; }catch(e){ data = null; }
+        if (res.ok && data && data.content){
+          sync.sha = data.content.sha || sync.sha;
+          sync.remoteDoc = doc;
+          sync.pushedSig = sig;
+          sync.lastPushAt = sync.lastAt = Date.now();
+          sync.denied = false; sync.errMsg = "";
+          syncSetStatus("ok"); syncSaveMeta(); syncRender();
+          if (!meet.running) syncApplyDoc(doc);      /* 병합으로 들어온 상대 기기 내용을 화면에 반영 */
+          return true;
+        }
+        if (res.status === 409 || res.status === 422){
+          /* SHA 충돌 — 최신 파일을 다시 받아 병합한 뒤 재시도 */
+          var rr = await syncFetchRemote();
+          if (rr.ok){
+            sync.sha = rr.sha || "";
+            if (rr.doc){ sync.remoteDoc = rr.doc; doc = syncMergeDocs(doc, rr.doc) || doc; sig = syncSig(doc); }
+            continue;
+          }
+        }
+        if (res.status === 401 || res.status === 403){
+          sync.denied = true;
+          sync.errMsg = "토큰 권한이 부족합니다(Contents: Read and write 필요)";
+          syncSetStatus("denied"); syncRender(); return false;
+        }
+        if (res.status === 404){
+          sync.denied = true;
+          sync.errMsg = "저장소에 쓸 수 없습니다 — 토큰 권한(acesond/pickle-team-workspace · Contents: Read and write)을 확인하세요";
+          syncSetStatus("denied"); syncRender(); return false;
+        }
+        sync.errMsg = "HTTP " + res.status + ((data && data.message) ? " · " + data.message : "");
+        syncSetStatus("err"); syncRender(); return false;
+      }
+      sync.errMsg = "저장 충돌이 계속되어 올리지 못했습니다";
+      syncSetStatus("err"); syncRender();
+      return false;
+    }catch(e){
+      sync.errMsg = "네트워크 오류로 올리지 못했습니다";
+      syncSetStatus("err"); syncRender();
+      return false;
+    }finally{
+      sync.pushBusy = false;
+      if (sync.pushLater){ sync.pushLater = false; syncSchedulePush(); }
+    }
+  }
+
+  function syncSchedulePush(){
+    if (!sync.token) return;
+    if (sync.pushTimer) clearTimeout(sync.pushTimer);
+    sync.pushTimer = setTimeout(function(){ sync.pushTimer = null; syncPush(); }, SYNC_PUSH_MS);
+  }
+  /* 상태가 바뀔 때마다 save·persistRooms·saveKeyStore 가 부른다 */
+  function syncOnChange(kind){
+    if (kind === "office") sync.officeAt = Date.now();
+    if (kind === "keys") sync.keysAt = Date.now();
+    if (kind === "office" || kind === "keys") syncSaveMeta();
+    if (sync.applying) return;
+    syncSchedulePush();
+  }
+
+  /* ---------- 상태 표시 ---------- */
+  function syncAgo(ts){
+    var d = Date.now() - (Number(ts) || 0);
+    if (d < 0) d = 0;
+    if (d < 45000) return "방금 전";
+    if (d < 3600000) return Math.floor(d / 60000) + "분 전";
+    if (d < 86400000) return Math.floor(d / 3600000) + "시간 전";
+    return Math.floor(d / 86400000) + "일 전";
+  }
+  function syncState(){
+    if (!sync.token) return { cls:"off", title:"⚪ 미연결 · 이 기기에만 저장",
+      sub:"토큰을 넣으면 PC·모바일이 자동으로 같은 내용이 됩니다", short:"미연결" };
+    if (sync.denied) return { cls:"denied", title:"🔴 권한 부족",
+      sub: sync.errMsg || "토큰에 Contents: Read and write 권한이 필요합니다", short:"권한 부족" };
+    if (sync.errMsg) return { cls:"denied", title:"🔴 동기화 오류", sub: sync.errMsg, short:"오류" };
+    if (!sync.lastAt) return { cls:"waiting", title:"🟡 연결 확인 중…",
+      sub:"GitHub에 문의하는 중입니다", short:"확인 중" };
+    return { cls:"ok", title:"🟢 동기화됨 · " + syncAgo(sync.lastAt),
+      sub:"PC·모바일이 같은 내용입니다 · 마지막 " + new Date(sync.lastAt).toLocaleTimeString("ko-KR"), short:"동기화됨" };
+  }
+  function syncSetStatus(kind){
+    sync.status = kind || "off";
+  }
+  function syncRender(){
+    var s = syncState();
+    var btn = $("syncBtn");
+    if (btn){ btn.className = "syncbtn " + s.cls; btn.title = s.title + " — " + s.sub; }
+    if ($("syncBtnTxt")) $("syncBtnTxt").textContent = s.short;
+    if ($("syncCard")) $("syncCard").className = "synccard " + s.cls;
+    if ($("scTitle")) $("scTitle").textContent = s.title;
+    if ($("scSub")) $("scSub").textContent = s.sub;
+    if ($("syncStateBox")) $("syncStateBox").className = "syncbox-state " + s.cls;
+    if ($("syncStateTitle")) $("syncStateTitle").textContent = s.title;
+    if ($("syncStateSub")) $("syncStateSub").textContent = s.sub;
+    var inp = $("syncToken");
+    if (inp && document.activeElement !== inp) inp.value = "";   /* 토큰은 화면에 다시 그리지 않는다 */
+    if ($("syncTokenHint")){
+      $("syncTokenHint").textContent = sync.token
+        ? "저장된 토큰을 함께 씁니다 (끝 4자 " + String(sync.token).slice(-4) + "). team.html과 같은 토큰입니다."
+        : "team.html에 넣은 토큰이 있으면 자동으로 함께 씁니다. 없으면 GitHub 토큰을 붙여넣으세요 (Contents: Read and write).";
+    }
+    if ($("syncKeysOn")) $("syncKeysOn").checked = !!sync.keysOn;
+  }
+
+  /* ---------- 설정 창 ---------- */
+  function syncOpen(){
+    syncRender();
+    $("syncModal").hidden = false;
+    setTimeout(function(){ try{ if (!sync.token) $("syncToken").focus(); }catch(e){} }, 80);
+  }
+  function syncClose(){ $("syncModal").hidden = true; }
+  function syncSaveTokenFromUI(){
+    var v = String(($("syncToken") && $("syncToken").value) || "").trim();
+    if (!v){
+      if (!sync.token){ toast("GitHub 토큰을 붙여넣어 주세요 (Contents: Read and write)", { error:true }); return; }
+      toast("이미 저장된 토큰을 그대로 씁니다"); syncPull("save"); return;
+    }
+    if (!/^(gh[pous]_|github_pat_)/.test(v)){
+      toast("GitHub 토큰 형식이 아닙니다 (ghp_ · github_pat_ 로 시작)", { error:true });
+      return;
+    }
+    syncStoreToken(v);
+    sync.token = v;
+    sync.denied = false; sync.errMsg = ""; sync.lastAt = 0;
+    sync.sha = ""; sync.remoteDoc = null; sync.pushedSig = "";
+    syncSetStatus("waiting");
+    syncRender(); syncSaveMeta();
+    syncStartTimers();
+    toast("🔑 동기화 토큰을 저장했습니다 — 확인 중…", { duration:2600 });
+    syncPull("token");
+  }
+  function syncDeleteTokenFromUI(){
+    syncDropToken();
+    sync.token = "";
+    sync.sha = ""; sync.remoteDoc = null; sync.pushedSig = ""; sync.denied = false; sync.errMsg = "";
+    if (sync.pushTimer){ clearTimeout(sync.pushTimer); sync.pushTimer = null; }
+    syncSetStatus("off"); syncRender(); syncSaveMeta();
+    toast("토큰을 지웠습니다 — 이제 이 기기 브라우저에만 저장됩니다", { duration:3000 });
+  }
+
+  function syncStartTimers(){
+    if (!sync.token) return;
+    if (!sync.timer){
+      sync.timer = setInterval(function(){ if (!document.hidden) syncPull("tick"); }, SYNC_PULL_MS);
+    }
+  }
+  function syncBoot(){
+    syncLoadMeta();
+    sync.token = syncReadToken();
+    syncTombPrune();
+    syncRender();
+    if (sync.statusTimer) clearInterval(sync.statusTimer);
+    sync.statusTimer = setInterval(function(){ if (!document.hidden) syncRender(); }, 30000);
+
+    var bind = function(id, fn, ev){
+      var n = $(id); if (!n) return;
+      n.addEventListener(ev || "click", fn);
+    };
+    bind("syncBtn", syncOpen);
+    bind("scSetup", syncOpen);
+    bind("scPull", function(){ syncPull("manual"); toast(sync.token ? "🔄 동기화 중…" : "먼저 🔑 동기화 설정에서 토큰을 넣어 주세요"); });
+    bind("syncClose", syncClose);
+    bind("syncModal", function(ev){ if (ev.target === $("syncModal")) syncClose(); });
+    bind("syncSaveToken", syncSaveTokenFromUI);
+    bind("syncDelToken", syncDeleteTokenFromUI);
+    bind("syncNow", function(){ if (!sync.token){ syncSaveTokenFromUI(); return; } syncPull("manual"); toast("🔄 동기화 중…"); });
+    bind("syncKeysOn", function(){
+      sync.keysOn = !!$("syncKeysOn").checked;
+      syncSaveOpts();
+      if (sync.keysOn){ sync.keysAt = Date.now(); syncOnChange("keys"); toast("API 키도 함께 동기화합니다 (비공개 저장소에만 저장)"); }
+      else { syncSchedulePush(); toast("API 키는 이 기기에만 둡니다 — 다음 동기화 때 원격에서 빠집니다", { duration:3000 }); }
+    }, "change");
+    bind("syncToken", function(ev){ if (ev.key === "Enter") syncSaveTokenFromUI(); }, "keydown");
+
+    document.addEventListener("keydown", function(ev){
+      if (ev.key === "Escape" && $("syncModal") && !$("syncModal").hidden) syncClose();
+    });
+    document.addEventListener("visibilitychange", function(){
+      if (document.hidden){
+        /* 화면을 닫기 직전이면 대기 중인 저장을 미루지 않고 바로 올린다 */
+        if (sync.pushTimer){ clearTimeout(sync.pushTimer); sync.pushTimer = null; syncPush(); }
+        return;
+      }
+      syncPull("visible");
+    });
+    window.addEventListener("pagehide", function(){
+      if (sync.pushTimer){ clearTimeout(sync.pushTimer); sync.pushTimer = null; syncPush(); }
+    });
+    window.addEventListener("focus", function(){ syncPull("focus"); });
+    window.addEventListener("online", function(){ syncPull("online"); });
+
+    if (!sync.token) return;
+    syncStartTimers();
+    syncPull("boot");
+  }
+
   /* ================= boot ================= */
   load();
   loadUsage();
@@ -4212,6 +5065,7 @@
   renderChat();
   renderMeetStats();
   syncButtons();
+  syncBoot();
 
   Array.prototype.forEach.call(document.querySelectorAll("[data-goto]"), function(b){
     b.addEventListener("click", function(){ showPane(b.getAttribute("data-goto")); });
@@ -4269,6 +5123,29 @@
     keyState: function(){
       return AIS.map(function(a){ var raw = keyStore[a.id].key;
         return { id:a.id, mask:maskKey(raw), len:keyLen(raw), rawLen:String(raw).length }; });
+    },
+    /* 🔄 동기화 상태(검증용 · 토큰 값은 담지 않는다) */
+    sync: function(){
+      var roomsLite = rooms.rooms.map(function(r){
+        var last = (r.msgs || []).slice(-1)[0] || {};
+        return { id:r.id, seq:r.seq, n:(r.msgs || []).length,
+                 lastText: String(last.text || "").slice(0, 40),
+                 approval: (r.msgs || []).filter(function(m){ return m.kind === "pickle"; })
+                   .map(function(m){ return approvalOf(m); }) };
+      });
+      return { status: syncState().cls, token: !!sync.token, denied: !!sync.denied,
+               error: sync.errMsg || "", sha: sync.sha, lastAt: sync.lastAt,
+               pushing: sync.pushBusy, pulling: sync.pulling,
+               keysOn: !!sync.keysOn, writer: sync.writerId,
+               rooms: rooms.rooms.length, activeRoomId: rooms.activeRoomId, list: roomsLite,
+               office: { candidates: state.candidates.length, agenda: state.agenda.length, memo: String(state.memo || "").length },
+               remoteRooms: (sync.remoteDoc && Array.isArray(sync.remoteDoc.rooms)) ? sync.remoteDoc.rooms.length : -1 };
+    },
+    /* 검증용: 원격 파일에 올라간 내용과 같은 스키마를 그대로 돌려준다(API 키 제외) */
+    syncDoc: function(){
+      var d = syncDocOut();
+      if (d) delete d.apiKeys;
+      return d;
     }
   };
 })();
