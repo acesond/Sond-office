@@ -496,6 +496,7 @@
   .chip.st-todo{background:var(--todo-bg);border-color:#F0DFAF;color:var(--todo)}
   .chip.st-doing{background:var(--doing-bg);border-color:#CBDEFB;color:var(--doing)}
   .chip.st-done{background:var(--done-bg);border-color:#C6EAD7;color:var(--done)}
+  .chip.st-routine{background:#FBF0DA;border-color:#EEDCB4;color:#8A6420}
   .chip-label{background:#F6F3FF;border-color:#E6DEFF;color:#5B34C9}
   .chip-who{background:#F4F2FB;border-color:#E6E2F2;color:#5A5570;font-weight:800}
 
@@ -842,6 +843,8 @@
   .wk-i>b{flex:0 0 auto;font-size:9.8px;font-weight:800;color:var(--violet-ink);background:var(--violet-soft);border-radius:999px;padding:2px 7px;margin-top:1px;white-space:nowrap}
   .wk-i.wk-now>b{color:#0B7A3F;background:#E4F6EC}
   .wk-i.wk-live>b{color:var(--doing);background:var(--doing-bg)}
+  .wk-i.wk-rout>b{color:#8A6420;background:#FBF0DA}
+  .wk-i.wk-rout .wln{color:#6E5A34}
   .wk-i .wt{min-width:0;flex:1 1 auto;word-break:break-word}
   .wk-i .em{color:var(--violet-deep);font-weight:800}
   .wk-live .wn{color:var(--muted);font-weight:800;font-size:10px;margin-right:4px}
@@ -2109,6 +2112,38 @@
     }
     return null;
   }
+
+  /* =========================================================
+     🔁 평소 루틴(상시) vs 🛠 지시 일감(단발) 구분
+     ───────────────────────────────────────────────────────
+     · status:doing 이라고 모두 ‘작업실’로 보내지 않는다.
+       매일·매주·24시간 돌아가는 상시 업무와 초기 공용 설정은 계속 실행되지만
+       방 배정에서는 ☕ 휴게실에 머문다. 사용자가 그때 시킨 단발 일만 💻 작업실.
+     · 라벨: routine·루틴·상시 → 루틴 / oneshot·지시·단발 → 지시 일감
+     · 제목: ‘매일·매주·요일마다·24시간·실시간·정기·루틴·상시’ → 루틴(강)
+              ‘감시·추적·점검·브리핑·운영·체험단·응모·출석’ → 루틴(약)
+              ‘~해줘·알려줘·만들어·바꿔·넣어’ 같은 그때 시킨 말투 → 지시 일감
+     · 온보딩 #3 · 이름 설정 #5 · 리스트업 #11 → 초기 공용 설정(루틴)
+     ========================================================= */
+  var ROUTINE_LABELS    = ['routine','루틴','상시','상시업무','standing','recurring','regular'];
+  var ONESHOT_LABELS    = ['oneshot','one-shot','단발','지시','지시일감','task','request'];
+  var ROUTINE_STRONG_RE = /(매일|매주|매월|매분기|매시간|요일\s*마다|월요일|화요일|수요일|목요일|금요일|토요일|일요일|격일|정기|루틴|상시|24시간|365일|실시간)/;
+  var ROUTINE_WEAK_RE   = /(모니터링|추적|감시|점검|브리핑|운영|출석|체험단|응모|당첨|주간|일일|주기적)/;
+  var ONESHOT_RE        = /(해\s*줘|해\s*주세요|해주세요|부탁|만들어|알려|보여|바꿔|고쳐|넣어|줄여|늘려|삭제|뽑아|추려|찾아)/;
+  var ROUTINE_SETUP     = {3:1, 5:1, 11:1};        /* 온보딩 · 이름 설정 · 리스트업 */
+
+  function isRoutineIssue(i){
+    if (!i) return false;
+    var names = (i.labels || []).map(function(l){ return String(typeof l === 'string' ? l : l.name).toLowerCase(); });
+    if (names.some(function(n){ return ROUTINE_LABELS.indexOf(n) >= 0; })) return true;
+    if (names.some(function(n){ return ONESHOT_LABELS.indexOf(n) >= 0; })) return false;
+    if (ROUTINE_SETUP[i.number]) return true;
+    var t = String(i.title || '');
+    if (ROUTINE_STRONG_RE.test(t)) return true;   /* 주기·상시를 스스로 말하면 루틴 */
+    if (ONESHOT_RE.test(t)) return false;         /* 그때 시킨 말투면 단발 지시 */
+    if (ROUTINE_WEAK_RE.test(t)) return true;
+    return false;
+  }
   /* 댓글 → 피클 매핑
      · 말머리 [손디]/[대장] = 대장(ㅅ) · [1호기]/[벨벳] = 1호기(1) · [2호기]/[엄마] = 2호기(2) · [3호기]/[3번] = 3호기(3)
      · 말머리가 없으면 그 이슈의 owner:* 라벨(또는 assignee)을 따르고, 그것도 없으면 대장 */
@@ -2463,8 +2498,10 @@
      ───────────────────────────────────────────────────────
      · 대장(sonseonghun1)                      → 👑 대장실 (항상)
      · 한도가 끝난 피클 (한도 ‘부족’ / 잔여 0%)  → 🛏️ 기숙사
-     · 한도 남음 + status:doing 일감 1건 이상   → 💻 작업실
-     · 한도 남음 + status:doing 일감 0건        → ☕ 휴게실
+     · 한도 남음 + ‘지시 일감’(단발 지시) 진행 중 → 💻 작업실
+     · 한도 남음 + 평소 루틴만 도는 중           → ☕ 휴게실
+     · 평소 루틴(상시 업무)은 계속 돌지만 방 배정에서는 작업실로 치지 않는다 —
+       사용자가 그때 시킨 단발 일이 있을 때만 작업실로 들어간다
      · 캔버스(3:2) 위 % 좌표 — 무대 높이를 바꿔도 방 위에 그대로 붙는다
      ========================================================= */
   var OFFICE_ROOMS = {
@@ -2524,7 +2561,8 @@
   }
 
   /* 지금 이 피클이 어느 방에 있어야 하는지
-     · 자동 규칙: 대장=대장실 · 한도 부족=기숙사 · status:doing(내 owner 라벨)=작업실 · 그 밖=휴게실
+     · 자동 규칙: 대장=대장실 · 한도 부족=기숙사 · 지시 일감(단발 status:doing)=작업실 · 그 밖=휴게실
+       (평소 루틴은 status:doing 이어도 작업실로 치지 않는다)
      · 수동 지정(localStorage)이 있으면 그 방을 따른다
   */
   function officeInfo(){
@@ -2535,23 +2573,26 @@
     var info = {};
     ORDER.forEach(function(k){
       var q = quotaOf(k);
-      var doing = 0, todo = 0;
+      var doing = 0, task = 0, routine = 0, todo = 0;
       open.forEach(function(i){
         if (issueWho(i) !== k) return;
         /* 실제 진행 중 = status:doing + 이 피클의 owner:* 라벨
-           (공용 이슈·todo는 ‘하는 일’로 세지 않는다 → 작업실로 가지 않음) */
-        if (statusOfIssue(i) === 'doing' && ownerOfIssue(i) === k) doing++;
-        else todo++;
+           (공용 이슈·todo는 ‘하는 일’로 세지 않는다 → 작업실로 가지 않음)
+           그중 평소 루틴은 세지 않고, 직접 시킨 단발 지시(task)만 작업실 조건 */
+        if (statusOfIssue(i) === 'doing' && ownerOfIssue(i) === k){
+          doing++;
+          if (isRoutineIssue(i)) routine++; else task++;
+        } else todo++;
       });
       var ended = (q.state === 'low') || (q.pct === 0);
-      var autoRoom = (k === LEADER) ? 'ceo' : (ended ? 'dorm' : (doing > 0 ? 'work' : 'lounge'));
+      var autoRoom = (k === LEADER) ? 'ceo' : (ended ? 'dorm' : (task > 0 ? 'work' : 'lounge'));
       var manual = roomManualOf(k);
       var room = manual || autoRoom;
       /* 상태 라벨 — 작업실 ‘바쁨’ · 휴게실 ‘대기’ · 기숙사 ‘휴식’ · 대장실 ‘총괄’ */
       var label = (room === 'dorm') ? '휴식'
                 : (room === 'lounge') ? '대기'
                 : (room === 'ceo') ? '총괄' : '바쁨';
-      info[k] = {key:k, q:q, doing:doing, todo:todo, open:doing + todo,
+      info[k] = {key:k, q:q, doing:doing, task:task, routine:routine, todo:todo, open:doing + todo,
                  ended:ended, room:room, autoRoom:autoRoom, manual:manual, label:label};
     });
     return info;
@@ -2561,12 +2602,12 @@
   function officeBadge(it){
     if (it.room === 'ceo')    return {txt:'👑', cls:'crown'};
     if (it.room === 'dorm')   return {txt:'💤', cls:'sleep'};
-    if (it.room === 'work')   return {txt:(it.doing ? String(it.doing) : ''), cls:(it.doing ? 'work' : '')};
+    if (it.room === 'work')   return {txt:(it.task ? String(it.task) : ''), cls:(it.task ? 'work' : '')};
     return {txt:'', cls:''};
   }
   function officeAria(k, it){
     return PEOPLE[k].name + ' · ' + OFFICE_ROOMS[it.room].name + ' · ' + it.label +
-      ' · 일감 ' + it.open + ' · 한도 ' + quotaText(it.q) +
+      ' · 지시 일감 ' + it.task + ' · 루틴 ' + it.routine + ' · 한도 ' + quotaText(it.q) +
       (it.manual ? ' · 수동 고정' : '') + ' · 눌러서 갈 곳 선택';
   }
 
@@ -2641,7 +2682,7 @@
      ========================================================= */
   var roomPopKey = null;
   var ROOM_CHOICES = [
-    {r:'auto',   ic:'🔄', nm:'자동',   sub:'업무·한도 규칙'},
+    {r:'auto',   ic:'🔄', nm:'자동',   sub:'지시·루틴·한도'},
     {r:'ceo',    ic:'👑', nm:'대장실'},
     {r:'work',   ic:'💻', nm:'작업실'},
     {r:'lounge', ic:'☕', nm:'휴게실'},
@@ -2751,9 +2792,9 @@
     if (lobby){
       lobby.innerHTML = ORDER.map(function(k){
         var it = info[k], R = OFFICE_ROOMS[it.room];
-        var status = (it.room === 'work')
-          ? (it.doing ? '일감 ' + it.doing + ' · 바쁨' : '바쁨')
-          : it.label;
+        var status = it.label;
+        if (it.room === 'work')         status = (it.task ? '지시 ' + it.task + ' · 바쁨' : '바쁨');
+        else if (it.room === 'lounge')  status = (it.routine ? '루틴 ' + it.routine + ' · 대기' : '대기');
         var stCls = (it.room === 'dorm') ? ' st-dorm' : (it.room === 'lounge' ? ' st-lounge' : ' st-work');
         var open = (roomPopKey === k);
         return '<button class="lb-row' + (state.filter === k ? ' on' : '') + '" type="button" ' +
@@ -2854,7 +2895,7 @@
     }
     var cap = $('officeCap');
     if (cap){
-      cap.innerHTML = '일하는 중 <b>💻</b><span class="mid">·</span>끝나면 <b>☕</b>' +
+      cap.innerHTML = '지시 일감 <b>💻</b><span class="mid">·</span>평소 루틴 <b>☕</b>' +
         '<span class="mid">·</span>한도 끝 <b>🛏️</b><span class="mid">·</span>대장 <b>👑</b>' +
         '<span class="mid">·</span>로비 피클 = 갈 곳 선택';
     }
@@ -3684,16 +3725,24 @@
       var doing = state.live.issues.filter(function(i){
         if (!i || i.state === 'closed') return false;
         return statusOfIssue(i) === 'doing' && issueWho(i) === key;
-      }).slice(0, 4);
+      });
+      var tasks = doing.filter(function(i){ return !isRoutineIssue(i); });
+      var routs = doing.filter(isRoutineIssue);
+      var lnk = function(i){
+        return '<a class="wln" href="' + REPO_URL + '/issues/' + i.number + '" target="_blank" rel="noopener">' +
+          '<span class="wn">#' + i.number + '</span>' + esc(i.title) + '</a>';
+      };
       live =
-        '<div class="wk-i wk-live"><b>🛠 진행 중</b><span class="wt">' +
-          (doing.length
-            ? doing.map(function(i){
-                return '<a class="wln" href="' + REPO_URL + '/issues/' + i.number + '" target="_blank" rel="noopener">' +
-                  '<span class="wn">#' + i.number + '</span>' + esc(i.title) + '</a>';
-              }).join('')
-            : '<span class="none-live">지금 status:doing 중인 이슈는 없습니다</span>') +
-        '</span></div>';
+        '<div class="wk-i wk-live"><b>🛠 지시 일감</b><span class="wt">' +
+          (tasks.length
+            ? tasks.slice(0, 4).map(lnk).join('')
+            : '<span class="none-live">지금은 없습니다 — 평소 루틴만 도는 중</span>') +
+        '</span></div>' +
+        (routs.length
+          ? '<div class="wk-i wk-rout"><b>🔁 평소 루틴</b><span class="wt">' +
+              routs.slice(0, 4).map(lnk).join('') +
+            '</span></div>'
+          : '');
     }
     return '<h3 class="sh">📌 지금 하는 일 <span class="n">전담 업무</span></h3>' +
       '<div class="wk">' +
@@ -3827,6 +3876,7 @@
         '<div class="tm">' +
           '<span class="tw">' + (p.rainbow ? '🌈 ' : '') + esc(p.name) + '</span>' +
           '<span class="chip sm st-' + st + '">' + esc(STATUS_TXT[st] || st) + '</span>' +
+          (st === 'doing' && isRoutineIssue(i) ? '<span class="chip sm st-routine" title="매일·매주 도는 상시 업무 — 휴게실">루틴</span>' : '') +
           '<span>' + esc(meta) + '</span>' +
           '<a class="gh" href="' + url + '" target="_blank" rel="noopener">#' + i.number + ' ↗</a>' +
         '</div>' +
@@ -3920,9 +3970,13 @@
           : '토큰을 연결하면 배정된 이슈를 여기에서 실시간으로 보여줍니다.') + '</div>';
 
     var todoN = issues.filter(function(i){ return issueStatus(i) === 'todo'; }).length;
-    var doingN = issues.filter(function(i){ return issueStatus(i) === 'doing'; }).length;
-    var loadTxt = '<b>' + issues.length + '</b>건 열림 · todo ' + todoN +
-      (doingN ? ' · doing ' + doingN : '') + ' · 끝난 일 ' + doneList.length;
+    var doingIssues = issues.filter(function(i){
+      return issueStatus(i) === 'doing' && ownerOfIssue(i) === key;
+    });
+    var taskN = doingIssues.filter(function(i){ return !isRoutineIssue(i); }).length;
+    var routN = doingIssues.length - taskN;
+    var loadTxt = '<b>' + issues.length + '</b>건 열림 · 지시 일감 ' + taskN +
+      ' · 루틴 ' + routN + ' · todo ' + todoN + ' · 끝난 일 ' + doneList.length;
     var doneHTML = doneList.length
       ? '<details class="acc"><summary>완료한 일 ' + doneList.length + '건 펼쳐 보기</summary><div>' +
           '<div class="ilist">' + doneList.map(function(i){
@@ -3953,7 +4007,7 @@
     if (key === 'sonseonghun1'){
       note = '<div class="note">일감을 만들어 배분하고, 결과물을 취합·검수합니다. 모든 이슈의 담당 구분은 <b>제목 말머리 + owner:* 라벨</b>로 합니다.</div>';
     } else {
-      note = '<div class="note">배정된 이슈만 처리합니다. 시작할 때 <b>status:doing</b>, 결과물은 <b>outputs/&lt;프로젝트&gt;/&lt;날짜&gt;-&lt;주제&gt;.md</b>, 완료 댓글 뒤 <b>status:done</b>.</div>';
+      note = '<div class="note">배정된 이슈만 처리합니다. 시작할 때 <b>status:doing</b>, 결과물은 <b>outputs/&lt;프로젝트&gt;/&lt;날짜&gt;-&lt;주제&gt;.md</b>, 완료 댓글 뒤 <b>status:done</b>.<br>평소 루틴은 ☕ 휴게실에서 계속 돌고, 직접 시킨 <b>지시 일감</b>이 있을 때만 💻 작업실로 갑니다.</div>';
     }
 
     var html =
