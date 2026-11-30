@@ -1261,7 +1261,7 @@
   .syncsteps .ss-b{font-size:12px;font-weight:600;color:#5d6b7f;line-height:1.55;margin-top:2px}
   .syncsteps .ss-b b{color:#334155;font-weight:800}
   .syncsteps .ss-link{
-    display:inline-flex;align-items:center;min-height:32px;margin-top:6px;padding:0 11px;
+    display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:6px;padding:0 12px;
     border-radius:999px;background:#fff;border:1px solid var(--line2);
     font-size:12px;font-weight:800;color:var(--text);text-decoration:none;
   }
@@ -2034,6 +2034,7 @@
       var el = document.getElementById("saveState");
       if(el) el.textContent = ok ? "방금 저장됨" : "저장 실패(용량 초과)";
       if(ok) syncOnChange("office");
+      try{ roBannerRender(); }catch(e){}
     }, 180);
   }
   /* 동기화가 원격 상태를 내려놓을 때처럼, 올리지 않고 저장만 하는 경로 */
@@ -6523,27 +6524,31 @@
     if (!b) return;
     var tx = $("roBannerTx"), go = $("roBannerGo"), ic = b.querySelector(".rb-ic");
     var s = syncState();
-    b.classList.remove("err", "wait");
-    if (sync.token && s.cls === "ok"){ b.hidden = true; roHeaderHeight(); return; }
-    b.hidden = false;
-    if (sync.token && s.cls === "denied"){
-      b.classList.add("err");
-      if (ic) ic.textContent = "⚠️";
-      tx.innerHTML = "<b>동기화 실패</b> · " + esc(s.sub || "권한을 확인해 주세요") + "<i>토큰을 다시 연결해 주세요</i>";
-      if (go) go.textContent = "다시 연결";
-    } else if (sync.token){
-      b.classList.add("wait");
-      if (ic) ic.textContent = "⏳";
-      tx.innerHTML = "<b>연결 확인 중</b> · " + esc(s.sub || "GitHub에 문의하는 중입니다") +
-        "<i>이 기기 저장분 " + esc(roStamp(roLocalSavedAt())) + "</i>";
-      if (go) go.textContent = "설정";
-    } else {
-      if (ic) ic.textContent = "🔒";
-      var at = roLocalSavedAt();
-      tx.innerHTML = "<b>동기화 안 됨</b> · " + (at ? "이 기기 저장분 " + esc(roStamp(at)) + " 기준" : "이 기기에 저장된 내용 없음") +
-        "<i>PC·모바일 동기화하려면 설정이 필요합니다 (GitHub 토큰 1개)</i>";
-      if (go) go.textContent = "설정";
+    /* 같은 내용이면 다시 그리지 않는다 — 30초 갱신이 배너를 갈아치우면 누르던 탭이 끊긴다 */
+    if (sync.token && s.cls === "ok"){
+      if (!b.hidden){ b.hidden = true; roHeaderHeight(); }
+      return;
     }
+    var cls = "robanner", icon = "🔒", html = "", pill = "설정";
+    if (sync.token && s.cls === "denied"){
+      cls += " err"; icon = "⚠️";
+      html = "<b>동기화 실패</b> · " + esc(s.sub || "권한을 확인해 주세요") + "<i>토큰을 다시 연결해 주세요</i>";
+      pill = "다시 연결";
+    } else if (sync.token){
+      cls += " wait"; icon = "⏳";
+      html = "<b>연결 확인 중</b> · " + esc(s.sub || "GitHub에 문의하는 중입니다") +
+        "<i>이 기기 저장분 " + esc(roStamp(roLocalSavedAt())) + "</i>";
+      pill = "설정";
+    } else {
+      var at = roLocalSavedAt();
+      html = "<b>동기화 안 됨</b> · " + (at ? esc(roStamp(at)) + " 저장분" : "저장된 내용 없음") +
+        "<i>PC·모바일 동기화하려면 설정이 필요합니다</i>";
+    }
+    if (b.hidden) b.hidden = false;
+    if (b.className !== cls) b.className = cls;
+    if (ic && ic.textContent !== icon) ic.textContent = icon;
+    if (tx && tx.innerHTML !== html) tx.innerHTML = html;
+    if (go && go.textContent !== pill) go.textContent = pill;
     roHeaderHeight();
   }
 

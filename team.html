@@ -1506,10 +1506,11 @@
   .syncsteps .ss-b{font-size:12px;font-weight:600;color:#5D586B;line-height:1.55;margin-top:2px}
   .syncsteps .ss-b b{color:#332E42;font-weight:800}
   .syncsteps .ss-link{
-    display:inline-flex;align-items:center;min-height:32px;margin-top:6px;padding:0 11px;
+    display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:6px;padding:0 12px;
     border-radius:999px;background:#fff;border:1px solid var(--violet-line);
     font-size:12px;font-weight:800;color:var(--violet-ink);
   }
+  #sheetBody #tokInput{min-height:44px}
   .vmsg{
     margin-top:10px;padding:9px 11px;border-radius:12px;
     font-size:12px;font-weight:700;line-height:1.5;
@@ -4415,28 +4416,30 @@
     var b = $('roBanner');
     if (!b) return;
     var tx = $('roBannerTx'), go = $('roBannerGo'), ic = b.querySelector('.rb-ic');
-    b.classList.remove('err', 'wait');
-    if (state.token && state.live && !err){ b.hidden = true; return; }
-    b.hidden = false;
+    /* 같은 내용이면 다시 그리지 않는다 — 30초 갱신이 배너를 갈아치우면 누르던 탭이 끊긴다 */
+    if (state.token && state.live && !err){
+      if (!b.hidden) b.hidden = true;
+      return;
+    }
+    var cls = 'robanner', icon = '🔒', html = '', pill = '설정';
     if (err){
-      b.classList.add('err');
-      if (ic) ic.textContent = '⚠️';
-      tx.innerHTML = '<b>동기화 실패</b> · ' + esc(err.status ? 'HTTP ' + err.status : '네트워크') +
+      cls += ' err'; icon = '⚠️';
+      html = '<b>동기화 실패</b> · ' + esc(err.status ? 'HTTP ' + err.status : '네트워크') +
         '<i>토큰을 다시 연결해 주세요</i>';
-      if (go) go.textContent = '다시 연결';
-      return;
+      pill = '다시 연결';
+    } else if (state.token){
+      cls += ' wait'; icon = '⏳';
+      html = '<b>토큰 저장됨</b> · 아직 동기화 전<i>설정에서 연결 확인을 눌러 주세요</i>';
+      pill = '확인';
+    } else {
+      html = '<b>읽기 전용</b> · 스냅샷 ' + esc(SNAP_ISSUES_AT) +
+        ' 기준<i>동기화하려면 설정이 필요합니다</i>';
     }
-    if (state.token){
-      b.classList.add('wait');
-      if (ic) ic.textContent = '⏳';
-      tx.innerHTML = '<b>토큰 저장됨</b> · 아직 동기화 전<i>설정에서 연결 확인을 눌러 주세요</i>';
-      if (go) go.textContent = '확인';
-      return;
-    }
-    if (ic) ic.textContent = '🔒';
-    tx.innerHTML = '<b>읽기 전용</b> · 스냅샷 ' + esc(SNAP_ISSUES_AT) +
-      ' 기준<i>동기화하려면 설정이 필요합니다 (GitHub 토큰 1개)</i>';
-    if (go) go.textContent = '설정';
+    if (b.hidden) b.hidden = false;
+    if (b.className !== cls) b.className = cls;
+    if (ic && ic.textContent !== icon) ic.textContent = icon;
+    if (tx && tx.innerHTML !== html) tx.innerHTML = html;
+    if (go && go.textContent !== pill) go.textContent = pill;
   }
 
   function renderLiveBarInner(err){
