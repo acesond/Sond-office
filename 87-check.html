@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<title>#87 검증 하네스 (임시)</title>
+<style>body{margin:0;background:#eef2f7;font:13px system-ui;display:flex;gap:8px;align-items:flex-start}
+iframe{border:1px solid #94a3b8;background:#fff}
+#out{position:fixed;right:0;top:0;width:0;height:0;overflow:hidden}</style></head>
+<body>
+<script>
+/* #87 검증용 임시 하네스 — 확인이 끝나면 삭제한다.
+   대표실(index.html)을 390×844 · 1280×900 iframe 에 그대로 띄워 잔여·한도 패널의 레이아웃을 잰다.
+   잠금(#85)은 실제 비밀번호 대신 시험용 해시로 대체한 사본(87-check-inner.html)에서만 열린다. */
+var TEST_HASH = "5f919a5aac5709de6297dc1eb6464425fe74763d5f40bb1a9e29eec4e124f52f";
+var KEYS = ["sond_office_auth_v1","sond-office-ai-keys-v1","sond-office-usage-v1","sond-office-quota-v1"];
+var OLD = {};
+KEYS.forEach(function(k){ OLD[k] = localStorage.getItem(k); });
+localStorage.setItem("sond_office_auth_v1", TEST_HASH);
+localStorage.setItem("sond-office-ai-keys-v1", JSON.stringify({
+  anthropic:{key:"sk-ant-harness-0000", model:"claude-sonnet-5-5", join:true},
+  openai:{key:"sk-harness-0000", model:"gpt-4o", join:true},
+  google:{key:"AIzaHarness0000", model:"gemini-3.8-flash", join:true}
+}));
+localStorage.setItem("sond-office-usage-v1", JSON.stringify({
+  anthropic:{inTok:1000000,outTok:100000,calls:2,cost:3.0,estCalls:0,credit:10,creditSet:true,day:"",dayCalls:0,
+             models:{"claude-sonnet-5-5":{inTok:1000000,outTok:100000,calls:2,cost:3.0}}},
+  openai:{inTok:1400,outTok:600,calls:3,cost:0.009,estCalls:0,credit:0,creditSet:false,day:"",dayCalls:0,
+          models:{"gpt-4o":{inTok:1400,outTok:600,calls:3,cost:0.009}}},
+  google:{inTok:0,outTok:0,calls:0,cost:0,estCalls:0,credit:5,creditSet:true,day:"",dayCalls:0,models:{}}
+}));
+localStorage.setItem("sond-office-quota-v1", JSON.stringify({
+  anthropic:{state:"ok",at:Date.now()-60000,http:200,detail:"HTTP 200 정상 응답",
+             rates:[{k:"요청 잔여",v:"4980"},{k:"토큰 잔여",v:"39900"}]},
+  openai:{state:"credit",at:Date.now()-120000,http:429,rates:null,
+          detail:"insufficient_quota: You exceeded your current quota, please check your plan and billing details."},
+  google:{state:"limit",at:Date.now()-180000,http:429,rates:null,detail:"Rate limit reached for requests"}
+}));
+window.__q87Restore = function(){
+  KEYS.forEach(function(k){ if(OLD[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, OLD[k]); });
+  return "restored";
+};
+</script>
+<iframe id="f390" src="87-check-inner.html" width="390" height="844"></iframe>
+<iframe id="f1280" src="87-check-inner.html" width="1280" height="900"></iframe>
+<pre id="out" style="position:fixed;left:0;bottom:0;margin:0;font:11px monospace;background:#fff8"></pre>
+<script>
+window.__q87 = null;
+function measure(f, w){
+  var d = f.contentDocument, win = f.contentWindow;
+  var q = function(s){ return d.querySelector(s); };
+  var sec = q("#quotaPanel");
+  var bad = [];
+  [].forEach.call(d.querySelectorAll("#quotaPanel *, #app"), function(e){
+    var r = e.getBoundingClientRect();
+    if(r.width > 0 && (r.right > w + 1 || r.left < -1)) bad.push(e.className || e.tagName);
+  });
+  return {
+    width: w,
+    docScrollWidth: d.documentElement.scrollWidth,
+    bodyScrollWidth: d.body.scrollWidth,
+    overflowX: d.documentElement.scrollWidth > w,
+    locked: d.documentElement.classList.contains("sond-locked"),
+    panel: sec ? [Math.round(sec.getBoundingClientRect().width), Math.round(sec.getBoundingClientRect().height)] : null,
+    panelTop: sec ? Math.round(sec.getBoundingClientRect().top) : null,
+    cards: [].map.call(d.querySelectorAll("#qGrid .qcard"), function(c){
+      var r = c.getBoundingClientRect();
+      return [Math.round(r.left), Math.round(r.top), Math.round(r.width)];
+    }),
+    badges: [].map.call(d.querySelectorAll("#qGrid .qbadge"), function(b){ return b.textContent; }),
+    detailSample: q("#qGrid .qcard[data-ai='openai'] .qc-detail") ? q("#qGrid .qcard[data-ai='openai'] .qc-detail").textContent : "",
+    rate: [].map.call(d.querySelectorAll("#qGrid .qc-rate"), function(p){ return p.textContent; }),
+    remain: [].map.call(d.querySelectorAll("#qGrid .qc-remain"), function(p){ return p.textContent; }),
+    btnH: q("#qGrid [data-qcheck]") ? Math.round(q("#qGrid [data-qcheck]").getBoundingClientRect().height) : 0,
+    tableScroll: q(".qutable") ? [q(".qutable").clientWidth, q(".qutable").scrollWidth] : null,
+    usageSum: q("#qUsageSum") ? q("#qUsageSum").textContent : "",
+    rows: d.querySelectorAll("#qUsageTable tbody tr").length,
+    wideElements: bad,
+    hook: !!win.__office,
+    quotaHook: win.__office ? win.__office.quota().states.map(function(x){ return x.label; }) : null,
+    errors: (win.__errs || [])
+  };
+}
+function go(){
+  var a = document.getElementById("f390"), b = document.getElementById("f1280");
+  a.contentWindow.__errs = []; b.contentWindow.__errs = [];
+  a.contentWindow.addEventListener("error", function(e){ a.contentWindow.__errs.push(String(e.message)); });
+  b.contentWindow.addEventListener("error", function(e){ b.contentWindow.__errs.push(String(e.message)); });
+  setTimeout(function(){
+    var r = { v390: measure(a, 390), v1280: measure(b, 1280) };
+    window.__q87 = r;
+    document.getElementById("out").textContent = JSON.stringify(r, null, 1);
+  }, 1500);
+}
+window.addEventListener("load", go);
+</script>
+</body></html>
