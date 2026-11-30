@@ -9,7 +9,7 @@
   :root{
     --bg:#f4f6fb; --bg2:#eef2f9; --card:#ffffff; --card2:#f4f7fc;
     --line:#e4eaf3; --line2:#d3dcea;
-    --text:#0f172a; --muted:#5b6b85; --muted2:#7d8ba4;
+    --text:#0f172a; --muted:#5b6b85; --muted2:#5c6b84;
     --gold:#e19c22; --gold2:#f2b544; --gold-ink:#8a5b06; --gold-soft:#fdf4e3;
     --teal:#0e9a83; --teal-ink:#0a7c69; --teal-soft:#e7f8f4;
     --red:#d9463a; --red-soft:#fdeceb; --red-ink:#a32d22;
@@ -481,7 +481,7 @@
   }
   .toggle input:checked::after{transform:translateX(14px)}
 
-  .meet-room{padding:0;overflow:hidden}
+  .meet-room{padding:0;overflow:clip}
   /* ---------- 회의방 목록(다중 회의방) ---------- */
   .roombar{
     padding:10px 13px 9px;border-bottom:1px solid var(--line);
@@ -554,6 +554,10 @@
     mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 16px),transparent 100%);
   }
   .dtabs::-webkit-scrollbar{display:none}
+  .dtabs.scrolled{
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 16px),transparent 100%);
+    mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 16px),transparent 100%);
+  }
   .dtab{
     flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;
     border:1px solid var(--line2);background:#fff;color:var(--muted);
@@ -934,10 +938,10 @@
 
   @media (min-width:701px){
     .btnrow{grid-template-columns:1fr 1fr}
-    .stage{height:380px}
-    .seat .avatar{width:54px;height:54px;border-radius:50%}
+    .stage{height:248px}
+    .seat .avatar{width:46px;height:46px;border-radius:50%}
     .seat .avatar .sd{width:12px;height:12px}
-    .seat .nametag{font-size:10.5px;padding:2px 8px}
+    .seat .nametag{font-size:11px;padding:2px 8px}
     .seat-bubble{font-size:10px;padding:3px 9px}
   }
 
@@ -950,8 +954,8 @@
     .brand-txt p{font-size:10.5px}
     .drive-link{padding:7px 9px;font-size:11.5px}
     .tabs{top:57px}
-    .tabs-in{padding:8px 13px;gap:5px}
-    .tab{padding:7px 7px;font-size:11.5px;gap:4px;flex:1 1 auto}
+    .tabs-in{padding:8px 11px;gap:5px}
+    .tab{padding:7px 6px;font-size:12px;gap:4px;flex:1 1 auto;min-height:44px}
     .tab .n{font-size:10px;padding:0 5px}
     .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
     .kpi .v{font-size:18px}
@@ -994,6 +998,148 @@
     .seat .nametag{font-size:8.5px;padding:0 5px}
     .seat-bubble{font-size:8.5px}
   }
+
+  /* ============================================================
+     A2 · 회의 화면 재배치  /  A3 · 폰 가독성·탭·터치
+     ============================================================ */
+
+  .tab .tl{min-width:0}
+  .tshort{display:none}
+
+  /* ---------- A2 : 무대 접기/펼치기 ---------- */
+  .stage{transition:height .2s ease}
+  .stage-toggle{
+    position:absolute;right:8px;top:8px;z-index:6;
+    display:inline-flex;align-items:center;gap:4px;
+    border:1px solid rgba(15,23,42,.10);background:rgba(255,255,255,.93);color:#16233a;
+    font-size:12px;font-weight:800;padding:7px 11px;border-radius:999px;line-height:1.2;white-space:nowrap;
+    box-shadow:0 4px 14px rgba(15,23,42,.12);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  }
+  .stage-toggle:active{transform:translateY(1px)}
+  .stage.collapsed{height:64px}
+  .stage.collapsed #seats{display:none}
+  .stage.collapsed::after{background:linear-gradient(180deg,rgba(244,246,251,.06),rgba(244,246,251,.72))}
+  .stage.collapsed .stage-hud{
+    left:10px;top:50%;transform:translateY(-50%);max-width:calc(100% - 132px);
+    overflow:hidden;white-space:nowrap;font-size:12px;
+  }
+  .stage.collapsed .stage-toggle{top:50%;transform:translateY(-50%)}
+
+  /* ---------- A2 : 대화 한 겹 스크롤 + 입력창 하단 고정 ---------- */
+  .chat{max-height:none;overflow:visible;min-height:120px;overscroll-behavior:auto}
+  .composer{position:sticky;bottom:0;z-index:14;box-shadow:0 -10px 22px rgba(15,23,42,.07)}
+  .cmp-foot{
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+    padding:8px 13px calc(11px + env(safe-area-inset-bottom));
+    border-top:1px solid var(--line);background:#f8faff;
+  }
+  .cmp-foot .spacer{flex:1 1 auto}
+  .jumpdown{
+    position:absolute;right:12px;top:-44px;z-index:15;display:none;
+    align-items:center;gap:6px;border:1px solid #c9bff2;background:#fff;color:#4b3aa0;
+    font-size:12.5px;font-weight:900;padding:8px 13px;border-radius:999px;line-height:1.2;
+    box-shadow:0 6px 18px rgba(30,20,80,.16);min-height:38px;
+  }
+  .jumpdown.on{display:inline-flex}
+  .jumpdown:active{transform:translateY(1px)}
+  .jumpdown .jd-n{
+    font-size:12px;font-weight:900;color:#fff;background:var(--violet);
+    border-radius:999px;padding:1px 7px;line-height:1.5;
+  }
+  .jumpdown .jd-n[hidden]{display:none}
+
+  /* 입력창 접힌 상태(대화를 위로 올려 읽는 중) — 하단은 44px ‘맨 아래로’만 */
+  .composer.mini{
+    padding:0;border:0;height:0;min-height:0;overflow:visible;
+    box-shadow:none;background:transparent;
+  }
+  .composer.mini > *{display:none !important}
+  .composer.mini > .jumpdown.on{display:inline-flex !important}
+
+  /* ---------- A2 : 긴 AI 답변 6줄 + 더 보기 ---------- */
+  .bubble.clamped{
+    display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;
+    overflow:hidden;line-clamp:6;
+  }
+  .morebtn{
+    align-self:flex-start;margin-top:-2px;border:1px solid var(--line2);background:#fff;
+    color:#4b3aa0;font-size:12.5px;font-weight:800;padding:8px 13px;border-radius:9px;
+    line-height:1.2;min-height:38px;
+  }
+  .morebtn:active{background:var(--violet-soft)}
+
+  /* ---------- A2 : 회의 진행 상태 얇은 한 줄 ---------- */
+  .meet-head{padding:6px 12px;gap:6px;flex-wrap:nowrap;overflow:hidden}
+  .meet-head .ttl{font-size:12.5px;flex:0 0 auto}
+  .meet-head .who-list{flex:0 1 auto;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .meet-head .who-list::-webkit-scrollbar{display:none}
+  .meet-head .spacer{display:none}
+  .meet-head .tiny{margin-left:auto;flex:0 0 auto;white-space:nowrap}
+
+  /* ---------- A3 : 보조 텍스트(11px 이하) → 12.5px ---------- */
+  .brand-txt p, .syncbtn, .synccard .sc-txt span, .synccard .sc-act .btn,
+  h2.sec .hint, .kpi .k, .kpi .v small, .exec-id .rl, .exec dt, .plan,
+  .exec .utop .uamt, .exec .utop .utok, .exec .usub, .exec .ulink, .exec .ureset,
+  .aikey .clabel, .aikey .chint, .costline, .hire p, .hire li, .step,
+  .prompt-h span.who, .pv, .field label, .tiny, .chip, .cand-meta .k,
+  .idea-more, .idea-meta, footer.foot, .badge, .aikey .keymeta, .toggle,
+  .roombar-ttl .badge, .roomchip-main .rc-t, .who-chip, .dtab, .sbar .sx,
+  .sbar .scope, .dhead .dh-l span, .dhead .dh-r button, .daysplit, .sres-h,
+  .sr-top, .sr-top .sr-who, .dayrow .dr-m, .dayrow .dr-x, .msg .who,
+  .msg .who .role, .msg .who .meta, .mini, .pickle .apbadge, .pickle .ap-btn,
+  .pickle .apnote .nlab, .pickle .apnote .nhint, .pickle .ghlink, .pickle .ghtip,
+  .pickle .ghbtn, .chip-ex, .mrow .mc, .att, .att-note, .hero-k, .hero-s,
+  .drive-link, .roombar-new{font-size:12.5px}
+  .tab .n, .keybar .caret, .dtab b, .daysplit em, .sres-h .sp, .srctag,
+  .delbtn, .seat .nametag, .seat-bubble, .stage-hud, .att .x,
+  .hire li .tag, .mrow .mseq, .msg .who .mchip, .roomchip-main .rc-n{font-size:12px}
+  .seat .nametag .mt{font-size:11.5px}
+  .bubble{font-size:13.5px}
+  .dtab{padding:6px 10px}
+  .msg .who .mchip{padding:0 6px;line-height:1.7}
+  .srctag{padding:0 6px;line-height:1.7}
+  .seat .nametag{padding:2px 8px}
+
+  @media (max-width:560px){
+    .seat .nametag{font-size:12px}
+    .stage-hud{font-size:12px}
+
+    /* A3 : 주요 버튼·탭 터치 영역 44×44 */
+    .tab, .btn, .mini, .dbtn, .syncbtn, .chip-ex, .roomchip-main,
+    .pickle .ap-btn, .stage-toggle, select, .sbar .sx, .sbar .scope, .morebtn,
+    .dtab, .keybar, .exec .ulink, .exec .ureset{min-height:44px}
+    .exec .ulink, .exec .ureset{display:inline-flex;align-items:center;padding-top:4px;padding-bottom:4px}
+    a.drive-link{min-height:44px;display:inline-flex;align-items:center}
+    .roomchip-x{min-width:36px}
+    .chat button:not(.delbtn), .pickle button, .pickle a.ghlink, .jumpdown{min-height:44px}
+    .pickle a.ghlink{display:inline-flex;align-items:center}
+    .roomchip-main{padding-top:8px;padding-bottom:8px}
+    .dbtn{width:44px;height:44px}
+    .stage-toggle{padding:0 13px}
+    .delbtn{position:relative;min-width:34px;min-height:30px}
+    .delbtn::after{content:"";position:absolute;inset:-7px}
+
+    /* A2 : 하단 고정 입력창을 폰에서 최대한 낮게 (대화 공간 확보) */
+    .composer{padding:8px 10px;gap:6px}
+    .composer .chips{display:none}
+    .composer .field > label{display:none}
+    .composer textarea{min-height:52px;max-height:104px;font-size:14px}
+    .btnrow{grid-template-columns:1fr 1fr;gap:6px}
+    .btnrow .costline{grid-column:1 / -1;margin:0;font-size:12.5px}
+    .cmp-foot{padding:7px 10px calc(9px + env(safe-area-inset-bottom))}
+    .cmp-foot .btn{flex:1 1 auto}
+  }
+
+  /* 430px 이하 — 탭 5개가 가로 스크롤 없이 한 줄에 */
+  @media (max-width:430px){
+    .tabs-in{gap:4px;padding:8px 10px}
+    .tab{flex:1 1 0;min-width:0;padding:7px 4px;font-size:12px;gap:4px;justify-content:center;overflow:hidden}
+    .tab .n{display:none}
+  }
+  @media (max-width:560px){
+    .tfull{display:none}
+    .tshort{display:inline}
+  }
 </style>
 </head>
 <body>
@@ -1018,11 +1164,11 @@
 
 <nav class="tabs" aria-label="사무실 구역">
   <div class="tabs-in" role="tablist">
-    <button class="tab" role="tab" id="tabbtn-hq" aria-selected="true" aria-controls="pane-hq" data-pane="hq">👑 대표실</button>
-    <button class="tab" role="tab" id="tabbtn-meet" aria-selected="false" aria-controls="pane-meet" data-pane="meet">💬 단체회의 <span class="n" id="cntMeet">0</span></button>
-    <button class="tab" role="tab" id="tabbtn-cands" aria-selected="false" aria-controls="pane-cands" data-pane="cands">📊 사업후보 <span class="n" id="cntCand">0</span></button>
-    <button class="tab" role="tab" id="tabbtn-ideas" aria-selected="false" aria-controls="pane-ideas" data-pane="ideas">💡 아이디어 <span class="n" id="cntIdeas">0</span></button>
-    <button class="tab" role="tab" id="tabbtn-memo" aria-selected="false" aria-controls="pane-memo" data-pane="memo">📝 메모 <span class="n" id="cntAgenda">0</span></button>
+    <button class="tab" role="tab" id="tabbtn-hq" aria-selected="true" aria-controls="pane-hq" data-pane="hq"><span class="ti" aria-hidden="true">👑</span><span class="tl"><span class="tfull">대표실</span><span class="tshort">대표실</span></span></button>
+    <button class="tab" role="tab" id="tabbtn-meet" aria-selected="false" aria-controls="pane-meet" data-pane="meet"><span class="ti" aria-hidden="true">💬</span><span class="tl"><span class="tfull">단체회의</span><span class="tshort">회의</span></span> <span class="n" id="cntMeet">0</span></button>
+    <button class="tab" role="tab" id="tabbtn-cands" aria-selected="false" aria-controls="pane-cands" data-pane="cands"><span class="ti" aria-hidden="true">📊</span><span class="tl"><span class="tfull">사업후보</span><span class="tshort">후보</span></span> <span class="n" id="cntCand">0</span></button>
+    <button class="tab" role="tab" id="tabbtn-ideas" aria-selected="false" aria-controls="pane-ideas" data-pane="ideas"><span class="ti" aria-hidden="true">💡</span><span class="tl"><span class="tfull">아이디어</span><span class="tshort">아이디어</span></span> <span class="n" id="cntIdeas">0</span></button>
+    <button class="tab" role="tab" id="tabbtn-memo" aria-selected="false" aria-controls="pane-memo" data-pane="memo"><span class="ti" aria-hidden="true">📝</span><span class="tl"><span class="tfull">메모</span><span class="tshort">메모</span></span> <span class="n" id="cntAgenda">0</span></button>
   </div>
 </nav>
 
@@ -1109,6 +1255,7 @@
       <div class="stage" id="stage">
         <div class="stage-hud"><span aria-hidden="true">🏢</span> SOND-OFFICE 임원 회의실 <span class="stage-state" id="stageState">대기 중</span></div>
         <div id="seats"></div>
+        <button class="stage-toggle" type="button" id="stageToggle" aria-expanded="true" aria-controls="stage" title="회의실 무대 사진 접기/펼치기"><span id="stageToggleTxt">무대 접기</span></button>
       </div>
       <div class="meet-head">
         <span class="ttl">💬 회의 진행</span>
@@ -1131,6 +1278,7 @@
       </div>
       <div class="chat" id="chat" aria-live="polite" aria-atomic="false"></div>
       <div class="composer">
+        <button class="jumpdown" type="button" id="jumpDown" aria-label="대화 맨 아래(최신)로 이동" title="최신 대화로 이동"><span id="jumpTxt">↓ 맨 아래로</span><b class="jd-n" id="jumpN" hidden>0</b></button>
         <div class="chips" id="exChips"></div>
         <div class="attach-bar" id="attachBar" hidden>
           <div class="attach-chips" id="attachChips"></div>
@@ -1149,11 +1297,11 @@
           <button class="btn primary" type="button" id="startRound1">🚀 회의 시작 (1라운드)</button>
           <button class="btn" type="button" id="startRound2" disabled>🔥 서로 반론 &amp; 1위 확정 (2라운드)</button>
         </div>
-        <div class="row">
-          <button class="btn sm" type="button" id="copyMinutes">📋 전체 회의록 복사</button>
-          <span class="spacer"></span>
-          <button class="btn sm danger" type="button" id="clearChat">🗑️ 대화 비우기</button>
-        </div>
+      </div>
+      <div class="cmp-foot">
+        <button class="btn sm" type="button" id="copyMinutes">📋 전체 회의록 복사</button>
+        <span class="spacer"></span>
+        <button class="btn sm danger" type="button" id="clearChat">🗑️ 대화 비우기</button>
       </div>
     </div>
 
@@ -2213,6 +2361,13 @@
       btn.setAttribute("aria-selected", on ? "true" : "false");
     });
     try{ window.scrollTo({top:0, behavior:"instant"}); }catch(e){ window.scrollTo(0,0); }
+    if (name === "meet"){
+      /* A2 — 회의 탭을 열면 최신 대화가 바로 보이게 */
+      requestAnimationFrame(function(){
+        if (meet.msgs.length) chatScrollEnd(false, true);
+        updateJump();
+      });
+    }
   }
   Array.prototype.forEach.call(document.querySelectorAll(".tab"), function(b){
     b.addEventListener("click", function(){ showPane(b.getAttribute("data-pane")); });
@@ -3558,6 +3713,14 @@
     tabs.innerHTML = out.join("");
     var on = tabs.querySelector(".dtab.on");
     if (on && on.scrollIntoView){ try{ on.scrollIntoView({ block: "nearest", inline: "center" }); }catch(e){} }
+    /* 가로로 밀렸을 때만 왼쪽도 페이드 — 잘린 것처럼 보이지 않게 */
+    if (!tabs.__fade){
+      tabs.__fade = true;
+      var upd = function(){ tabs.classList.toggle("scrolled", tabs.scrollLeft > 2); };
+      tabs.addEventListener("scroll", upd, { passive:true });
+      tabs.__upd = upd;
+    }
+    if (tabs.__upd) tabs.__upd();
     var sb = $("meetSearchBtn");
     if (sb){
       var hot = !!(meetView.searchOpen && String(meetView.search).trim());
@@ -3599,7 +3762,13 @@
     closeMeetSearch(true);
     renderChat();
     var host = $("chat");
-    if (host) host.scrollTop = meetView.day === "all" ? 0 : host.scrollHeight;
+    if (host){
+      if (meetView.day === "all"){
+        try{ window.scrollTo({ top: Math.max(0, window.scrollY + host.getBoundingClientRect().top - 130), behavior:"auto" }); }catch(e){}
+      } else {
+        chatScrollEnd(false, true);
+      }
+    }
     return true;
   }
   /* 📅 지난 날짜 아카이브 */
@@ -3820,9 +3989,10 @@
           break;
         }
       }
-    } else {
-      host.scrollTop = host.scrollHeight;
+    } else if (chatAtEnd()) {
+      chatScrollEnd(false, true);
     }
+    updateJump();
     updateSeats();
     renderMeetDayBar();
   }
@@ -3907,7 +4077,10 @@
     if(m.round) who.appendChild(el("span", "meta", m.round + "라운드"));
     who.appendChild(delBtn(m));
     wrap.appendChild(who);
-    wrap.appendChild(el("div", "bubble", m.text));
+    var bub = el("div", "bubble", m.text);
+    wrap.appendChild(bub);
+    /* A2 — 긴 AI 답변은 6줄로 접고 ‘더 보기’ (펼친 상태는 세션 내 유지) */
+    if (m.kind === "ai" && String(m.text || "").length > 150) clampLongBubble(wrap, bub, m);
     if(m.kind === "user" && m.files && m.files.length) wrap.appendChild(filesNode(m.files));
     if(m.kind === "ai"){
       var act = el("div", "msg-act");
@@ -3918,6 +4091,26 @@
       wrap.appendChild(act);
     }
     return wrap;
+  }
+
+  /* A2 — 긴 AI 답변 6줄 접기 */
+  var expandedMsgs = {};
+  function clampLongBubble(wrap, bub, m){
+    var key = m.id || "";
+    var open = !!expandedMsgs[key];
+    if (!open) bub.classList.add("clamped");
+    var btn = el("button", "morebtn", open ? "접기" : "더 보기");
+    btn.type = "button";
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+    btn.addEventListener("click", function(){
+      var isOpen = !bub.classList.contains("clamped");
+      if (isOpen){ bub.classList.add("clamped"); expandedMsgs[key] = false; }
+      else { bub.classList.remove("clamped"); expandedMsgs[key] = true; }
+      btn.textContent = isOpen ? "더 보기" : "접기";
+      btn.setAttribute("aria-expanded", isOpen ? "false" : "true");
+      updateJump();
+    });
+    wrap.appendChild(btn);
   }
 
   function typingNode(ai){
@@ -6236,6 +6429,84 @@
   renderMeetStats();
   syncButtons();
   syncBoot();
+
+  /* ============================================================
+     A2 무대 접기·대화 한 겹 스크롤·긴 답변 접기
+     ============================================================ */
+  var UI_KEY = "sond-office-ui-v1";
+  var uiPrefs = { stage:"" };
+  var jdSeen = 0;   /* ‘맨 아래로’ 배지 기준 — 마지막으로 바닥을 봤을 때의 말풍선 수 */
+  function uiLoad(){ try{ var d = JSON.parse(localStorage.getItem(UI_KEY) || "null"); if (d && typeof d.stage === "string") uiPrefs.stage = d.stage; }catch(e){} }
+  function uiSave(){ try{ localStorage.setItem(UI_KEY, JSON.stringify(uiPrefs)); }catch(e){} }
+
+  /* ---------- A2 : 무대 접기/펼치기 ---------- */
+  function stageOpen(){ var st = $("stage"); return !!st && !st.classList.contains("collapsed"); }
+  function applyStage(open, remember){
+    var st = $("stage"); if (!st) return;
+    st.classList.toggle("collapsed", !open);
+    var tg = $("stageToggle");
+    if (tg) tg.setAttribute("aria-expanded", open ? "true" : "false");
+    if ($("stageToggleTxt")) $("stageToggleTxt").textContent = open ? "무대 접기" : "무대 보기";
+    if (remember){ uiPrefs.stage = open ? "open" : "closed"; uiSave(); }
+  }
+
+  /* ---------- A2 : 대화 한 겹 스크롤 ---------- */
+  function chatScrollEnd(smooth, force){
+    var c = $("chat"); if (!c || !c.getClientRects().length) return;
+    var r = c.getBoundingClientRect();
+    var target = window.scrollY + r.bottom - window.innerHeight + 10;
+    if (!force && target <= window.scrollY + 6) return;  /* 이미 바닥 근처 */
+    try{ window.scrollTo({ top: Math.max(0, target), behavior: smooth ? "smooth" : "auto" }); }
+    catch(e){ window.scrollTo(0, Math.max(0, target)); }
+  }
+  function chatAtEnd(){
+    var c = $("chat"); if (!c || !c.getClientRects().length) return true;
+    return (c.getBoundingClientRect().bottom - window.innerHeight) < 80;
+  }
+  function updateJump(){
+    var b = $("jumpDown"); if (!b) return;
+    var pane = $("pane-meet");
+    if (!pane || pane.hidden || !meet.msgs.length){ b.classList.remove("on"); document.querySelector(".composer").classList.remove("mini"); return; }
+    var atEnd = chatAtEnd();
+    if (atEnd){ jdSeen = meet.msgs.length; b.classList.remove("on"); }
+    else {
+      var n = Math.max(0, meet.msgs.length - jdSeen);
+      if ($("jumpTxt")) $("jumpTxt").textContent = "↓ 맨 아래로";
+      var nb = $("jumpN");
+      if (nb){ nb.hidden = !n; nb.textContent = n > 99 ? "99+" : String(n); }
+      b.classList.add("on");
+    }
+    updateComposer(atEnd);
+  }
+  /* 대화를 위로 올려 읽는 동안에는 입력창을 접는다 */
+  function updateComposer(atEnd){
+    var c = document.querySelector(".composer"); if (!c) return;
+    var focused = c.contains(document.activeElement);
+    c.classList.toggle("mini", !atEnd && !focused);
+  }
+
+  (function initUiFixes(){
+    uiLoad();
+    /* A2 — 폰(≤480px)은 무대 기본 접기, 데스크톱은 펼침 유지 */
+    var defOpen = uiPrefs.stage ? (uiPrefs.stage === "open") : !(window.matchMedia && window.matchMedia("(max-width:480px)").matches);
+    applyStage(defOpen, false);
+    var tg = $("stageToggle");
+    if (tg) tg.addEventListener("click", function(){ applyStage(!stageOpen(), true); updateJump(); });
+    var jd = $("jumpDown");
+    if (jd) jd.addEventListener("click", function(){ chatScrollEnd(true, true); jdSeen = meet.msgs.length; setTimeout(updateJump, 400); });
+    var ai = $("agendaIn");
+    if (ai){
+      ai.addEventListener("focus", function(){ updateJump(); });
+      ai.addEventListener("blur", function(){ setTimeout(updateJump, 120); });
+      ai.addEventListener("input", function(){ updateComposer(chatAtEnd()); });
+    }
+    var raf = 0;
+    window.addEventListener("scroll", function(){
+      if (raf) return; raf = requestAnimationFrame(function(){ raf = 0; updateJump(); });
+    }, { passive:true });
+    window.addEventListener("resize", function(){ updateJump(); });
+    updateJump();
+  })();
 
   Array.prototype.forEach.call(document.querySelectorAll("[data-goto]"), function(b){
     b.addEventListener("click", function(){ showPane(b.getAttribute("data-goto")); });
