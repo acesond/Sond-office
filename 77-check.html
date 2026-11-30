@@ -36,7 +36,7 @@ function until(fn, ms){
 }
 
 /* 라이브 team.html 을 같은 출처에서 받아, 검증용 훅 한 줄만 넣고 iframe 에 그대로 실행한다.
-   (훅은 IIFE 안 render/$ 를 밖에서 부를 수 있게 노출 — 60초 자동 갱신·포커스 복귀 때 벌어지는
+   (훅은 IIFE 안 render/$ 를 밖에서 부를 수 있게 노출 — 60초 자동 갱신·탭 복귀(focus) 때 벌어지는
     재렌더를 그대로 재현하기 위한 것. 나머지 코드는 라이브 파일과 같다) */
 async function frame(w, h){
   var res = await fetch('team.html?cb=' + Date.now(), {cache:'no-store'});
@@ -53,15 +53,37 @@ async function frame(w, h){
   return f;
 }
 
-/* 다운로드 링크 중 지금 보이는 것 하나 고르기 */
+/* 다운로드 링크 중 지금 보이는 것 하나 — 저장소에 실제로 있는 파일을 먼저 고른다(404 회피) */
 function pickVisibleDownload(d, tl){
-  var rows = d.querySelectorAll('a.dl-a[download]');
+  var rows = d.querySelectorAll('.dlrow');
   var box = tl.getBoundingClientRect();
+  var inRepo = [], any = [];
   for (var i = 0; i < rows.length; i++){
-    var r = rows[i].getBoundingClientRect();
-    if (r.top > box.top + 8 && r.bottom < box.bottom - 8) return rows[i];
+    var a = rows[i].querySelector('a.dl-a[download]');
+    if (!a) continue;
+    var txt = rows[i].textContent || '';
+    if (/저장소에 있음/.test(txt)) inRepo.push({row: rows[i], a: a});
+    any.push({row: rows[i], a: a});
   }
-  return rows[rows.length - 1] || null;
+  function visible(list){
+    for (var j = 0; j < list.length; j++){
+      var r = list[j].a.getBoundingClientRect();
+      if (r.top > box.top + 8 && r.bottom < box.bottom - 8) return list[j];
+    }
+    return null;
+  }
+  return visible(inRepo) || inRepo[0] || visible(any) || any[any.length - 1] || null;
+}
+
+/* 재렌더 뒤 스크롤이 어디로 갔는지 — smooth 애니메이션이 끝난 뒤 값까지 본다 */
+async function afterRender(tl, probe){
+  probe.render();
+  await sleep(200);
+  var at200 = tl.scrollTop;
+  await sleep(700);
+  var at900 = tl.scrollTop;
+  await sleep(700);
+  return {at200: at200, at900: at900, at1600: tl.scrollTop};
 }
 
 async function one(id, w, h){
@@ -72,65 +94,63 @@ async function one(id, w, h){
   win.addEventListener('unhandledrejection', function(e){ ERR.push('rejection:' + ((e.reason && e.reason.message) || e.reason)); });
 
   var ok = await until(function(){
-    return d.readyState === 'complete' && d.querySelector('.ctab') && d.querySelector('.dlrow, .msg');
+    return d.querySelectorAll('.ctab').length >= 5 && d.getElementById('timeline');
   }, 20000);
-  await sleep(900);
-  log(id + '.boot', {ready: !!ok, href: d.location.href.indexOf('team.html') >= 0});
+  log(id + '.boot', {ready: !!ok, href: /\/team\.html$/.test(d.location.pathname)});
+  if (!ok) return;
 
-  /* 1) 다운로드 탭으로 */
+  /* 1) 다운로드 탭 */
   var tab = d.querySelector('.ctab.ct-download');
-  if (!tab) { log(id + '.tab', 'missing'); return; }
   tab.click();
   var rows = await until(function(){
     var n = d.querySelectorAll('.dlrow').length;
     return n ? n : null;
   }, 15000);
-  log(id + '.tab', {rows: rows, cls: d.querySelector('.ctab.on') ? d.querySelector('.ctab.on').textContent : ''});
-
   var tl = d.getElementById('timeline');
-  log(id + '.metrics', {scrollH: tl.scrollHeight, clientH: tl.clientHeight,
-                        overflowX: d.documentElement.scrollWidth - d.documentElement.clientWidth,
-                        bodyOverflowX: d.documentElement.scrollWidth - win.innerWidth});
+  log(id + '.tab', {rows: rows, cls: (d.querySelector('.ctab.on') || {}).textContent});
 
-  /* 2) 중간으로 스크롤 → 자동 갱신이 하던 재렌더를 그대로 한 번 */
+  /* 2) 중간으로 스크롤 → 자동 갱신이 하던 재렌더 */
   tl.scrollTo({top: 700, behavior: 'instant'});
   await sleep(250);
   var midBefore = tl.scrollTop;
-  win.__probe.render();
-  await sleep(350);
-  var midAfter = tl.scrollTop;
+  var mid = await afterRender(tl, win.__probe);
 
   /* 3) 하단으로 스크롤 → 재렌더 */
   tl.scrollTo({top: tl.scrollHeight, behavior: 'instant'});
   await sleep(250);
   var botBefore = tl.scrollTop;
-  win.__probe.render();
-  await sleep(350);
-  var botAfter = tl.scrollTop;
+  var bot = await afterRender(tl, win.__probe);
 
-  /* 4) 실제 다운로드 클릭 — 클릭 전후 스크롤 위치 */
+  /* 4) 실제 다운로드 클릭 — 클릭 전후 스크롤 */
   tl.scrollTo({top: 820, behavior: 'instant'});
   await sleep(250);
-  var a = pickVisibleDownload(d, tl);
+  var pick = pickVisibleDownload(d, tl);
   var clickBefore = tl.scrollTop, winY0 = win.scrollY;
-  var href = a ? a.getAttribute('href') : '';
-  if (a) a.click();
-  await sleep(1600);
+  var name = '';
+  if (pick){
+    name = decodeURIComponent((pick.a.getAttribute('href') || '').split('/').pop() || '');
+    pick.a.click();
+  }
+  await sleep(500);
+  var clickAfter500 = tl.scrollTop;
+  await sleep(1300);
   var clickAfter = tl.scrollTop, winY1 = win.scrollY;
-  var toastEl = d.querySelector('#toastWrap .toast');
   var toast = '';
-  try { toast = toastEl ? toastEl.textContent : ''; } catch(e){}
-  log(id + '.click', {href: decodeURIComponent(href.split('/').pop() || ''),
-                      clickBefore: clickBefore, clickAfter: clickAfter,
-                      winY: [winY0, winY1], toast: toast,
-                      tempAnchors: d.querySelectorAll('body > a[download]').length,
-                      stylePos: (function(){ var t = d.querySelector('body > a[download]'); return t ? t.style.cssText : ''; })()});
+  try { var t = d.querySelector('#toastWrap .toast'); toast = t ? t.textContent : ''; } catch(e){}
+
+  log(id + '.click', {
+    file: name, clickBefore: clickBefore, clickAfter500: clickAfter500, clickAfter: clickAfter,
+    winY: [winY0, winY1], toast: toast,
+    tempAnchor: (function(){ var a = d.querySelector('body > a[download]'); return a ? a.style.cssText : ''; })(),
+    newTab: d.querySelectorAll('.dlrow').length ? 'page stays' : 'page left'
+  });
 
   log(id + '.result', {
-    mid: [midBefore, midAfter],
-    bottom: [botBefore, botAfter],
+    mid: [midBefore, mid],
+    bottom: [botBefore, bot],
+    renderKept: (midBefore === mid.at1600) && (botBefore === bot.at1600),
     clickKept: clickBefore === clickAfter,
-    renderKept: (midBefore === midAfter) && (botBefore === botAfter),
+    overflowX: d.documentElement.scrollWidth - d.documentElement.clientWidth,
     errors: ERR.length, errorList: ERR.slice(0, 5)
   });
 }
@@ -138,9 +158,9 @@ async function one(id, w, h){
 (async function(){
   try {
     await one('w390', 390, 844);
-    document.getElementById('out').textContent = JSON.stringify(R, null, 1);
+    out.textContent = JSON.stringify(R, null, 1);
     await one('w1280', 1280, 900);
-    document.getElementById('out').textContent = JSON.stringify(R, null, 1);
+    out.textContent = JSON.stringify(R, null, 1);
     log('done', true);
   } catch (e) {
     log('FATAL', String((e && e.stack) || e));
