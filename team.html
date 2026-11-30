@@ -3592,7 +3592,7 @@
     var today = state.todayKey;
     var past = list.filter(function(s){ return s.key !== today; });
     var shown = past.slice(0, 10);
-    if (cur !== 'all' && cur !== today && !shown.some(function(s){ return s.key === cur; })){
+    if (cur && cur !== 'all' && cur !== today && !shown.some(function(s){ return s.key === cur; })){
       shown = [{key:cur, n:counts[cur] || 0}].concat(shown);
     }
     var out = [];
