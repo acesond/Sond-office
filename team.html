@@ -7228,6 +7228,8 @@
 
   // 탭으로 돌아왔을 때도 04:00·자정 경계를 넘겼는지 확인 + GitHub 조용히 재조회
   function autoRefresh(why){
+    /* 🔐 #85 — 잠긴 동안에는 GitHub 을 부르지 않는다(60초 타이머·탭 복귀 모두) */
+    if (window.__sondAuth && !window.__sondAuth.isAuthed()) return;
     if (!state.token || document.hidden) return;
     loadLive(true, true);                 /* 토스트·스크롤 이동·오류 표시 없는 조용한 갱신 */
   }
