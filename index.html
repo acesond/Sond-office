@@ -1140,6 +1140,77 @@
     .tfull{display:none}
     .tshort{display:inline}
   }
+
+  /* ============================================================
+     A1 · 대표실 ↔ 피클팀 서로 가는 버튼·탭 (#63)
+     ============================================================ */
+
+  /* 헤더의 앱 전환 버튼 (대표실 → 피클팀) */
+  .app-switch{
+    display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;
+    background:rgba(98,80,200,.09);border:1px solid rgba(98,80,200,.24);color:#4b3aa0;
+    text-decoration:none;padding:8px 12px;border-radius:11px;
+    font-size:12.5px;font-weight:800;white-space:nowrap;min-height:36px;
+  }
+  .app-switch:active{transform:translateY(1px);background:rgba(98,80,200,.16)}
+  .app-switch .as-ic{font-size:14px;line-height:1}
+
+  /* 탭 줄의 피클팀 탭 — 누르면 team.html로 (지금 탭 줄에서는 ‘다른 앱’ 색으로 구분) */
+  .tab-app{background:rgba(98,80,200,.08);border-color:rgba(98,80,200,.22);color:#4b3aa0;text-decoration:none}
+  .tab-app:active,.tab-app:focus-visible{background:rgba(98,80,200,.16)}
+
+  /* #61 검수 잔여 — 데스크톱 탭 39px → 44px */
+  .tab{min-height:44px}
+  /* #61 검수 잔여 — 회의방 보조 버튼(합치기·다른 안건) 44px */
+  #mergeBtn, #newRoomBtn{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+
+  /* 폰 하단 2버튼 앱 전환 바 (≤=480px) — 기본은 숨깁니다 */
+  .appbar{display:none}
+
+  @media (max-width:560px){
+    a.drive-link .dl-lbl{display:none}
+    a.drive-link{padding:8px 10px;min-width:44px;justify-content:center}
+    .app-switch{min-height:44px;padding:8px 10px}
+    .top-in{gap:8px}
+  }
+
+  @media (max-width:480px){
+    body{padding-bottom:calc(58px + env(safe-area-inset-bottom))}
+    .appbar{
+      display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;
+      gap:8px;padding:6px 10px calc(6px + env(safe-area-inset-bottom));
+      background:rgba(255,255,255,.97);
+      backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+      border-top:1px solid var(--line);box-shadow:0 -8px 20px rgba(15,23,42,.07);
+    }
+    .ab-item{
+      flex:1 1 0;min-width:0;min-height:44px;
+      display:inline-flex;align-items:center;justify-content:center;gap:6px;
+      text-decoration:none;font-size:13px;font-weight:800;color:var(--muted);
+      border:1px solid var(--line);border-radius:12px;background:#fbfcff;
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    }
+    .ab-item.on{background:var(--gold-soft);border-color:rgba(225,156,34,.45);color:var(--gold-ink)}
+    .ab-item:active{transform:translateY(1px)}
+    /* 고정 입력창은 바 위로 */
+    .composer{bottom:calc(57px + env(safe-area-inset-bottom))}
+  }
+
+  @media (max-width:380px){
+    .app-switch .as-t{display:none}
+    .app-switch{min-width:44px;justify-content:center;padding:8px 9px}
+  }
+
+  /* 6개 탭(대표실·회의·후보·아이디어·메모·피클팀)을 폰 한 줄에 — 아이콘 위/이름 아래 */
+  @media (max-width:430px){
+    .tabs-in{gap:3px;padding:6px 8px}
+    .tab{
+      flex:1 1 0;min-width:0;min-height:44px;
+      flex-direction:column;gap:1px;padding:5px 2px;line-height:1.15;
+    }
+    .tab .ti{font-size:13px;line-height:1.1}
+    .tab .tl{display:block;font-size:12px;line-height:1.15}
+  }
 </style>
 </head>
 <body>
@@ -1156,8 +1227,11 @@
     <button class="syncbtn" id="syncBtn" type="button" title="PC·모바일 자동 동기화 설정" aria-label="PC·모바일 자동 동기화 설정" aria-haspopup="dialog">
       <span class="dot" aria-hidden="true"></span><span class="syncbtn-ico" aria-hidden="true">🔄</span><span class="syncbtn-txt" id="syncBtnTxt">미연결</span>
     </button>
-    <a class="drive-link" id="driveLink" href="https://drive.google.com/drive/folders/1vBbTb8d0J9nNhSxWMpSP7-FPkn8gRVDs" target="_blank" rel="noopener">
-      <span aria-hidden="true">📂</span><span>공용 사무실</span>
+    <a class="drive-link" id="driveLink" href="https://drive.google.com/drive/folders/1vBbTb8d0J9nNhSxWMpSP7-FPkn8gRVDs" target="_blank" rel="noopener" aria-label="공용 사무실(드라이브) 열기">
+      <span aria-hidden="true">📂</span><span class="dl-lbl">공용 사무실</span>
+    </a>
+    <a class="app-switch" id="toTeam" href="team.html" aria-label="피클팀 작업방으로 이동 (team.html)">
+      <span class="as-ic" aria-hidden="true">🌈</span><span class="as-t">피클팀</span>
     </a>
   </div>
 </header>
@@ -1169,6 +1243,7 @@
     <button class="tab" role="tab" id="tabbtn-cands" aria-selected="false" aria-controls="pane-cands" data-pane="cands"><span class="ti" aria-hidden="true">📊</span><span class="tl"><span class="tfull">사업후보</span><span class="tshort">후보</span></span> <span class="n" id="cntCand">0</span></button>
     <button class="tab" role="tab" id="tabbtn-ideas" aria-selected="false" aria-controls="pane-ideas" data-pane="ideas"><span class="ti" aria-hidden="true">💡</span><span class="tl"><span class="tfull">아이디어</span><span class="tshort">아이디어</span></span> <span class="n" id="cntIdeas">0</span></button>
     <button class="tab" role="tab" id="tabbtn-memo" aria-selected="false" aria-controls="pane-memo" data-pane="memo"><span class="ti" aria-hidden="true">📝</span><span class="tl"><span class="tfull">메모</span><span class="tshort">메모</span></span> <span class="n" id="cntAgenda">0</span></button>
+    <a class="tab tab-app" id="tabbtn-team" href="team.html" aria-label="피클팀 작업방 열기 (team.html)"><span class="ti" aria-hidden="true">🌈</span><span class="tl"><span class="tfull">피클팀</span><span class="tshort">피클팀</span></span></a>
   </div>
 </nav>
 
@@ -1433,6 +1508,12 @@
 </div>
 
 <div id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+<!-- A1 · 폰 하단 2버튼 앱 전환 바 (≤480px) -->
+<nav class="appbar" aria-label="앱 전환">
+  <a class="ab-item on" href="index.html" aria-current="page"><span aria-hidden="true">👑</span><span>대표실</span></a>
+  <a class="ab-item" href="team.html"><span aria-hidden="true">🌈</span><span>피클팀</span></a>
+</nav>
 
 <div class="modal" id="modal" hidden>
   <div class="box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -2369,7 +2450,7 @@
       });
     }
   }
-  Array.prototype.forEach.call(document.querySelectorAll(".tab"), function(b){
+  Array.prototype.forEach.call(document.querySelectorAll(".tab[data-pane]"), function(b){
     b.addEventListener("click", function(){ showPane(b.getAttribute("data-pane")); });
   });
 
