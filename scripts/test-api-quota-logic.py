@@ -355,6 +355,20 @@ check("DOM: 점검 결과 저장(state·시각·헤더)", [saved["openai"]["stat
       ["credit", 429, "limit", "4980", "HTTP 200 정상 응답"])
 check("DOM: 저장분에 키가 없다", "sk-ant" not in domctx.eval("localStorage.getItem('sond-office-quota-v1')"), True)
 
+# ---------- 8) 예전 저장분 마이그레이션 (#87 전 기본값 5를 잔액처럼 보여 주지 않는다) ----------
+domctx.eval(block("var USAGE_KEY"))
+domctx.eval(block("function usageDayKey(d)"))
+domctx.eval("""localStorage.setItem('sond-office-usage-v1', JSON.stringify({
+  anthropic:{inTok:0,outTok:0,calls:0,cost:0,credit:5,day:"",dayCalls:0},
+  openai:{inTok:0,outTok:0,calls:0,cost:0,credit:20,creditSet:true,day:"",dayCalls:0},
+  google:{inTok:0,outTok:0,calls:0,cost:0,credit:0,creditSet:false,day:"",dayCalls:0}
+}));""")
+domctx.eval(block("function loadUsage()"))
+domctx.eval("loadUsage();")
+check("예전 저장분(옛 기본값 5) → 기준액 미입력", val("[usage.anthropic.creditSet, usage.anthropic.credit]"), [False, 0])
+check("직접 넣어 둔 값(20)은 그대로 유지", val("[usage.openai.creditSet, usage.openai.credit]"), [True, 20])
+check("모델별 기록 없던 저장분도 안전하게 빈 객체", val("JSON.stringify(usage.anthropic.models)"), "{}")
+
 print("\n== 결과 : %d PASS / %d FAIL" % (passes, len(fails)))
 if fails:
     print("실패: " + ", ".join(fails))

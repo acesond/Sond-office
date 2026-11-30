@@ -245,7 +245,8 @@
   }
   .qhead{display:flex;align-items:flex-start;gap:9px;flex-wrap:wrap}
   .qhead .qh-tx{flex:1 1 220px;min-width:0}
-  .qhead h2.sec{margin:0 0 3px}
+  .qhead h2.sec{margin:0 0 3px;flex-wrap:wrap;row-gap:2px}
+  .qhead h2.sec .hint{flex:0 1 auto;min-width:0}
   .qnote{margin:0;font-size:10.5px;font-weight:600;color:var(--muted2);line-height:1.45}
   .qhead .btn{flex:0 0 auto}
   .qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:9px;margin-top:10px}
@@ -2286,8 +2287,10 @@
         b.estCalls = Math.max(0, Number(r.estCalls) || 0);
         if(r.credit !== undefined && r.credit !== null && isFinite(Number(r.credit)) && Number(r.credit) >= 0)
           b.credit = Number(r.credit);
-        /* 충전 기준액을 넣은 적이 있는지 — 예전 저장분(creditSet 없이 값만 있는 경우)은 값이 있으면 넣은 것으로 본다 */
-        b.creditSet = (r.creditSet === true) || (r.creditSet === undefined && Number(r.credit) > 0);
+        /* 충전 기준액을 넣은 적이 있는지 — #87 전 저장분(creditSet 없음)은 '미입력'으로 본다.
+           예전 기본값(5)을 그대로 잔액처럼 보여 주면 없는 숫자를 지어내는 셈이기 때문이다. */
+        b.creditSet = (r.creditSet === true);
+        if(!b.creditSet) b.credit = 0;
         /* #87 — 모델별 누적(제공사·모델별 표에 쓴다) */
         if(r.models && typeof r.models === "object"){
           Object.keys(r.models).forEach(function(m){
