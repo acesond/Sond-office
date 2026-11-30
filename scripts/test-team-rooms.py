@@ -82,8 +82,8 @@ parts = [
 ctx = quickjs.Context()
 ctx.eval('\n'.join(parts))
 ctx.eval('''
-var PEOPLE = {sonseonghun1:{name:'대장'}, belbes8:{name:'1호기'}, eomma70:{name:'2호기'}, sond3:{name:'3호기'}};
-var ORDER = ['sonseonghun1','belbes8','eomma70','sond3'];
+var PEOPLE = {sonseonghun1:{name:'대장'}, belbes8:{name:'1호기'}, eomma70:{name:'2호기'}, sond3:{name:'3호기'}, bestny:{name:'4호기'}};
+var ORDER = ['sonseonghun1','belbes8','eomma70','sond3','bestny'];
 var LEADER = 'sonseonghun1';
 var OFFICE_ROOMS = {ceo:{}, work:{}, lounge:{}, dorm:{}};
 var state = {live: null, rooms: {}};
@@ -144,6 +144,17 @@ ctx.set('__T', json.dumps(issue(900, '[2호기] 아침 브리핑 및 주요 현�
 check('말머리만 있는 이슈 → 2호기', ctx.eval('issueWho(JSON.parse(__T))'), 'eomma70')
 ctx.set('__T', json.dumps(issue(901, '아무 말머리 없음', ['owner:sond3']), ensure_ascii=False))
 check('owner 라벨이 있으면 라벨 우선', ctx.eval('issueWho(JSON.parse(__T))'), 'sond3')
+# ── 4호기(@bestny) 담당 판정 ──
+ctx.set('__T', json.dumps(issue(902, '[4호기] 신규 배정 일감', []), ensure_ascii=False))
+check('말머리 [4호기]만 있는 이슈 → 4호기', ctx.eval('issueWho(JSON.parse(__T))'), 'bestny')
+ctx.set('__T', json.dumps(issue(903, '[4호기] 신규 배정 일감', ['owner:bestny']), ensure_ascii=False))
+check('owner:bestny 라벨 → 4호기', ctx.eval('issueWho(JSON.parse(__T))'), 'bestny')
+ctx.eval("__T = JSON.stringify({number:904, title:'[베스트니] 이슈', labels:[], assignees:[], state:'open'});")
+check('말머리 [베스트니] → 4호기', ctx.eval('issueWho(JSON.parse(__T))'), 'bestny')
+ctx.eval("__T = JSON.stringify({number:905, title:'[bestny] 이슈', labels:[], assignees:[], state:'open'});")
+check('말머리 [bestny] → 4호기', ctx.eval('issueWho(JSON.parse(__T))'), 'bestny')
+ctx.set('__B', json.dumps('✋ [4호기] 새 일감 착수합니다', ensure_ascii=False))
+check('댓글 말머리 [4호기] → 4호기', ctx.eval('whoFromComment(__B, null)'), 'bestny')
 
 # ---------- 3) 실제 저장소 이슈로 방 배정 ----------
 real = [i for i in ISSUES if not i.get('pull_request')]
@@ -259,6 +270,22 @@ check('  └ 상태 문구 ‘지시 1 + 루틴 · 바쁨’', ctx.eval('labelOf
 set_data(issues=[issue(62, '[2호기] 피클팀 일하는데 작업실 안들어간다', ['status:doing', 'owner:eomma70'])],
          quota={'eomma70': {'state': 'low', 'pct': 3}})
 check('한도 부족 → 기숙사', ctx.eval('roomOf("eomma70")'), 'dorm')
+
+# ── 4호기(@bestny) 방 배정 ──
+set_data(issues=[issue(81, '[4호기] team.html에 4호기(@bestny) 팀원 추가', ['status:doing', 'owner:bestny'])],
+         comments=[comment(81, '✋ [4호기] 착수했습니다', 3)])
+check('4호기 지시 일감 + 착수 댓글 → 작업실', ctx.eval('roomOf("bestny")'), 'work')
+check('  └ 상태 문구 ‘지시 1 · 바쁨’', ctx.eval('labelOf("bestny")'), '지시 1 · 바쁨')
+set_data(issues=[issue(81, '[4호기] team.html에 4호기(@bestny) 팀원 추가', ['status:doing', 'owner:bestny'])])
+check('4호기 status:doing 지시 일감 → 작업실', ctx.eval('roomOf("bestny")'), 'work')
+set_data(issues=[issue(81, '[4호기] team.html에 4호기(@bestny) 팀원 추가', ['status:todo', 'owner:bestny'])])
+check('4호기 todo 일감·댓글 없음 → 휴게실', ctx.eval('roomOf("bestny")'), 'lounge')
+set_data(issues=[issue(81, '[4호기] team.html에 4호기(@bestny) 팀원 추가', ['status:doing', 'owner:bestny'])],
+         quota={'bestny': {'state': 'low', 'pct': 2}})
+check('4호기 한도 부족 → 기숙사', ctx.eval('roomOf("bestny")'), 'dorm')
+set_data(issues=[issue(81, '[4호기] team.html에 4호기(@bestny) 팀원 추가', ['status:doing', 'owner:bestny'])])
+ctx.eval('state.rooms = {bestny:{r:"lounge", at: Date.now() - 5*60*1000}};')
+check('4호기 수동 고정 → 고정한 방', ctx.eval('roomOf("bestny")'), 'lounge')
 
 # ---------- 5) 수동 고정 만료 ----------
 set_data(issues=[issue(62, '[2호기] 피클팀 일하는데 작업실 안들어간다', ['status:doing', 'owner:eomma70'])])

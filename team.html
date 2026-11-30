@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F6F5FA">
 <meta name="robots" content="noindex,nofollow">
-<meta name="description" content="피클팀 공용 작업방 — 손성훈(대장)과 1호기·2호기·3호기가 이슈로 일을 나누는 채팅형 작업판">
+<meta name="description" content="피클팀 공용 작업방 — 손성훈(대장)과 1호기·2호기·3호기·4호기가 이슈로 일을 나누는 채팅형 작업판">
 <title>🌈 대장 · 피클팀 공용 작업방</title>
 <style>
   :root{
@@ -118,7 +118,7 @@
   /* ================= character stage ================= */
   .stage{
     flex:0 0 auto;position:relative;z-index:10;
-    display:grid;grid-template-columns:repeat(4,1fr);align-items:end;
+    display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;
     gap:2px;padding:8px 10px 2px;
     background:linear-gradient(180deg,#FFFFFF 0%,#FCFBFF 46%,var(--bg) 100%);
   }
@@ -138,6 +138,7 @@
   .critter:nth-child(2) .cr-wrap{animation-delay:.45s}
   .critter:nth-child(3) .cr-wrap{animation-delay:.9s}
   .critter:nth-child(4) .cr-wrap{animation-delay:1.35s}
+  .critter:nth-child(5) .cr-wrap{animation-delay:1.8s}
   @keyframes bob{
     0%,100%{transform:translateY(0) scale(1)}
     50%{transform:translateY(-2.5px) scale(1.018)}
@@ -181,6 +182,7 @@
   .critter:nth-child(2) .pav .eyes{animation-duration:6.4s;animation-delay:.8s}
   .critter:nth-child(3) .pav .eyes{animation-duration:6.9s;animation-delay:2.1s}
   .critter:nth-child(4) .pav .eyes{animation-duration:6.2s;animation-delay:3.4s}
+  .critter:nth-child(5) .pav .eyes{animation-duration:6.6s;animation-delay:1.7s}
   @keyframes blink{
     0%,91%,100%{transform:scaleY(1)}
     93.5%,95%{transform:scaleY(.08)}
@@ -1325,6 +1327,7 @@
   .off-av:nth-child(2) .av-w{animation-delay:.6s}
   .off-av:nth-child(3) .av-w{animation-delay:1.2s}
   .off-av:nth-child(4) .av-w{animation-delay:1.8s}
+  .off-av:nth-child(5) .av-w{animation-delay:2.4s}
   @keyframes offbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
   .off-av .av-w svg{display:block;width:30px;height:auto}
   @supports (container-type:inline-size){
@@ -1671,6 +1674,7 @@
           <option value="belbes8">1호기</option>
           <option value="eomma70">2호기</option>
           <option value="sond3">3호기</option>
+          <option value="bestny">4호기</option>
         </select>
       </span>
       <span class="selchip prj">
@@ -1781,20 +1785,29 @@
       role:'팀원 · 일감 처리',
       status:'이슈 대기', short:'합류', ok:true,
       color:'#D9592B', light:'#FFA96F', initial:'2'
+    },
+    bestny: {
+      key:'bestny', name:'4호기', alias:'', handle:'@bestny',
+      role:'팀원 · 일감 처리',
+      status:'이슈 대기', short:'합류', ok:true,
+      color:'#1E62C9', light:'#8FC0FF', initial:'4'
     }
   };
-  var ORDER = ['sonseonghun1','belbes8','eomma70','sond3'];
+  var ORDER = ['sonseonghun1','belbes8','eomma70','sond3','bestny'];
 
   /* 💬 피클 앱 대화방 바로가기(딥링크) — 피클 상세 시트에서 해당 대화방을 바로 엽니다 */
   var PICKLE_CHAT = {
     belbes8: 'pickle://chat?room_id=01a20e2a-4076-7238-9961-a447141b356c',   // 1호기
     eomma70: 'pickle://chat?room_id=01a220e3-4c85-7275-bcd0-71ec333aec03',   // 2호기
     sond3:   'pickle://chat?room_id=01a21dd6-83a8-7565-a03a-af5d38b9cb60'    // 3호기
+    /* 4호기(@bestny) — 확인된 대화방 room_id 가 없어 넣지 않는다(가짜 링크 금지).
+       대신 상세 시트에서 “앱에서 직접 열어 달라”고 안내한다. */
   };
 
   /* 📱 피클 앱 바로가기 — 한도 화면 직통 딥링크는 없고 앱만 엽니다.
      · 1·2·3호기 = 검증된 대화방 스킴(PICKLE_CHAT) 재사용
      · 대장 = 방 링크가 없어 기본 채팅(pickle://chat)으로 앱을 엽니다 (성훈님 요청 2026-11-30 15:05)
+     · 4호기 = 대화방 링크 미확인 → 버튼 없이 안내 문구만 (추정 주소·가짜 room_id 금지)
      · 한도·사용량 화면용 추정 주소는 넣지 않습니다 */
   var PICKLE_APP = {
     sonseonghun1: 'pickle://chat'   // 대장 — 기본 채팅
@@ -1807,7 +1820,7 @@
   }
 
   var TARGET_LABEL = {
-    all:'전체', auto:'자동(충분)', sonseonghun1:'[손디]', belbes8:'[1호기]', eomma70:'[2호기]', sond3:'[3호기]'
+    all:'전체', auto:'자동(충분)', sonseonghun1:'[손디]', belbes8:'[1호기]', eomma70:'[2호기]', sond3:'[3호기]', bestny:'[4호기]'
   };
 
   /* 📌 피클별 전담 업무 · 지금 하는 일 */
@@ -1827,6 +1840,10 @@
     sond3: {
       duty:'대구 1호선 맛집 블로그 · `@everyday_hotdeal` 스레드 초안 제작',
       now:'대구 1호선 5개 역(25곳) 1차 초안 · 핫딜 스레드 5일치 초안 운영'
+    },
+    bestny: {
+      duty:'팀원 · 신규 합류 (전담 업무는 대장 배정 대기)',
+      now:'배정된 일감 대기'
     }
   };
   var PROJECT_LABEL = {
@@ -1839,7 +1856,7 @@
      ========================================================= */
   var QUOTA_KEY   = 'pickle_team_quota';
   var QUOTA_HOUR  = 4;              // 매일 04:00 KST 자동 리셋
-  var AUTO_POOL   = ['belbes8','eomma70','sond3'];   // 자동 배정 우선 대상(실무 팀원 3명)
+  var AUTO_POOL   = ['belbes8','eomma70','sond3','bestny'];   // 자동 배정 우선 대상(실무 팀원 4명)
   var LEADER      = 'sonseonghun1';                  // 대장 — 자동 배정에서 항상 마지막 순위
   var QUOTA_STATES = {
     free:  {key:'free',   label:'충분', tone:'green'},
@@ -2083,8 +2100,8 @@
 
   /* =========================================================
      자동(여유) 배정 계산 — 대장은 항상 맨 마지막 순위
-     ① 팀원(1·2·3호기) 중 ‘부족’ 제외 ② 여유 > 보통 ③ 같은 등급 안에서 잔여 % 높은 순 ④ 일감 적은 순
-     ⑤ 팀원 셋 다 부족일 때만 대장(여유·보통이면) — 대장은 항상 여유를 지킨다
+     ① 팀원(1·2·3·4호기) 중 ‘부족’ 제외 ② 여유 > 보통 ③ 같은 등급 안에서 잔여 % 높은 순 ④ 일감 적은 순
+     ⑤ 팀원 넷 다 부족일 때만 대장(여유·보통이면) — 대장은 항상 여유를 지킨다
      ⑥ 대장까지 부족이면 → 일감이 가장 적은 팀원으로 폴백(안내 문구 노출, 대장보다 팀원 먼저)
      ========================================================= */
   function autoPick(){
@@ -2123,7 +2140,7 @@
       });
       return done(usable[0], false, false);
     }
-    // 팀원 셋 다 부족 — 그래도 대장은 마지막 순위에서만
+    // 팀원 넷 다 부족 — 그래도 대장은 마지막 순위에서만
     if (lead.q.state !== 'low') return done(lead, false, true);
     // 대장까지 부족 — 대장보다 팀원 먼저, 일감이 가장 적은 팀원으로
     var fallback = team.slice().sort(function(a, b){
@@ -2592,13 +2609,14 @@
     return false;
   }
   /* 댓글 → 피클 매핑
-     · 말머리 [손디]/[대장] = 대장(ㅅ) · [1호기]/[벨벳] = 1호기(1) · [2호기]/[엄마] = 2호기(2) · [3호기]/[3번] = 3호기(3)
+     · 말머리 [손디]/[대장] = 대장(ㅅ) · [1호기]/[벨벳] = 1호기(1) · [2호기]/[엄마] = 2호기(2) · [3호기]/[3번] = 3호기(3) · [4호기]/[베스트니] = 4호기(4)
      · 말머리가 없으면 그 이슈의 owner:* 라벨(또는 assignee)을 따르고, 그것도 없으면 대장 */
   var HEAD_MAP = [
     {key:'sonseonghun1', re:/(손디|대장)/},
     {key:'belbes8',      re:/(1호기|벨벳)/},
     {key:'eomma70',      re:/(2호기|엄마)/},
-    {key:'sond3',        re:/(3호기|3번)/}
+    {key:'sond3',        re:/(3호기|3번)/},
+    {key:'bestny',       re:/(4호기|베스트니|bestny)/i}
   ];
   function headKey(node){
     var t = String(node || '').trim();
@@ -2611,7 +2629,7 @@
   function headOf(text, rows){
     var lines = String(text || '').split('\n');
     var picked = lines.slice(0, rows || 1).join('\n');
-    var m = /[\[\(（]\s*(손디|대장|1호기|벨벳|2호기|엄마|3호기|3번)\s*[\]\)）]/.exec(picked);
+    var m = /[\[\(（]\s*(손디|대장|1호기|벨벳|2호기|엄마|3호기|3번|4호기|베스트니|bestny)\s*[\]\)）]/i.exec(picked);
     return m ? headKey(m[1]) : null;
   }
   function assigneesOf(i){
@@ -2955,13 +2973,13 @@
      ========================================================= */
   var OFFICE_ROOMS = {
     ceo:    {key:'ceo',    icon:'👑', name:'대장실', pin:[40,15], rect:[38,18,30,30],
-             spots:[[59,37],[48,40],[64,33]]},
+             spots:[[59,37],[48,40],[64,33],[54,45]]},
     work:   {key:'work',   icon:'💻', name:'작업실', pin:[17,34], rect:[8,28,34,36],
-             spots:[[37,51],[21,58],[29,45]]},
+             spots:[[37,51],[21,58],[29,45],[14,48]]},
     lounge: {key:'lounge', icon:'☕', name:'휴게실', pin:[79,27], rect:[54,28,39,34],
-             spots:[[64,55],[73,57],[58,48]]},
+             spots:[[64,55],[73,57],[58,48],[84,50]]},
     dorm:   {key:'dorm',   icon:'🛏️', name:'기숙사', pin:[30,63], rect:[27,54,36,31],
-             spots:[[50,73],[40,77],[57,70]]}
+             spots:[[50,73],[40,77],[57,70],[33,68]]}
   };
   var OFFICE_ORDER = ['ceo','work','lounge','dorm'];
   var OFFICE_RATIO_KEY = 'pickle_team_office_ratio';   /* 무대 높이 ÷ 폭 */
@@ -4544,10 +4562,10 @@
       var qTx = quotaText({state:pick.state, pct:pick.pct});
       var lead, tail = '';
       if (pick.leader){
-        lead = '팀원 셋 다 <b>부족</b> → 대장이 맨 마지막 순위로';
+        lead = '팀원 넷 다 <b>부족</b> → 대장이 맨 마지막 순위로';
         tail = ' · 대장은 한도를 지키고, 팀원 한도가 풀리면 다시 넘깁니다';
       } else if (pick.allLow){
-        lead = '셋 다 <b>부족</b> → 일감 가장 적은';
+        lead = '넷 다 <b>부족</b> → 일감 가장 적은';
         tail = ' · 대장도 부족해 팀원 중에서 고릅니다';
       } else if (pick.state === 'free') lead = '지금 가장 충분한';
       else lead = '충분한 피클이 없어 <b>보통</b> 중에서';
@@ -4623,7 +4641,10 @@
   /* 📱 피클 앱 열기 버튼 — 기존 대화방 딥링크 버튼(chatOpenHTML)과 같은 클래스를 재사용 */
   function appOpenHTML(key){
     var url = appURL(key);
-    if (!url) return '';
+    if (!url){
+      /* 대화방 링크가 확인되지 않은 피클(4호기) — 가짜 room_id 대신 안내만 */
+      return '<div class="ag-t">이 피클은 앱 대화방 링크가 아직 확인되지 않았습니다. 대표님 휴대폰의 <b>피클 앱</b>에서 직접 열어 주세요.</div>';
+    }
     return '<a class="btn primary block chatopen" rel="noopener" href="' + esc(url) + '" data-app="' + esc(key) + '">' +
       esc(appLabel(key)) + '</a>' +
       '<div class="ag-t">앱은 바로 열 수 있지만 한도 화면 직통 링크는 없습니다. ' +
@@ -4634,7 +4655,7 @@
   function quotaNowText(q, key){
     var head = '지금 <b>' + esc(quotaText(q)) + '</b>';
     if (key === LEADER){
-      return head + ' · 대장은 자동 배정에서 항상 맨 마지막 순위 · 팀원 셋 다 부족할 때만 맡습니다 · 매일 04:00 리셋';
+      return head + ' · 대장은 자동 배정에서 항상 맨 마지막 순위 · 팀원 넷 다 부족할 때만 맡습니다 · 매일 04:00 리셋';
     }
     return head + ' · 자동(충분) 배정에 바로 반영 · 매일 04:00에 ‘충분’(미입력)으로 리셋';
   }
