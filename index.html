@@ -123,6 +123,24 @@
     .synccard .sc-act .btn{padding:6px 9px;font-size:11px}
   }
 
+  /* ---------- 📋 대표실 상단 정리 · 현황 요약 접기 (#67) ---------- */
+  .hqfold{
+    width:100%;display:flex;align-items:center;gap:9px;text-align:left;
+    margin-top:10px;padding:11px 12px;border-radius:14px;min-height:44px;
+    background:var(--card);border:1px solid var(--line);
+    box-shadow:0 6px 16px rgba(15,23,42,.05);
+    color:var(--text);font:inherit;-webkit-tap-highlight-color:transparent;
+  }
+  .hqfold:active{transform:translateY(1px)}
+  .hqfold .hf-ic{flex:0 0 auto;font-size:15px;line-height:1}
+  .hqfold .hf-tx{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;gap:1px}
+  .hqfold .hf-tx b{font-size:12.5px;font-weight:800;letter-spacing:-.01em}
+  .hqfold .hf-tx span{font-size:10.5px;color:var(--muted);line-height:1.35}
+  .hqfold .hf-caret{flex:0 0 auto;color:var(--muted);font-size:11px;transition:transform .18s}
+  .hqfold[aria-expanded="true"] .hf-caret{transform:rotate(180deg)}
+  .hqbody[hidden]{display:none !important}
+  .hqbody .hero{margin-top:10px}
+
   /* ---------- tabs ---------- */
   .tabs{
     position:sticky;top:65px;z-index:29;
@@ -1329,15 +1347,6 @@
 
   <!-- ================= 대표실 ================= -->
   <section class="tabpane" id="pane-hq" role="tabpanel" aria-labelledby="tabbtn-hq">
-    <div class="hero">
-      <div class="hero-txt">
-        <span class="hero-k">SOND-OFFICE</span>
-        <b>AI 임원 4명이 상주하는 온라인 사무실</b>
-        <span class="hero-s">회의실에서 3개 AI가 순서대로 토론하고, 피클이 실행안을 정리합니다</span>
-      </div>
-      <button class="btn sm primary hero-btn" type="button" data-goto="meet">회의실 입장 →</button>
-    </div>
-
     <div class="synccard" id="syncCard">
       <div class="sc-main">
         <div class="sc-txt">
@@ -1349,6 +1358,24 @@
         <button class="btn sm" type="button" id="scPull">🔄 지금 동기화</button>
         <button class="btn sm primary" type="button" id="scSetup">🔑 동기화 설정</button>
       </div>
+    </div>
+
+    <!-- 📋 상단은 동기화만 · 남은 안건·현황 요약은 눌러서 펼침 (#67) -->
+    <button class="hqfold" id="hqFold" type="button" aria-expanded="false" aria-controls="hqBody"
+            title="남은 안건·현황 요약 접기/펼치기">
+      <span class="hf-ic" aria-hidden="true">📋</span>
+      <span class="hf-tx"><b>남은 안건 · 현황 요약</b><span id="hqFoldSum">남은 안건 0건 · 사업 후보 0개</span></span>
+      <span class="hf-caret" aria-hidden="true">▾</span>
+    </button>
+
+    <div class="hqbody" id="hqBody" hidden>
+    <div class="hero">
+      <div class="hero-txt">
+        <span class="hero-k">SOND-OFFICE</span>
+        <b>AI 임원 4명이 상주하는 온라인 사무실</b>
+        <span class="hero-s">회의실에서 3개 AI가 순서대로 토론하고, 피클이 실행안을 정리합니다</span>
+      </div>
+      <button class="btn sm primary hero-btn" type="button" data-goto="meet">회의실 입장 →</button>
     </div>
 
     <div class="kpis" style="margin-top:10px">
@@ -1374,6 +1401,7 @@
     <h2 class="sec">킥오프 회의 프롬프트 <span class="hint">각 AI에게 그대로 붙여넣기</span></h2>
     <div class="prompts" id="promptGrid"></div>
     <p class="tiny" style="margin:9px 2px 0">1단계 답을 모아 2단계에 붙이면 1위만 남습니다. 손으로 돌리기 번거로우면 <b style="color:#334155">💬 단체회의</b> 탭에서 키만 넣고 자동으로 진행하세요. 원본은 드라이브 <b style="color:#334155">01_회의실_안건·회의록</b>에 있습니다.</p>
+    </div><!-- /#hqBody (대표실 현황 요약 접기 · #67) -->
   </section>
 
   <!-- ================= 단체회의 ================= -->
@@ -2352,6 +2380,8 @@
     var c = state.candidates.length;
     var top = state.candidates.filter(function(x){ return x.status === "1순위"; }).length;
     var left = state.agenda.filter(function(a){ return !a.done; }).length;
+    var hqSum = $("hqFoldSum");
+    if (hqSum) hqSum.textContent = "남은 안건 " + left + "건 · 사업 후보 " + c + "개 · 1순위 " + top + "개";
     $("kpiCand").innerHTML = c + "<small>개</small>";
     $("kpiTop").innerHTML = top + "<small>개</small>";
     $("kpiAgenda").innerHTML = left + "<small>건</small>";
@@ -6735,9 +6765,9 @@
      A2 무대 접기·대화 한 겹 스크롤·긴 답변 접기
      ============================================================ */
   var UI_KEY = "sond-office-ui-v1";
-  var uiPrefs = { stage:"" };
+  var uiPrefs = { stage:"", hq:"" };
   var jdSeen = 0;   /* ‘맨 아래로’ 배지 기준 — 마지막으로 바닥을 봤을 때의 말풍선 수 */
-  function uiLoad(){ try{ var d = JSON.parse(localStorage.getItem(UI_KEY) || "null"); if (d && typeof d.stage === "string") uiPrefs.stage = d.stage; }catch(e){} }
+  function uiLoad(){ try{ var d = JSON.parse(localStorage.getItem(UI_KEY) || "null"); if (d && typeof d.stage === "string") uiPrefs.stage = d.stage; if (d && typeof d.hq === "string") uiPrefs.hq = d.hq; }catch(e){} }
   function uiSave(){ try{ localStorage.setItem(UI_KEY, JSON.stringify(uiPrefs)); }catch(e){} }
 
   /* ---------- A2 : 무대 접기/펼치기 ---------- */
@@ -6749,6 +6779,16 @@
     if (tg) tg.setAttribute("aria-expanded", open ? "true" : "false");
     if ($("stageToggleTxt")) $("stageToggleTxt").textContent = open ? "무대 접기" : "무대 보기";
     if (remember){ uiPrefs.stage = open ? "open" : "closed"; uiSave(); }
+  }
+
+  /* ---------- #67 : 대표실 현황 요약 접기/펼치기 ---------- */
+  function hqBodyOpen(){ var b = $("hqBody"); return !!b && !b.hidden; }
+  function applyHqBody(open, remember){
+    var b = $("hqBody"); if (!b) return;
+    b.hidden = !open;
+    var tg = $("hqFold");
+    if (tg) tg.setAttribute("aria-expanded", open ? "true" : "false");
+    if (remember){ uiPrefs.hq = open ? "open" : "closed"; uiSave(); }
   }
 
   /* ---------- A2 : 대화 한 겹 스크롤 ---------- */
@@ -6791,6 +6831,10 @@
     /* A2 — 폰(≤480px)은 무대 기본 접기, 데스크톱은 펼침 유지 */
     var defOpen = uiPrefs.stage ? (uiPrefs.stage === "open") : !(window.matchMedia && window.matchMedia("(max-width:480px)").matches);
     applyStage(defOpen, false);
+    /* #67 — 대표실 현황 요약은 기본 접힘, 사용자가 연 상태만 기억 */
+    applyHqBody(uiPrefs.hq === "open", false);
+    var hqTg = $("hqFold");
+    if (hqTg) hqTg.addEventListener("click", function(){ applyHqBody(!hqBodyOpen(), true); });
     var tg = $("stageToggle");
     if (tg) tg.addEventListener("click", function(){ applyStage(!stageOpen(), true); updateJump(); });
     var jd = $("jumpDown");
