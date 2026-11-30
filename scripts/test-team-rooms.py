@@ -7,8 +7,13 @@
  3. officeInfo(): 자동 방 배정
     - 실제 저장소 이슈 → 일하는 피클이 작업실에 들어간다
     - status:todo 로 남은 지시 일감이라도 최근 30분 댓글이 있으면 작업실 (12:43 재현)
-    - 30분이 지나면 휴게실, 루틴 댓글은 작업실 신호가 아니다
+    - 30분이 지나면 휴게실
     - 한도 부족 → 기숙사
+ 3c. 루틴 단계 (성훈님 2026-11-30: “루틴하는 일 할 때는 작업실, 루틴 올리면 휴게실”)
+    - routineTalkPhase(): ✋/착수/시작 → work · 📊/☀️/✅/보고 → report
+    - 루틴 착수 댓글 → 작업실(루틴 작업 중 · 바쁨)
+    - 루틴 보고 댓글을 올리면 → 휴게실(루틴 N · 대기)
+    - 착수 뒤 창(60분)이 지나면 휴게실, 보고 뒤 새 착수가 있으면 다시 작업실
  4. 수동 방 고정(📌): 2시간 유효, 오래된 고정·예전 형식은 자동 규칙으로 복귀
 
 사용법: python3 scripts/test-team-rooms.py team.html [issues.json]
@@ -53,8 +58,11 @@ def between(a, b):
 parts = [
     'var OFFICE_PIN_MS  = 2 * 60 * 60 * 1000;',
     'var OFFICE_ACTIVE_MS = 30 * 60 * 1000;',
+    between('var OFFICE_ROUTINE_MS', 'var OFFICE_LOBBY_DEF'),
     "var OFFICE_ROOMS_KEY = 'pickle_team_rooms';",
     between('var ROUTINE_LABELS', 'function isRoutineIssue'),
+    block_from('function routineTalkPhase('),
+    block_from('function routineWorkOf('),
     between('var HEAD_MAP', 'function headKey'),
     block_from('function headKey('),
     block_from('function headOf('),
@@ -89,6 +97,7 @@ function setData(data){
   state.rooms = {};
 }
 function roomOf(k){ return officeInfo()[k].room; }
+function labelOf(k){ return officeInfo()[k].label; }
 function detail(k){ return officeInfo()[k]; }
 ''')
 
@@ -143,7 +152,8 @@ print('\n열린 status:doing: ' + ', '.join('#' + str(i['number']) for i in real
 rooms = {k: ctx.eval('roomOf("%s")' % k) for k in ['sonseonghun1', 'belbes8', 'eomma70', 'sond3']}
 for k, v in rooms.items():
     d = json.loads(ctx.eval('JSON.stringify(detail("%s"))' % k))
-    print('  %-12s room=%-6s task=%d routine=%d active=%s' % (k, v, d['task'], d['routine'], d['active']))
+    print('  %-12s room=%-6s task=%d routine=%d rWork=%d active=%s  · %s' %
+          (k, v, d['task'], d['routine'], d['routineWork'], d['active'], d['label']))
 check('실제 데이터: 2호기(지시 일감 2건) → 작업실', rooms['eomma70'], 'work')
 check('실제 데이터: 대장 → 대장실', rooms['sonseonghun1'], 'ceo')
 
@@ -163,6 +173,10 @@ snap = json.loads(ctx.eval('JSON.stringify(snapshotIssues())'))
 set_data(issues=snap)
 snap_rooms = {k: ctx.eval('roomOf("%s")' % k) for k in ['sonseonghun1', 'belbes8', 'eomma70', 'sond3']}
 print('\n스냅샷 이슈 %d건 → 방 배정: %s' % (len(snap), json.dumps(snap_rooms, ensure_ascii=False)))
+for k in ['sonseonghun1', 'belbes8', 'eomma70', 'sond3']:
+    d = json.loads(ctx.eval('JSON.stringify(detail("%s"))' % k))
+    print('  %-12s room=%-6s task=%d routine=%d rWork=%d  · %s' %
+          (k, d['room'], d['task'], d['routine'], d['routineWork'], d['label']))
 check('스냅샷: 2호기 → 작업실(지시 일감 표시)', snap_rooms['eomma70'], 'work')
 check('스냅샷: 대장 → 대장실', snap_rooms['sonseonghun1'], 'ceo')
 check('스냅샷: 스냅샷에 지시 일감이 없으면 휴게실', snap_rooms['belbes8'] in ('lounge', 'work'),
@@ -180,10 +194,56 @@ set_data(issues=[issue(61, '[2호기] 1인 회사 웹앱 개선점 도출해서 
          comments=[comment(61, '✅ [2호기] #61 보고서 올렸습니다', 45)])
 check('45분 지난 댓글만 있으면 휴게실', ctx.eval('roomOf("eomma70")'), 'lounge')
 
-# 루틴 댓글은 작업실 신호가 아니다
-set_data(issues=[issue(31, '[1호기] 손디코인 6종목 24시간 실시간 추적 보고', ['status:doing', 'owner:belbes8'])],
-         comments=[comment(31, '✋ [1호기] 10:18 체크 · 24h 결산 올립니다', 2)])
-check('루틴 doing + 방금 댓글 → 휴게실(루틴은 작업실 아님)', ctx.eval('roomOf("belbes8")'), 'lounge')
+# 루틴 이슈의 착수/보고 단계 (성훈님 2026-11-30 #62: “루틴하는 일 할 때는 작업실, 루틴 올리면 휴게실”)
+ROUT31 = '[1호기] 손디코인 6종목 24시간 실시간 추적 보고'
+phase_cases = [
+    ('✋ [1호기] 13:18 손디코인 6종목 체크 시작합니다', 'work'),
+    ('▶ 착수 — 대구 1호선 맛집 12월 1주차 초안 작성 중', 'work'),
+    ('### 📊 [1호기] 2026-11-30 13:18 KST 손디코인 6종목 체크', 'report'),
+    ('☀️ **2026-11-30(월) 아침 브리핑 요약**', 'report'),
+    ('✅ [3호기] 오늘 루틴 보고 올렸습니다', 'report'),
+    ('✋ [2호기] 지금 바로 착수합니다! 요약 보고 올리겠습니다.', 'work'),
+    ('오늘은 특이사항 없이 지나갔습니다', ''),
+]
+for body, want in phase_cases:
+    ctx.set('__B', json.dumps(body, ensure_ascii=False))
+    check('루틴 댓글 단계 · ' + body[:26], ctx.eval('routineTalkPhase(__B)'), want)
+
+set_data(issues=[issue(31, ROUT31, ['status:doing', 'owner:belbes8'])],
+         comments=[comment(31, '✋ [1호기] 13:18 손디코인 6종목 체크 시작합니다', 3)])
+check('루틴 착수(3분 전) → 작업실', ctx.eval('roomOf("belbes8")'), 'work')
+check('  └ 상태 문구 ‘루틴 작업 중 · 바쁨’', ctx.eval('labelOf("belbes8")'), '루틴 작업 중 · 바쁨')
+check('  └ routineWork 1', json.loads(ctx.eval('JSON.stringify(detail("belbes8"))'))['routineWork'], 1)
+
+set_data(issues=[issue(31, ROUT31, ['status:doing', 'owner:belbes8'])],
+         comments=[comment(31, '✋ [1호기] 13:18 체크 시작합니다', 12),
+                   comment(31, '### 📊 [1호기] 13:18 KST 손디코인 6종목 체크 — 보고 올렸습니다', 2)])
+check('루틴 착수 → 보고 올림 → 휴게실', ctx.eval('roomOf("belbes8")'), 'lounge')
+check('  └ 상태 문구 ‘루틴 1 · 대기’', ctx.eval('labelOf("belbes8")'), '루틴 1 · 대기')
+
+set_data(issues=[issue(31, ROUT31, ['status:doing', 'owner:belbes8'])],
+         comments=[comment(31, '### 📊 [1호기] 13:18 KST 6종목 체크', 2),
+                   comment(31, '✋ [1호기] 14:18 체크 시작합니다', 1)])
+check('보고 올린 뒤 새 착수 → 다시 작업실', ctx.eval('roomOf("belbes8")'), 'work')
+
+set_data(issues=[issue(31, ROUT31, ['status:doing', 'owner:belbes8'])],
+         comments=[comment(31, '✋ [1호기] 11:18 체크 시작합니다', 90)])
+check('착수 댓글이 90분 전(창 지남) → 휴게실', ctx.eval('roomOf("belbes8")'), 'lounge')
+
+set_data(issues=[issue(31, ROUT31, ['status:doing', 'owner:belbes8'])],
+         comments=[comment(31, '### 📊 [1호기] 13:18 KST 6종목 체크', 1)])
+check('루틴 보고 댓글만 있으면 휴게실', ctx.eval('roomOf("belbes8")'), 'lounge')
+
+set_data(issues=[issue(31, ROUT31, ['status:doing', 'owner:belbes8'])],
+         comments=[comment(31, '✋ [1호기] 대구 1호선 맛집 초안 작성합니다', 5)])
+check('루틴 착수 댓글은 다른 피클을 작업실로 보내지 않는다', ctx.eval('roomOf("sond3")'), 'lounge')
+
+# 루틴 작업 중 + 지시 일감이 같이 있으면 상태 문구에 둘 다
+set_data(issues=[issue(31, ROUT31, ['status:doing', 'owner:belbes8']),
+                 issue(62, '[1호기] 피클팀 방에 새 탭을 달아줘', ['status:doing', 'owner:belbes8'])],
+         comments=[comment(31, '✋ [1호기] 13:18 체크 시작합니다', 3)])
+check('지시 + 루틴 작업 중 → 작업실', ctx.eval('roomOf("belbes8")'), 'work')
+check('  └ 상태 문구 ‘지시 1 + 루틴 · 바쁨’', ctx.eval('labelOf("belbes8")'), '지시 1 + 루틴 · 바쁨')
 
 # 한도 부족 → 기숙사
 set_data(issues=[issue(62, '[2호기] 피클팀 일하는데 작업실 안들어간다', ['status:doing', 'owner:eomma70'])],
