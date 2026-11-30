@@ -230,7 +230,7 @@ function el(tag, cls, text){
   if(text !== undefined && text !== null) n.textContent = String(text);
   return n;
 }
-function fmtInt(n){ var v = Math.round(Number(n) || 0); return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+function fmtInt(n){ var v = Math.round(Number(n) || 0); return String(v).replace(/\\B(?=(\\d{3})+(?!\\d))/g, ","); }
 function fmtUsd(n){ var v = Number(n) || 0; return "$" + (v > 0 && v < 0.01 ? v.toFixed(4) : v.toFixed(2)); }
 function toast(){}
 function renderExecs(){}
