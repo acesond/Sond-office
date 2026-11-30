@@ -288,13 +288,13 @@
   /* ================= 🗂 4종 분류 보기 (승인 · 루틴 · 검사 · 다운로드) ================= */
   .clsbar{flex:0 0 auto;padding:0 10px 6px}
   .ctabs{
-    display:flex;gap:4px;overflow-x:auto;overflow-y:hidden;
+    display:flex;gap:3px;overflow-x:auto;overflow-y:hidden;
     padding:1px 1px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch;
   }
   .ctabs::-webkit-scrollbar{display:none}
   .ctab{
     flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;
-    min-height:31px;padding:5px 9px;border-radius:10px;
+    min-height:31px;padding:5px 8px;border-radius:10px;
     border:1px solid var(--line2);background:var(--surface);color:#5E5A6E;
     font-size:10.8px;font-weight:800;letter-spacing:-.01em;line-height:1.2;white-space:nowrap;
     box-shadow:0 1px 1px rgba(28,27,34,.03);
@@ -396,7 +396,10 @@
   }
   .dlfoot .dlx:active{background:var(--surface2)}
   @media (max-width:480px){
-    .ctab{min-height:34px;padding:6px 10px;font-size:11px}
+    /* 390px 폭에서도 5개 탭이 한 줄에 다 보이도록 — 넘치면 가로 스크롤이 된다 */
+    .ctabs{gap:2px}
+    .ctab{min-height:34px;padding:6px 7px;font-size:10.5px}
+    .ctab b{padding:0 3px}
   }
 
   /* 하루만 보기 머리 */
