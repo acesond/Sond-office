@@ -1308,9 +1308,357 @@
   #syncModal input[type=password]{min-height:44px}
   #syncModal .field label{font-size:12px}
   #syncModal .synctoggle{font-size:12px}
+  /* ================= 🔐 비밀번호 잠금 (#85) ================= */
+  /* 잠금 상태에서는 본문 전체를 그리지 않는다(비밀번호 창만 보인다) */
+  html.sond-locked{overflow:hidden}
+  html.sond-locked body > *:not(#sondGate){display:none !important}
+  #sondGate{
+    position:fixed;inset:0;z-index:9999;display:none;
+    align-items:center;justify-content:center;
+    padding:24px 18px calc(24px + env(safe-area-inset-bottom));
+    background:
+      radial-gradient(900px 520px at 18% -10%, rgba(242,181,68,.22), transparent 60%),
+      radial-gradient(820px 480px at 100% 0%, rgba(98,80,200,.16), transparent 58%),
+      #eef2f9;
+    color:#0f172a;
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Noto Sans KR",sans-serif;
+    font-size:15px;line-height:1.5;-webkit-text-size-adjust:100%;
+  }
+  html.sond-locked #sondGate{display:flex}
+  #sondGate .sg-card{
+    width:100%;max-width:360px;box-sizing:border-box;
+    background:#fff;border:1px solid #e4eaf3;border-radius:20px;
+    box-shadow:0 18px 48px rgba(15,23,42,.13);
+    padding:26px 20px 20px;text-align:center;
+  }
+  #sondGate .sg-ic{font-size:34px;line-height:1}
+  #sondGate h2{margin:10px 0 4px;font-size:18px;font-weight:800;letter-spacing:-.02em}
+  #sondGate .sg-sub{margin:0 0 16px;font-size:12.5px;color:#5b6b85;line-height:1.5}
+  #sondGate .sg-field{position:relative;display:flex;align-items:center}
+  #sondGate input{
+    width:100%;box-sizing:border-box;min-height:50px;padding:0 52px 0 14px;
+    border-radius:12px;border:1px solid #d3dcea;background:#f8fafd;
+    font-family:inherit;font-size:16px;font-weight:600;color:#0f172a;letter-spacing:.02em;
+  }
+  #sondGate input::placeholder{font-weight:600;color:#93a1b8;letter-spacing:0}
+  #sondGate input:focus{outline:2px solid #3b7ce8;outline-offset:1px;background:#fff}
+  #sondGate .sg-eye{
+    position:absolute;right:5px;top:50%;transform:translateY(-50%);
+    width:44px;height:44px;min-width:44px;border:0;border-radius:10px;
+    background:transparent;font-size:18px;line-height:1;cursor:pointer;
+    display:grid;place-items:center;-webkit-tap-highlight-color:transparent;
+  }
+  #sondGate .sg-eye:active{background:#eef2f9}
+  #sondGate .sg-msg{
+    min-height:18px;margin:9px 0 2px;font-size:12.5px;font-weight:700;color:#a32d22;
+    line-height:1.45;overflow-wrap:anywhere;
+  }
+  #sondGate .sg-msg.ok{color:#0a7c69}
+  #sondGate .sg-go{
+    width:100%;min-height:50px;margin-top:4px;border:0;border-radius:12px;
+    background:linear-gradient(180deg,#3b7ce8,#2f66c8);color:#fff;
+    font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;
+    box-shadow:0 8px 20px rgba(59,124,232,.28);
+    -webkit-tap-highlight-color:transparent;
+  }
+  #sondGate .sg-go:active{transform:translateY(1px)}
+  #sondGate .sg-go:disabled{opacity:.6;box-shadow:none}
+  #sondGate .sg-foot{margin:12px 0 0;font-size:11.5px;color:#7a879c;line-height:1.5}
+  @keyframes sondShake{
+    0%,100%{transform:translateX(0)}
+    20%{transform:translateX(-7px)}40%{transform:translateX(6px)}
+    60%{transform:translateX(-4px)}80%{transform:translateX(3px)}
+  }
+  #sondGate.shake .sg-card{animation:sondShake .34s ease-in-out}
+  @media (prefers-reduced-motion:reduce){
+    #sondGate.shake .sg-card{animation:none}
+  }
+  /* 상단 🔒 잠금 버튼 — 보이는 크기는 헤더에 맞추고, 누를 수 있는 넓이는 44px 이상으로 넓힌다 */
+  .sond-lockbtn{
+    position:relative;flex:0 0 auto;width:40px;height:40px;min-width:40px;
+    display:grid;place-items:center;border-radius:11px;
+    background:#fff;border:1px solid #d3dcea;color:#5b6b85;
+    font-size:16px;line-height:1;cursor:pointer;padding:0;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .sond-lockbtn::after{content:"";position:absolute;inset:-4px -6px -4px -4px;border-radius:14px}
+  .sond-lockbtn:active{transform:translateY(1px);background:#eef2f9}
+  @media (max-width:430px){
+    .sond-lockbtn{width:36px;height:36px;min-width:36px;font-size:15px;border-radius:10px}
+    .sond-lockbtn::after{inset:-6px -8px -6px -6px}
+  }
+  /* 헤더 자리 확보(#85) — 폰에서는 대표실 헤더의 전환 버튼 2개를 숨긴다.
+     같은 이동이 바로 아래 탭 줄(피클팀·코인방)과 하단 3버튼 바에 그대로 있어 기능은 줄지 않는다. */
+  @media (max-width:430px){
+    .top-in .app-switch{display:none}
+  }
+  /* 피클팀방 헤더는 아이콘이 5→6개가 되어, 제목이 잘리지 않게 간격·아이콘 크기만 조금 줄인다 */
+  @media (min-width:481px){
+    .hd-in .hd-act{gap:2px}
+    .hd-in .icbtn{width:31px;height:31px}
+    .hd-in .app-switch{padding:6px 7px;gap:4px}
+  }
 </style>
+<!-- 🔐 #85 비밀번호 잠금 — 본문을 그리기 전에 잠금 여부를 정하고, 잠금 창을 붙인다 -->
+<script>
+(function(){
+  try{
+    var v = window.localStorage ? window.localStorage.getItem("sond_office_auth_v1") : null;
+    if (v !== "2793555c73023ed59676061b54054f385fe8a89ee98e4a724a2f84cb91b89782"){
+      document.documentElement.className += " sond-locked";
+    }
+  }catch(e){
+    document.documentElement.className += " sond-locked";
+  }
+})();
+/* ══════════════════ 🔐 비밀번호 잠금 — 검증·기억·다시 잠금 (#85) ══════════════════
+   · 비밀번호 원문은 어디에도 두지 않는다. SALT + 입력값의 SHA-256 이 HASH 와 같을 때만 열린다.
+   · 열린 상태는 localStorage(sond_office_auth_v1 = HASH)로 이 기기에 기억된다.
+     대표실(index.html)과 피클팀방(team.html)이 같은 값을 쓰므로 한 번 열면 두 화면 모두 열린다.
+   · 🔒 버튼은 그 값을 지우고 즉시 잠근다. */
+(function(){
+  "use strict";
+  var KEY  = "sond_office_auth_v1";
+  var SALT = "sond-auth-v1:";
+  var HASH = "2793555c73023ed59676061b54054f385fe8a89ee98e4a724a2f84cb91b89782";
+  var root = document.documentElement;
+
+  function readKey(){
+    try { return (window.localStorage && window.localStorage.getItem(KEY)) || ""; }
+    catch(e){ return ""; }
+  }
+  function isAuthed(){ return readKey() === HASH; }
+  function store(on){
+    try {
+      if (on) window.localStorage.setItem(KEY, HASH);
+      else window.localStorage.removeItem(KEY);
+    } catch(e){ /* 저장할 수 없는 환경(사생활 보호 모드 등) — 이번 화면에서만 열린다 */ }
+  }
+
+  /* ---------- SHA-256 ---------- */
+  var K = [
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+  ];
+  function sha256HexFallback(str){
+    var bytes = new TextEncoder().encode(str);
+    var H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    var l = bytes.length;
+    var total = (((l + 9 + 63) >> 6) << 6);
+    var m = new Uint8Array(total);
+    m.set(bytes); m[l] = 0x80;
+    var dv = new DataView(m.buffer);
+    dv.setUint32(total - 8, Math.floor(l / 536870912));   /* 길이(비트) 상위 32bit */
+    dv.setUint32(total - 4, (l << 3) >>> 0);              /* 길이(비트) 하위 32bit */
+    var w = new Uint32Array(64);
+    function rotr(x, n){ return ((x >>> n) | (x << (32 - n))) >>> 0; }
+    for (var off = 0; off < total; off += 64){
+      var i;
+      for (i = 0; i < 16; i++) w[i] = dv.getUint32(off + i * 4);
+      for (i = 16; i < 64; i++){
+        var s0 = (rotr(w[i-15], 7) ^ rotr(w[i-15], 18) ^ (w[i-15] >>> 3)) >>> 0;
+        var s1 = (rotr(w[i-2], 17) ^ rotr(w[i-2], 19) ^ (w[i-2] >>> 10)) >>> 0;
+        w[i] = (w[i-16] + s0 + w[i-7] + s1) >>> 0;
+      }
+      var a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+      for (i = 0; i < 64; i++){
+        var S1 = (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) >>> 0;
+        var ch = ((e & f) ^ (~e & g)) >>> 0;
+        var t1 = (h + S1 + ch + K[i] + w[i]) >>> 0;
+        var S0 = (rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) >>> 0;
+        var mj = ((a & b) ^ (a & c) ^ (b & c)) >>> 0;
+        var t2 = (S0 + mj) >>> 0;
+        h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+      }
+      H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+      H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+    }
+    var out = "";
+    for (var j = 0; j < 8; j++) out += ("00000000" + H[j].toString(16)).slice(-8);
+    return out;
+  }
+  function sha256Hex(str){
+    var c = window.crypto;
+    if (c && c.subtle && c.subtle.digest && window.TextEncoder && window.Promise){
+      try {
+        return c.subtle.digest("SHA-256", new TextEncoder().encode(str)).then(function(buf){
+          var b = new Uint8Array(buf), s = "";
+          for (var i = 0; i < b.length; i++) s += ("0" + b[i].toString(16)).slice(-2);
+          return s;
+        }).catch(function(){ return sha256HexFallback(str); });
+      } catch(e){ /* 아래 기본 계산으로 */ }
+    }
+    return Promise.resolve(sha256HexFallback(str));
+  }
+
+  /* ---------- 화면 ---------- */
+  var gate, pw, eye, msgEl, go, form, busy = false;
+
+  function setMsg(text, cls){
+    if (!msgEl) return;
+    msgEl.textContent = text || "";
+    msgEl.className = "sg-msg" + (cls ? " " + cls : "");
+  }
+  function shake(){
+    if (!gate) return;
+    gate.classList.add("shake");
+    setTimeout(function(){ gate.classList.remove("shake"); }, 420);
+  }
+  function resetField(){
+    if (!pw) return;
+    pw.value = "";
+    pw.type = "password";
+    if (eye){
+      eye.textContent = "👁️";
+      eye.setAttribute("aria-pressed", "false");
+      eye.setAttribute("aria-label", "비밀번호 보기");
+      eye.setAttribute("title", "비밀번호 보기");
+    }
+  }
+  function focusPw(){
+    if (!pw) return;
+    try {
+      var fine = window.matchMedia && window.matchMedia("(pointer:fine)").matches;
+      if (fine) pw.focus({ preventScroll: true });
+    } catch(e){ try { pw.focus(); } catch(e2){} }
+  }
+  function lock(opts){
+    store(false);
+    root.classList.add("sond-locked");
+    resetField();
+    setMsg("");
+    if (go) go.disabled = false;
+    busy = false;
+    try { window.scrollTo(0, 0); } catch(e){}
+    document.dispatchEvent(new CustomEvent("sond-office-locked"));
+    if (!opts || opts.focus !== false) setTimeout(focusPw, 80);
+  }
+  function unlock(){
+    store(true);
+    root.classList.remove("sond-locked");
+    resetField();
+    setMsg("");
+    if (go) go.disabled = false;
+    busy = false;
+    document.dispatchEvent(new CustomEvent("sond-office-unlocked"));
+  }
+  function onSubmit(ev){
+    if (ev) ev.preventDefault();
+    if (busy || !pw) return;
+    var value = pw.value;
+    if (!value){ setMsg("비밀번호를 입력해 주세요."); shake(); focusPw(); return; }
+    busy = true;
+    if (go) go.disabled = true;
+    setMsg("확인 중…", "ok");
+    sha256Hex(SALT + value).then(function(hex){
+      if (hex === HASH){ unlock(); return; }
+      busy = false;
+      if (go) go.disabled = false;
+      setMsg("비밀번호가 맞지 않습니다. 다시 확인해 주세요.");
+      shake();
+      try { pw.focus({ preventScroll:true }); pw.select(); } catch(e){}
+    }).catch(function(){
+      busy = false;
+      if (go) go.disabled = false;
+      setMsg("확인하지 못했습니다. 잠시 뒤 다시 시도해 주세요.");
+    });
+  }
+  function toggleEye(){
+    if (!pw || !eye) return;
+    var show = pw.type === "password";
+    pw.type = show ? "text" : "password";
+    eye.textContent = show ? "🙈" : "👁️";
+    eye.setAttribute("aria-pressed", show ? "true" : "false");
+    eye.setAttribute("aria-label", show ? "비밀번호 가리기" : "비밀번호 보기");
+    eye.setAttribute("title", show ? "비밀번호 가리기" : "비밀번호 보기");
+    try {
+      pw.focus({ preventScroll:true });
+      var n = pw.value.length;
+      pw.setSelectionRange(n, n);
+    } catch(e){}
+  }
+  function bindLockButtons(){
+    var btns = document.querySelectorAll("[data-sond-lock]");
+    for (var i = 0; i < btns.length; i++){
+      (function(b){
+        if (b.__sondLockBound) return;
+        b.__sondLockBound = true;
+        b.addEventListener("click", function(ev){
+          if (ev) ev.preventDefault();
+          lock();
+        });
+      })(btns[i]);
+    }
+  }
+
+  /* 다른 탭에서 잠그거나 열면 이 화면도 따라간다 */
+  window.addEventListener("storage", function(ev){
+    if (!ev || ev.key !== KEY) return;
+    if (ev.newValue === HASH){
+      if (root.classList.contains("sond-locked")) unlock();
+    } else {
+      root.classList.add("sond-locked");
+      resetField();
+      setMsg("");
+    }
+  });
+
+  window.__sondAuth = {
+    KEY: KEY, salt: SALT, hash: HASH,
+    isAuthed: isAuthed,
+    lock: lock,
+    digest: sha256Hex,
+    digestFallback: sha256HexFallback
+  };
+
+  function boot(){
+    gate = document.getElementById("sondGate");
+    pw = document.getElementById("sondPw");
+    eye = document.getElementById("sondEye");
+    msgEl = document.getElementById("sondMsg");
+    go = document.getElementById("sondGo");
+    form = document.getElementById("sondGateForm");
+    if (form) form.addEventListener("submit", onSubmit);
+    if (eye) eye.addEventListener("click", toggleEye);
+    bindLockButtons();
+    if (isAuthed()){
+      root.classList.remove("sond-locked");
+    } else {
+      root.classList.add("sond-locked");
+      setMsg("");
+      focusPw();
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();
+</script>
 </head>
 <body>
+<!-- ══════════════════ 🔐 비밀번호 잠금 (#85) ══════════════════ -->
+<div id="sondGate" role="dialog" aria-modal="true" aria-labelledby="sondGateTitle" aria-describedby="sondGateSub">
+  <form class="sg-card" id="sondGateForm" novalidate>
+    <div class="sg-ic" aria-hidden="true">🔐</div>
+    <h2 id="sondGateTitle">비밀번호가 필요합니다</h2>
+    <p class="sg-sub" id="sondGateSub">사무실 자료를 보려면 비밀번호를 입력해 주세요.</p>
+    <div class="sg-field">
+      <input id="sondPw" name="password" type="password" inputmode="text"
+             autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false"
+             placeholder="비밀번호" aria-label="비밀번호" enterkeyhint="go" maxlength="200">
+      <button type="button" class="sg-eye" id="sondEye" aria-label="비밀번호 보기" aria-pressed="false" title="비밀번호 보기">👁️</button>
+    </div>
+    <div class="sg-msg" id="sondMsg" role="status" aria-live="polite"></div>
+    <button type="submit" class="sg-go" id="sondGo">잠금 해제</button>
+    <p class="sg-foot">이 기기에서 한 번 열면 다음 방문부터는 자동으로 열립니다.<br>다시 잠그려면 오른쪽 위 🔒 버튼을 누르세요.</p>
+  </form>
+</div>
+
 
 <header class="top">
   <div class="top-in">
@@ -1333,6 +1681,8 @@
     <a class="app-switch app-switch-coin" id="toCoin" href="https://acesond.github.io/Sond-coin-app/" aria-label="손디코인분석(코인방)으로 이동" title="손디코인분석 — 코인방">
       <span class="as-ic" aria-hidden="true">📊</span><span class="as-t">코인방</span>
     </a>
+    <button class="sond-lockbtn" id="sondLockBtn" type="button" data-sond-lock
+            aria-label="잠금 (비밀번호로 다시 잠그기)" title="잠금 — 이 화면을 비밀번호로 다시 잠급니다">🔒</button>
   </div>
   <!-- 🔒 읽기 전용 · 스냅샷 배너 (GitHub 토큰이 없을 때만 · 누르면 동기화 설정) -->
   <button class="robanner" id="roBanner" type="button" hidden
@@ -6733,30 +7083,42 @@
   }
 
   /* ================= boot ================= */
-  load();
-  loadUsage();
-  renderAttach();
-  renderExecs();
-  renderPrompts();
-  renderCandidates();
-  renderAgenda();
-  renderIdeas();
-  renderKpis();
-  memo.value = state.memo;
-  memoStat();
+  /* 🔐 #85 — 잠금이 풀리기 전에는 자료를 화면에 그리지 않는다(잠금 창만 보인다) */
+  var officeBooted = false;
+  function bootOffice(){
+    if (officeBooted) return;
+    officeBooted = true;
 
-  // 단체회의
-  loadKeyStore();
-  loadClaudeCache();
-  renderKeyPanel();
-  renderMeetWho();
-  renderChips();
-  renderSeats();
-  loadMeet();
-  renderChat();
-  renderMeetStats();
-  syncButtons();
-  syncBoot();
+    load();
+    loadUsage();
+    renderAttach();
+    renderExecs();
+    renderPrompts();
+    renderCandidates();
+    renderAgenda();
+    renderIdeas();
+    renderKpis();
+    memo.value = state.memo;
+    memoStat();
+
+    // 단체회의
+    loadKeyStore();
+    loadClaudeCache();
+    renderKeyPanel();
+    renderMeetWho();
+    renderChips();
+    renderSeats();
+    loadMeet();
+    renderChat();
+    renderMeetStats();
+    syncButtons();
+    syncBoot();
+  }
+  if (!window.__sondAuth || window.__sondAuth.isAuthed()){
+    bootOffice();
+  } else {
+    document.addEventListener("sond-office-unlocked", function(){ bootOffice(); }, { once: true });
+  }
 
   /* ============================================================
      A2 무대 접기·대화 한 겹 스크롤·긴 답변 접기

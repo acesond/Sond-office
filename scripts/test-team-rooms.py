@@ -301,7 +301,8 @@ check('예전 형식(문자열) 고정은 무시', 'eomma70' in legacy, False)
 check('새 형식(시각 있음) 고정은 유지', legacy.get('sond3', {}).get('r'), 'dorm')
 
 # ---------- 6) 자동 갱신(P0-2): 60초 타이머 · 탭 복귀 ----------
-snippet = between('  // 탭으로 돌아왔을 때도 04:00', '  boot();')
+# #85 잠금 이후로는 boot(); 대신 잠금 게이트 블록이 그 자리를 잇는다
+snippet = between('  // 탭으로 돌아왔을 때도 04:00', '  /* 🔐 #85')
 ctx2 = quickjs.Context()
 ctx2.eval("""
 var __calls = [], __timers = [], __vis = [], __focus = [];

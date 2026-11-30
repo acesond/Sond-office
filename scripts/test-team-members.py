@@ -168,7 +168,8 @@ check('ORDER[0] = 대장', order[0], 'sonseonghun1')
 
 print('\n== 7. 인라인 스크립트 문법 ==')
 scripts = re.findall(r'<script>(.*?)</script>', SRC, re.S)
-check('스크립트 블록 2개', len(scripts), 2)
+# #85 비밀번호 잠금(head 확인·검증 1블록)이 더해져 3블록 — 앱 2 + 잠금 1
+check('스크립트 블록 3개(#85 잠금 포함)', len(scripts), 3)
 for i, body in enumerate(scripts, 1):
     body2 = body.replace('})();', '})', 1) if body.rstrip().endswith('})();') else body
     try:
