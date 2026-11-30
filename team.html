@@ -3256,6 +3256,7 @@
     }
     roomPopKey = k;
     renderRoomPop();
+    notifyOverlayOpened();
     var row = document.querySelector('.lb-row[data-who="' + k + '"]');
     if (row) row.setAttribute('aria-expanded', 'true');
     document.addEventListener('pointerdown', onRoomPopOutside, true);
@@ -4570,6 +4571,10 @@
      ========================================================= */
   var lastFocus = null;
   var sheetWho = null;
+  /* 🔙 뒤로가기(#70 후속) — 창이 열렸다고 뒤로가기 가드에 알린다 */
+  function notifyOverlayOpened(){
+    try { if (window.sondOverlayOpened) window.sondOverlayOpened(); } catch (e) {}
+  }
   function openSheet(title, html, who){
     lastFocus = document.activeElement;
     sheetWho = who || null;
@@ -4577,6 +4582,7 @@
     $('sheetBody').innerHTML = html;
     $('veil').hidden = false;
     $('sheet').hidden = false;
+    notifyOverlayOpened();
     document.body.style.overflow = 'hidden';
     msgApply($('sheetBody'));
     setTimeout(function(){
@@ -5681,6 +5687,7 @@
     lbSetSrc(opts.src || '');
     if (opts.note) lbNote(opts.note);
     lbx.hidden = false;
+    notifyOverlayOpened();
     var c = $('lbClose');
     if (c){ try { c.focus({ preventScroll:true }); } catch(e){ try { c.focus(); } catch(e2){} } }
   }
@@ -6765,32 +6772,81 @@
   // 60초마다 GitHub을 조용히 다시 읽어 방 배정·라벨 변경을 화면에 반영
   setInterval(function(){ autoRefresh('60초'); }, 60000);
 
+  /* 🔙 뒤로가기(#70 후속) — 뒤로가기가 "열려 있는 창 하나 닫기"를 할 수 있게 통로를 열어 둔다.
+     위에 뜬 것부터: 라이트박스(90) → 상세 시트(61) → 방 팝오버(62). */
+  window.sondTeamOverlay = {
+    anyOpen: function(){
+      return !$('lightbox').hidden || !$('sheet').hidden || !!roomPopKey;
+    },
+    closeTop: function(){
+      if (!$('lightbox').hidden){ closeLightbox(); return 'lightbox'; }
+      if (!$('sheet').hidden){ closeSheet(); return 'sheet'; }
+      if (roomPopKey || !$('roomPop').hidden){ closeRoomPop(); return 'roomPop'; }
+      return '';
+    }
+  };
+
   boot();
 })();
 </script>
 
-<!-- ── 🔙 뒤로가기 → 대표실(메인화면) (#70)
+<!-- ── 🔙 뒤로가기 — 열린 창부터 닫기 (#70 후속)
+     · 상세 시트·사진 미리보기(라이트박스)·방 팝오버가 열려 있으면 뒤로가기는 **그 창 하나만** 닫고
+       이 화면(team.html)에 머문다. 위에 뜬 것부터: 라이트박스 → 상세 시트 → 방 팝오버.
+     · 열려 있는 창이 하나도 없을 때만 대표실(index.html)로 나간다.
      · 안드로이드 크롬에서 이 화면이 히스토리의 첫 항목이면(바로가기·즐겨찾기·새 탭) 뒤로가기가
-       앱 밖(빈 탭)으로 나가 버린다. 그때는 뒤로가기를 받아 대표실(index.html)로 보낸다.
-     · 대표실에서 들어온 경우에는 브라우저 기본 뒤로가기가 이미 메인으로 가므로 건드리지 않는다.
-     · 히스토리 항목을 하나 심고, 뒤로가기가 오면 그 자리를 index.html로 바꿔 끼운다(location.replace).
-       → 뒤로가기 기록이 남지 않아 메인에서 다시 뒤로 가면 앱 밖으로 정상 이탈한다. ── -->
+       앱 밖(빈 탭)으로 나가 버린다. 그때는 히스토리 항목(가드)을 하나 심어 뒤로가기를 받아낸다.
+     · 대표실에서 들어온 경우에는 가드를 심지 않고 브라우저 기본 뒤로가기를 그대로 쓴다(bfcache 유지).
+       다만 창을 띄운 동안만 가드를 세워, 첫 뒤로가기가 창을 닫게 한다.
+     · 창을 닫을 때마다 가드를 다시 세우므로(대표실 진입은 예외) 계속 뒤로가기로 창을 닫을 수 있고,
+       마지막 뒤로가기에서만 메인으로 나간다. ── -->
 <script>
 (function(){
   var MAIN = 'index.html';
   var KEY = 'sondTeamBackToMain';
-  try {
-    var ref = document.referrer || '';
-    // 대표실(index.html 또는 /Sond-office/)에서 들어옴 → 기본 뒤로가기 그대로 둔다
-    if (/\/Sond-office\/(index\.html)?([?#]|$)/i.test(ref)) return;
-    var st = null;
-    try { st = history.state; } catch (e) {}
-    // 새로고침해도 state는 남으므로, 이미 심어 둔 항목이면 다시 심지 않는다
-    if (!(st && st[KEY])) history.pushState({ sondTeamBackToMain: 1 }, '', location.href);
-  } catch (e) { return; }   // pushState 불가 환경이면 기본 동작 유지
+  var fromMain = false;
+  try { fromMain = /\/Sond-office\/(index\.html)?([?#]|$)/i.test(document.referrer || ''); } catch (e) {}
+  var guard = false;   // 지금 우리가 심은 히스토리 항목(가드) 위에 서 있는가
+
+  function onGuardEntry(){
+    try { var st = history.state; return !!(st && st[KEY]); } catch (e) { return false; }
+  }
+  // 뒤로가기를 받아내려면 현재 항목 위에 우리 항목이 하나 있어야 한다.
+  // 새로고침해도 state는 남으므로, 이미 심어 둔 항목이면 다시 심지 않는다.
+  function pushGuard(){
+    try {
+      if (!onGuardEntry()) history.pushState({ sondTeamBackToMain: 1 }, '', location.href);
+      guard = true;
+      return true;
+    } catch (e) { return false; }   // pushState 불가 환경이면 기본 동작 유지
+  }
+  // 열려 있는 창(라이트박스·상세 시트·방 팝오버) 중 맨 위 하나를 닫는다 — 닫을 창이 없으면 false
+  function closeTopWindow(){
+    try {
+      var o = window.sondTeamOverlay;
+      if (o && o.anyOpen && o.anyOpen()){ o.closeTop(); return true; }
+    } catch (e) {}
+    return false;
+  }
+
+  // 바로가기·즐겨찾기·새 탭·외부 링크 진입 → 가드를 심어야 뒤로가기를 받을 수 있다
+  if (!fromMain && !pushGuard()) return;
+
+  // 창이 열리면 뒤로가기가 (대표실로 나가지 않고) 그 창을 닫도록 가드를 세운다
+  window.sondOverlayOpened = function(){ if (!guard) pushGuard(); };
 
   window.addEventListener('popstate', function(e){
-    if (e.state && e.state[KEY]) return;   // 앞으로가기로 이 화면에 돌아온 경우
+    if (e.state && e.state[KEY]) { guard = true; return; }   // 앞으로가기로 가드 항목에 돌아온 경우
+    if (!guard) return;                                      // 우리 가드를 지나온 게 아니면 손대지 않는다
+    guard = false;                                           // 이번 뒤로가기로 가드 하나를 썼다
+    if (closeTopWindow()){
+      // 창 하나만 닫고 이 화면에 머문다. 다음 뒤로가기도 받을 수 있게 가드를 다시 세운다
+      // (대표실에서 들어온 경우는 다시 세우지 않는다 — 다음 뒤로가기가 자연스럽게 대표실로 간다)
+      if (!fromMain) pushGuard();
+      return;
+    }
+    // 열린 창이 없을 때만 메인으로. 대표실에서 들어온 경우는 원래 항목(대표실)로 한 칸 더 간다
+    if (fromMain){ try { history.back(); } catch (err) {} return; }
     try { location.replace(MAIN); } catch (err) { location.href = MAIN; }
   });
 })();
