@@ -87,21 +87,6 @@
   .syncbtn-txt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .syncbtn-ico{display:none;line-height:1}
   .sc-dot{width:9px;height:9px;border-radius:50%;background:#94a3b8;flex:0 0 auto}
-  .synccard{
-    display:flex;align-items:center;gap:9px;flex-wrap:wrap;
-    margin-top:10px;padding:10px 12px;border-radius:14px;
-    background:linear-gradient(180deg,#fff,#f7fafe);border:1px solid var(--line);
-    box-shadow:0 6px 16px rgba(15,23,42,.05);
-  }
-  .synccard.ok .sc-dot{background:var(--teal);box-shadow:0 0 0 3px rgba(14,154,131,.16)}
-  .synccard.denied .sc-dot{background:var(--red);box-shadow:0 0 0 3px rgba(217,70,58,.14)}
-  .synccard.waiting .sc-dot{background:var(--gold2);box-shadow:0 0 0 3px rgba(242,181,68,.18)}
-  .synccard .sc-main{display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 170px}
-  .synccard .sc-txt{min-width:0;display:flex;flex-direction:column;gap:1px}
-  .synccard .sc-txt b{font-size:12.5px;font-weight:800;letter-spacing:-.01em}
-  .synccard .sc-txt span{font-size:10.5px;color:var(--muted);line-height:1.35}
-  .synccard .sc-act{display:flex;gap:6px;flex:0 0 auto;margin-left:auto}
-  .synccard .sc-act .btn{padding:7px 10px;font-size:11.5px;white-space:nowrap}
   .syncbox-state{
     display:flex;align-items:center;gap:7px;flex-wrap:wrap;
     padding:9px 11px;border-radius:12px;background:var(--card2);border:1px solid var(--line);margin-bottom:10px;
@@ -118,9 +103,6 @@
     .syncbtn{padding:7px 8px;gap:4px}
     .syncbtn-txt{display:none}
     .syncbtn-ico{display:inline}
-    .synccard{padding:9px 10px;gap:7px}
-    .synccard .sc-act{margin-left:0;flex:1 1 100%;justify-content:flex-end}
-    .synccard .sc-act .btn{padding:6px 9px;font-size:11px}
   }
 
   /* ---------- 📋 대표실 상단 정리 · 현황 요약 접기 (#67) ---------- */
@@ -1095,7 +1077,7 @@
   .meet-head .tiny{margin-left:auto;flex:0 0 auto;white-space:nowrap}
 
   /* ---------- A3 : 보조 텍스트(11px 이하) → 12.5px ---------- */
-  .brand-txt p, .syncbtn, .synccard .sc-txt span, .synccard .sc-act .btn,
+  .brand-txt p, .syncbtn,
   h2.sec .hint, .kpi .k, .kpi .v small, .exec-id .rl, .exec dt, .plan,
   .exec .utop .uamt, .exec .utop .utok, .exec .usub, .exec .ulink, .exec .ureset,
   .aikey .clabel, .aikey .chint, .costline, .hire p, .hire li, .step,
@@ -1379,20 +1361,7 @@
 
   <!-- ================= 대표실 ================= -->
   <section class="tabpane" id="pane-hq" role="tabpanel" aria-labelledby="tabbtn-hq">
-    <div class="synccard" id="syncCard">
-      <div class="sc-main">
-        <div class="sc-txt">
-          <b id="scTitle">⚪ 미연결 · 이 기기에만 저장</b>
-          <span id="scSub">토큰을 넣으면 PC와 모바일이 자동으로 같은 내용이 됩니다</span>
-        </div>
-      </div>
-      <div class="sc-act">
-        <button class="btn sm" type="button" id="scPull">🔄 지금 동기화</button>
-        <button class="btn sm primary" type="button" id="scSetup">🔑 동기화 설정</button>
-      </div>
-    </div>
-
-    <!-- 📋 상단은 동기화만 · 남은 안건·현황 요약은 눌러서 펼침 (#67) -->
+    <!-- 📋 중간 동기화 카드는 없앤다 · 동기화는 상단 헤더(#syncBtn / #roBanner)에만 (#67) -->
     <button class="hqfold" id="hqFold" type="button" aria-expanded="false" aria-controls="hqBody"
             title="남은 안건·현황 요약 접기/펼치기">
       <span class="hf-ic" aria-hidden="true">📋</span>
@@ -6540,9 +6509,6 @@
     var btn = $("syncBtn");
     if (btn){ btn.className = "syncbtn " + s.cls; btn.title = s.title + " — " + s.sub; }
     if ($("syncBtnTxt")) $("syncBtnTxt").textContent = s.short;
-    if ($("syncCard")) $("syncCard").className = "synccard " + s.cls;
-    if ($("scTitle")) $("scTitle").textContent = s.title;
-    if ($("scSub")) $("scSub").textContent = s.sub;
     if ($("syncStateBox")) $("syncStateBox").className = "syncbox-state " + s.cls;
     if ($("syncStateTitle")) $("syncStateTitle").textContent = s.title;
     if ($("syncStateSub")) $("syncStateSub").textContent = s.sub;
@@ -6727,8 +6693,6 @@
       n.addEventListener(ev || "click", fn);
     };
     bind("syncBtn", syncOpen);
-    bind("scSetup", syncOpen);
-    bind("scPull", function(){ syncPull("manual"); toast(sync.token ? "🔄 동기화 중…" : "먼저 🔑 동기화 설정에서 토큰을 넣어 주세요"); });
     bind("syncClose", syncClose);
     bind("syncModal", function(ev){ if (ev.target === $("syncModal")) syncClose(); });
     bind("syncSaveToken", syncSaveTokenFromUI);
