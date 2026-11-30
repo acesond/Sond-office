@@ -3514,6 +3514,7 @@
   function render(){
     var tl = $('timeline');
     var stick = nearBottom() && !state.hl;
+    var keepTop = stick ? -1 : tl.scrollTop;     /* 읽던 자리 — 60초 자동 갱신이 화면을 튀게 하지 않는다 */
     var clearedAt = state.clearedAt || 0;
     var hidden = 0;
     var filtered = [];
@@ -3600,6 +3601,7 @@
       renderReadFab(ri);
       renderDayBar();
       if (stick) scrollBottom(true);
+      else if (keepTop > 0) tl.scrollTop = keepTop;
       return;
     }
     // 하루만 보는 중이면 그 날짜 머리(앞뒤 날짜 이동)
@@ -3675,6 +3677,7 @@
     renderDayBar();
     hydrateAttImages();
     if (stick) scrollBottom(true);
+    else if (keepTop > 0) tl.scrollTop = keepTop;
   }
 
   /* 🧹 대화 비우기 — 지금 시각을 저장해 이전 말풍선을 숨긴다 */
