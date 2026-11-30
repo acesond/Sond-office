@@ -6768,5 +6768,32 @@
   boot();
 })();
 </script>
+
+<!-- ── 🔙 뒤로가기 → 대표실(메인화면) (#70)
+     · 안드로이드 크롬에서 이 화면이 히스토리의 첫 항목이면(바로가기·즐겨찾기·새 탭) 뒤로가기가
+       앱 밖(빈 탭)으로 나가 버린다. 그때는 뒤로가기를 받아 대표실(index.html)로 보낸다.
+     · 대표실에서 들어온 경우에는 브라우저 기본 뒤로가기가 이미 메인으로 가므로 건드리지 않는다.
+     · 히스토리 항목을 하나 심고, 뒤로가기가 오면 그 자리를 index.html로 바꿔 끼운다(location.replace).
+       → 뒤로가기 기록이 남지 않아 메인에서 다시 뒤로 가면 앱 밖으로 정상 이탈한다. ── -->
+<script>
+(function(){
+  var MAIN = 'index.html';
+  var KEY = 'sondTeamBackToMain';
+  try {
+    var ref = document.referrer || '';
+    // 대표실(index.html 또는 /Sond-office/)에서 들어옴 → 기본 뒤로가기 그대로 둔다
+    if (/\/Sond-office\/(index\.html)?([?#]|$)/i.test(ref)) return;
+    var st = null;
+    try { st = history.state; } catch (e) {}
+    // 새로고침해도 state는 남으므로, 이미 심어 둔 항목이면 다시 심지 않는다
+    if (!(st && st[KEY])) history.pushState({ sondTeamBackToMain: 1 }, '', location.href);
+  } catch (e) { return; }   // pushState 불가 환경이면 기본 동작 유지
+
+  window.addEventListener('popstate', function(e){
+    if (e.state && e.state[KEY]) return;   // 앞으로가기로 이 화면에 돌아온 경우
+    try { location.replace(MAIN); } catch (err) { location.href = MAIN; }
+  });
+})();
+</script>
 </body>
 </html>
