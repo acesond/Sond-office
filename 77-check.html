@@ -41,7 +41,7 @@ function until(fn, ms){
 async function frame(w, h){
   var res = await fetch('team.html?cb=' + Date.now(), {cache:'no-store'});
   var html = await res.text();
-  var hook = '  window.__probe={render:render,tl:function(){return $(\'timeline\');},state:function(){return state;}};\n  boot();';
+  var hook = '  window.__probe={render:render,saveFile:saveFile,tl:function(){return $(\'timeline\');},state:function(){return state;}};\n  boot();';
   if (html.indexOf('\n  boot();') < 0) throw new Error('hook point not found');
   html = html.split('\n  boot();').join('\n' + hook);
   var f = document.createElement('iframe');
@@ -144,6 +144,17 @@ async function one(id, w, h){
     tempAnchor: (function(){ var a = d.querySelector('body > a[download]'); return a ? a.style.cssText : ''; })(),
     newTab: d.querySelectorAll('.dlrow').length ? 'page stays' : 'page left'
   });
+
+  /* 5) 공개 저장소 파일로 실제 저장(blob) 경로 검증 — 비공개 저장소 raw 는 로그인 없이는 404 라서 */
+  tl.scrollTo({top: 900, behavior: 'instant'});
+  await sleep(250);
+  var pubBefore = tl.scrollTop;
+  win.__probe.saveFile('https://raw.githubusercontent.com/octocat/Hello-World/master/README', '');
+  await sleep(1800);
+  var pubToast = '';
+  try { var t2 = d.querySelector('#toastWrap .toast'); pubToast = t2 ? t2.textContent : ''; } catch(e){}
+  log(id + '.save', {before: pubBefore, after: tl.scrollTop, toast: pubToast,
+                     tempAnchor: (function(){ var a = d.querySelector('body > a[download]'); return a ? a.style.cssText : ''; })()});
 
   log(id + '.result', {
     mid: [midBefore, mid],
