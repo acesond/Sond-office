@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>#70 뒤로가기 라이브 검증 하네스</title>
+<style>
+  body{margin:0;font:12px/1.45 -apple-system,BlinkMacSystemFont,'Malgun Gothic',sans-serif;background:#14121d;color:#eee}
+  h1{font-size:14px;margin:10px 12px 4px}
+  #out{margin:6px 12px;padding:8px 10px;background:#201d2c;border-radius:8px;white-space:pre-wrap;font-family:ui-monospace,Menlo,monospace;font-size:11px;max-height:240px;overflow:auto}
+  .row{display:flex;gap:10px;align-items:flex-start;padding:0 12px 16px}
+  .box{background:#fff;border-radius:6px;overflow:hidden;flex:0 0 auto}
+  .lbl{color:#bbb;font-size:11px;margin:0 0 3px}
+  iframe{border:0;display:block;background:#fff}
+  #wrap1280{width:1280px;height:900px;transform:scale(.42);transform-origin:0 0}
+  #outer1280{width:538px;height:378px;overflow:hidden}
+</style>
+</head>
+<body>
+<h1>#70 후속 — 뒤로가기 라이브 검증 (확인 후 삭제)</h1>
+<div id="out">실행 중…</div>
+<div class="row">
+  <div><p class="lbl">390×844 · 직접 진입 → 상세 시트</p><div class="box"><iframe id="f390" src="team.html?h=390" width="390" height="844"></iframe></div></div>
+  <div><p class="lbl">1280×900 · 직접 진입 → 방 팝오버</p><div class="box" id="outer1280"><div id="wrap1280"><iframe id="f1280" src="team.html?h=1280" width="1280" height="900"></iframe></div></div></div>
+  <div><p class="lbl">390×844 · 대표실 경유 진입 → 상세 시트</p><div class="box"><iframe id="fidx" src="index.html?h=idx" width="390" height="844"></iframe></div></div>
+</div>
+<script>
+var ERR = { f390: [], f1280: [], fidx: [] };
+var R = {};
+var log = function(k, v){ R[k] = v; draw(); };
+function draw(){ document.getElementById('out').textContent = JSON.stringify(R, null, 1); }
+function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+function hook(name, w){
+  try {
+    w.addEventListener('error', function(e){ ERR[name].push(String(e.message || e.type)); });
+    w.addEventListener('unhandledrejection', function(e){ ERR[name].push('rejection:' + ((e.reason && e.reason.message) || e.reason)); });
+  } catch (e) {}
+}
+function until(fn, ms){
+  var t0 = Date.now();
+  return new Promise(function(res){
+    (function tick(){
+      var v = null;
+      try { v = fn(); } catch (e) {}
+      if (v) return res(v);
+      if (Date.now() - t0 > (ms || 6000)) return res(null);
+      setTimeout(tick, 120);
+    })();
+  });
+}
+function win(id){ return document.getElementById(id).contentWindow; }
+function measure(name, w){
+  var d = w.document;
+  return {
+    scrollWidth: d.documentElement.scrollWidth,
+    clientWidth: d.documentElement.clientWidth,
+    innerWidth: w.innerWidth,
+    overflowX: d.documentElement.scrollWidth - w.innerWidth
+  };
+}
+function clickSel(w, sel){
+  var el = w.document.querySelector(sel);
+  if (!el) return false;
+  el.click();
+  return true;
+}
+function state(w){ try { return w.history.state; } catch (e) { return 'ERR'; } }
+
+async function test390(){
+  var w;
+  await until(function(){ w = win('f390'); return w && w.document.querySelector('.lb-row[data-who]') && w.document.querySelector('#officeAvs [data-who]'); });
+  hook('f390', w);
+  await sleep(500);
+  log('f390.first', { url: w.location.pathname + w.location.search, state: state(w), layout: measure('f390', w) });
+  clickSel(w, '#officeAvs [data-who]');
+  await until(function(){ return !w.document.getElementById('sheet').hidden; }, 3000);
+  log('f390.sheetOpen', { sheetHidden: w.document.getElementById('sheet').hidden, veilHidden: w.document.getElementById('veil').hidden });
+  w.history.back();
+  await until(function(){ return w.document.getElementById('sheet').hidden; }, 3000);
+  await sleep(250);
+  log('f390.afterBack1', { url: w.location.pathname + w.location.search, sheetHidden: w.document.getElementById('sheet').hidden, state: state(w), layout: measure('f390', w) });
+  w.history.back();
+  await until(function(){ return /index\.html/.test(w.location.pathname); }, 5000);
+  await sleep(250);
+  log('f390.afterBack2', { url: w.location.pathname + w.location.search, title: w.document.title });
+  log('f390.errors', ERR.f390);
+}
+
+async function test1280(){
+  var w;
+  await until(function(){ w = win('f1280'); return w && w.document.querySelector('.lb-row[data-who]'); });
+  hook('f1280', w);
+  await sleep(500);
+  log('f1280.first', { url: w.location.pathname + w.location.search, state: state(w), layout: measure('f1280', w) });
+  clickSel(w, '.lb-row[data-who]');
+  await until(function(){ return !w.document.getElementById('roomPop').hidden; }, 3000);
+  log('f1280.popOpen', { roomPopHidden: w.document.getElementById('roomPop').hidden, sheetHidden: w.document.getElementById('sheet').hidden });
+  w.history.back();
+  await until(function(){ return w.document.getElementById('roomPop').hidden; }, 3000);
+  await sleep(250);
+  log('f1280.afterBack1', { url: w.location.pathname + w.location.search, roomPopHidden: w.document.getElementById('roomPop').hidden, state: state(w), layout: measure('f1280', w) });
+  w.history.back();
+  await until(function(){ return /index\.html/.test(w.location.pathname); }, 5000);
+  await sleep(250);
+  log('f1280.afterBack2', { url: w.location.pathname + w.location.search, title: w.document.title });
+  log('f1280.errors', ERR.f1280);
+}
+
+async function testFromIndex(){
+  var w;
+  await until(function(){ w = win('fidx'); return w && w.document.getElementById('toTeam'); });
+  hook('fidx', w);
+  await sleep(400);
+  log('fidx.start', { url: w.location.pathname + w.location.search });
+  clickSel(w, '#toTeam');
+  await until(function(){ w = win('fidx'); return /team\.html/.test(w.location.pathname) && w.document.querySelector('#officeAvs [data-who]'); }, 8000);
+  hook('fidx', w);
+  await sleep(600);
+  log('fidx.onTeam', { url: w.location.pathname + w.location.search, referrer: w.document.referrer, state: state(w), layout: measure('fidx', w) });
+  clickSel(w, '#officeAvs [data-who]');
+  await until(function(){ return !w.document.getElementById('sheet').hidden; }, 3000);
+  log('fidx.sheetOpen', { sheetHidden: w.document.getElementById('sheet').hidden, state: state(w) });
+  w.history.back();
+  await until(function(){ return w.document.getElementById('sheet').hidden; }, 3000);
+  await sleep(250);
+  log('fidx.afterBack1', { url: w.location.pathname + w.location.search, sheetHidden: w.document.getElementById('sheet').hidden, state: state(w) });
+  w.history.back();
+  await until(function(){ return /index\.html/.test(w.location.pathname); }, 5000);
+  await sleep(250);
+  log('fidx.afterBack2', { url: w.location.pathname + w.location.search, title: w.document.title });
+  log('fidx.errors', ERR.fidx);
+}
+
+(async function(){
+  try { await test390(); } catch (e) { log('f390.exception', String(e)); }
+  try { await test1280(); } catch (e) { log('f1280.exception', String(e)); }
+  try { await testFromIndex(); } catch (e) { log('fidx.exception', String(e)); }
+  log('done', true);
+})();
+</script>
+</body>
+</html>
