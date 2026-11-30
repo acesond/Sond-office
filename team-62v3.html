@@ -1,10 +1,10 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><title>team.html 1280px 검증 — #62 루틴 규칙</title>
 <body style="margin:0;background:#eef0f5;display:flex;gap:12px;padding:10px;font:12px sans-serif;align-items:flex-start">
-<div>
+<div id="w1">
   <div style="font-weight:800;margin-bottom:4px">① 라이브(실데이터) 1280×900</div>
   <iframe id="f1" style="width:1280px;height:900px;border:1px solid #bbb;background:#fff"></iframe>
 </div>
-<div>
+<div id="w2">
   <div style="font-weight:800;margin-bottom:4px">② 루틴 착수 3분 전 주입 1280×900</div>
   <iframe id="f2" style="width:1280px;height:900px;border:1px solid #bbb;background:#fff"></iframe>
   <pre id="out" style="white-space:pre-wrap;font-size:10px;background:#fff;border:1px solid #ddd;padding:6px;max-height:300px;overflow:auto"></pre>
@@ -54,7 +54,10 @@
   fetch('team.html?cb=' + Date.now(), {cache:'no-store'})
     .then(function(r){ return r.text(); })
     .then(function(raw){
-      var specs = [['f1', false], ['f2', true]];
+      var only = (location.search.match(/[?&]p=([12])/) || [])[1] || '';
+      ['w1','w2'].forEach(function(id){ var e = document.getElementById(id);
+        if (e && only && id !== ('w' + only)) e.style.display = 'none'; });
+      var specs = [['f1', false], ['f2', true]].filter(function(sp){ return !only || sp[0] === ('f' + only); });
       var left = specs.length;
       specs.forEach(function(sp){
         var fr = document.getElementById(sp[0]);
