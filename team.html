@@ -1794,16 +1794,16 @@
 
   /* 📱 피클 앱 바로가기 — 한도 화면 직통 딥링크는 없고 앱만 엽니다.
      · 1·2·3호기 = 검증된 대화방 스킴(PICKLE_CHAT) 재사용
-     · 대장 = 방 링크가 없어 본인 계정으로 앱을 여는 user 스킴
+     · 대장 = 방 링크가 없어 기본 채팅(pickle://chat)으로 앱을 엽니다 (성훈님 요청 2026-11-30 15:05)
      · 한도·사용량 화면용 추정 주소는 넣지 않습니다 */
-  var PICKLE_USER = {
-    sonseonghun1: 'pickle://user?user_id=user-live-09c7bc60-e170-4d3a-b4d6-b31955b656b1'  // 대장 계정
+  var PICKLE_APP = {
+    sonseonghun1: 'pickle://chat'   // 대장 — 기본 채팅
   };
   function appURL(key){
-    return PICKLE_CHAT[key] || PICKLE_USER[key] || '';
+    return PICKLE_CHAT[key] || PICKLE_APP[key] || '';
   }
   function appLabel(key){
-    return PICKLE_USER[key] ? '📱 피클 앱 열기 (대장 계정)' : '📱 피클 앱 바로가기';
+    return PICKLE_APP[key] ? '📱 피클 앱 바로가기 (기본 채팅)' : '📱 피클 앱 바로가기';
   }
 
   var TARGET_LABEL = {
