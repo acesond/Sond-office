@@ -1061,6 +1061,7 @@
   .appguide .ag-path b{color:#123A66;font-weight:800}
   .appguide .ag-t{margin-top:9px;font-size:10.9px;line-height:1.6;color:#3C5878;word-break:keep-all}
   .appguide .ag-t b{color:#123A66;font-weight:800}
+  .appguide .ag-open{margin-top:11px;min-height:44px;font-size:12.4px;text-decoration:none}
   .okdot{color:var(--green);font-weight:800}
   .waitdot{color:var(--amber);font-weight:800}
 
@@ -1257,6 +1258,9 @@
   @media (hover:hover){ .rop:hover{background:#F7F4FF} }
   .rop.on{background:#F2EDFF;color:#4B2FC9}
   .rop.on em{color:#7B63D8}
+  a.rop{text-decoration:none;color:#39364A}
+  a.rop:active{background:#F5F1FF}
+  @media (hover:hover){ a.rop:hover{background:#F7F4FF} }
   .rpop-sep{height:1px;background:#F0EDF7;margin:4px 2px}
   .rop.more{color:#5B34C9;font-size:11.7px;min-height:40px}
   .rop.more .ic{font-size:11.7px}
@@ -1791,6 +1795,12 @@
     eomma70: 'pickle://chat?room_id=01a220e3-4c85-7275-bcd0-71ec333aec03',   // 2호기
     sond3:   'pickle://chat?room_id=01a21dd6-83a8-7565-a03a-af5d38b9cb60'    // 3호기
   };
+
+  /* 📱 피클 앱 바로가기 — 한도 화면 딥링크는 공개 규격이 없어 넣지 않습니다.
+     대화방 방 ID가 있는 팀원은 그 딥링크, 대장은 앱 기본 스킴(pickle://)으로 앱만 엽니다. */
+  function appURL(key){
+    return PICKLE_CHAT[key] || 'pickle://';
+  }
 
   var TARGET_LABEL = {
     all:'전체', auto:'자동(충분)', sonseonghun1:'[손디]', belbes8:'[1호기]', eomma70:'[2호기]', sond3:'[3호기]'
@@ -3205,7 +3215,10 @@
       }).join('') +
       '<div class="rpop-sep" aria-hidden="true"></div>' +
       '<button class="rop more" type="button" data-act="detail">' +
-        '<span class="ic" aria-hidden="true">📋</span>상세 · 일감 · 한도</button>';
+        '<span class="ic" aria-hidden="true">📋</span>상세 · 일감 · 한도</button>' +
+      '<a class="rop openapp" href="' + esc(appURL(k)) + '" data-app="' + esc(k) + '" ' +
+        'aria-label="' + esc(PEOPLE[k].name) + ' 피클 앱 열기">' +
+        '<span class="ic" aria-hidden="true">📱</span>피클 앱 열기</a>';
   }
   function placeRoomPop(){
     var pop = $('roomPop');
@@ -4583,7 +4596,7 @@
   /* ── 📱 피클 앱에서 실제 한도 확인 경로 안내 (#68)
      · 외부 웹에서 한도 화면을 여는 공식 딥링크가 없어, 앱 경로를 그대로 안내한다
      · 추정 pickle:// 주소는 넣지 않는다 (없는 규격) ── */
-  function appGuideHTML(){
+  function appGuideHTML(key){
     return '<div class="appguide" role="note" aria-label="피클 앱에서 한도 확인 경로">' +
       '<div class="ag-h"><span aria-hidden="true">📱</span>피클 앱에서 실제 한도 확인하기</div>' +
       '<ol class="ag-path">' +
@@ -4592,6 +4605,9 @@
         '<li><span class="ag-n" aria-hidden="true">3</span><span><b>[한도 초기화 티켓]</b> 줄 → 사용량 화면</span></li>' +
       '</ol>' +
       '<div class="ag-t">외부 웹에서 피클 앱 한도 화면을 바로 여는 공식 링크가 없어, 각자 휴대폰의 피클 앱에서 확인한 뒤 아래 한도 상태(<b>충분 / 보통 / 부족</b>)를 맞춰 주세요.</div>' +
+      '<a class="btn primary block ag-open" href="' + esc(appURL(key)) + '" data-app="' + esc(key) + '">' +
+        '📱 피클 앱 열기</a>' +
+      '<div class="ag-t">앱이 열리면 하단 <b>[내 피클]</b> → <b>[일일 사용량 한도]</b>에서 확인하세요.</div>' +
     '</div>';
   }
 
@@ -4949,7 +4965,7 @@
       chatOpenHTML(key) +
       workHTML(key) +
       messagesHTML(key) +
-      appGuideHTML() +
+      appGuideHTML(key) +
       '<h3 class="sh">한도 설정 <span class="n">매일 04:00 리셋</span></h3>' +
       quotaSectionHTML(key) +
       '<h3 class="sh">배정된 이슈 <span class="n">' + (issues.length || '0') + '</span></h3>' + rows +
