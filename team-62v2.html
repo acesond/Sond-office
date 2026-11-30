@@ -32,7 +32,7 @@
   }
   function collect(fr){
     var w = fr.contentWindow, d = fr.contentDocument;
-    if (!d || !w || !w.PEOPLE) { return {pending:true}; }
+    if (!d || !w || !d.querySelector('.lb-row')) { return {pending:true}; }
     function box(sel){ var e = d.querySelector(sel); if (!e) return null; var r = e.getBoundingClientRect();
       return {w:Math.round(r.width), h:Math.round(r.height)}; }
     var rows = [].slice.call(d.querySelectorAll('.lb-row')).map(function(r){

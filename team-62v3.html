@@ -28,7 +28,7 @@
   }
   function collect(fr){
     var w = fr.contentWindow, d = fr.contentDocument;
-    if (!d || !w || !w.PEOPLE) { return {pending:true}; }
+    if (!d || !w || !d.querySelector('.lb-row')) { return {pending:true}; }
     var rows = [].slice.call(d.querySelectorAll('.lb-row')).map(function(r){
       function t(s){ var e = r.querySelector(s); return e ? e.textContent.trim() : ''; }
       return {who:r.getAttribute('data-who'), room:t('.lb-rm'), status:t('.lb-st'), aria:r.getAttribute('aria-label')};

@@ -64,6 +64,7 @@ parts = [
     block_from('function routineTalkPhase('),
     block_from('function routineWorkOf('),
     between('var HEAD_MAP', 'function headKey'),
+    between('var USER_REPLY_RE', 'function itemTs('),
     block_from('function headKey('),
     block_from('function headOf('),
     block_from('function assigneesOf('),
@@ -229,6 +230,15 @@ check('보고 올린 뒤 새 착수 → 다시 작업실', ctx.eval('roomOf("bel
 set_data(issues=[issue(31, ROUT31, ['status:doing', 'owner:belbes8'])],
          comments=[comment(31, '✋ [1호기] 11:18 체크 시작합니다', 90)])
 check('착수 댓글이 90분 전(창 지남) → 휴게실', ctx.eval('roomOf("belbes8")'), 'lounge')
+
+set_data(issues=[issue(9, '[1호기] 체험단 신청·당첨 확인 및 무료 퀴즈 응모', ['status:doing', 'owner:belbes8'])],
+         comments=[comment(9, '[성훈님 답장] 다 신청', 2)])
+check('성훈님 답장은 루틴 작업 신호가 아니다 → 휴게실', ctx.eval('roomOf("belbes8")'), 'lounge')
+
+set_data(issues=[issue(31, ROUT31, ['status:doing', 'owner:belbes8'])],
+         comments=[comment(31, '📊 [1호기] 13:18 체크 보고 올렸습니다', 3),
+                   comment(31, '[성훈님 답장] 다음 회차도 그대로 봐줘', 1)])
+check('보고 뒤 성훈님 답장이 와도 휴게실 유지', ctx.eval('roomOf("belbes8")'), 'lounge')
 
 set_data(issues=[issue(31, ROUT31, ['status:doing', 'owner:belbes8'])],
          comments=[comment(31, '### 📊 [1호기] 13:18 KST 6종목 체크', 1)])
