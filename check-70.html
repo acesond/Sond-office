@@ -22,13 +22,13 @@
   <div class="box">
     <h2>390 × 844 (모바일)</h2>
     <iframe class="fr" id="m" src="team.html" width="390" height="844" title="390 검증"></iframe>
-    <div class="ctl"><button id="bm" type="button">뒤로가기 (390)</button></div>
+    <div class="ctl"><button id="bm" type="button">뒤로가기 (390)</button><button id="om" type="button">새 창으로 team.html 열기 (390×844)</button></div>
     <pre id="pm">…</pre>
   </div>
   <div class="box">
     <h2>1280 × 900 (데스크톱)</h2>
     <iframe class="fr" id="d" src="team.html" width="1280" height="900" title="1280 검증"></iframe>
-    <div class="ctl"><button id="bd" type="button">뒤로가기 (1280)</button></div>
+    <div class="ctl"><button id="bd" type="button">뒤로가기 (1280)</button><button id="od" type="button">새 창으로 team.html 열기 (1280×900)</button></div>
     <pre id="pd">…</pre>
   </div>
 </div>
@@ -55,6 +55,8 @@
       'URL ' + d.url + '\n가로 스크롤 ' + (d.scrollW === d.innerW ? '0 (scrollWidth ' + d.scrollW + ' = innerWidth ' + d.innerW + ')' : (d.scrollW - d.innerW) + 'px 넘침 (scrollWidth ' + d.scrollW + ' / innerWidth ' + d.innerW + ')') +
       '\nhistState ' + d.state + '\n앱 렌더 ' + d.app;
   }
+  document.getElementById('om').addEventListener('click', function(){ window.open('team.html', 'sond390', 'width=390,height=844'); });
+  document.getElementById('od').addEventListener('click', function(){ window.open('team.html', 'sond1280', 'width=1280,height=900'); });
   document.getElementById('bm').addEventListener('click', function(){ document.getElementById('m').contentWindow.history.back(); setTimeout(paint, 900); });
   document.getElementById('bd').addEventListener('click', function(){ document.getElementById('d').contentWindow.history.back(); setTimeout(paint, 900); });
   setInterval(paint, 1000);
