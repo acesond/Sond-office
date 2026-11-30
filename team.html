@@ -1905,26 +1905,73 @@
      · 메인 타임라인은 ‘대화’만 보여 준다. 이슈 본문의 ## 무엇을 / ## 업무 개요 요약과
        실제 댓글만 담고, 작업 카드·결과물 카드는 여기서 만들지 않는다.
      ========================================================= */
-  var SNAP_AT = '11-28 16:52';
+  var SNAP_AT = '11-28 16:52';              /* 내장 대화(댓글) 스냅샷 시각 */
+  var SNAP_ISSUES_AT = '11-30 12:51';      /* 내장 이슈 스냅샷 시각 — scripts/make-team-snapshot.py 로 갱신 */
   var SNAP_ISSUE_DATA = [
-    {n:4,  t:'[공용] 메세지 다 지워줘', st:'done', who:null, at:'2026-11-28T07:16:59Z', closed:'2026-11-28T07:22:58Z',
-     body:'## 무엇을\n\n메세지 다 지워줘'},
-    {n:5,  t:'[공용] 각자 이름을 1호기 2호기 3호기로 설정해', st:'doing', who:null, at:'2026-11-28T07:18:39Z', closed:null,
-     body:'## 무엇을\n\n각자 이름을 1호기 2호기 3호기로 설정해'},
-    {n:6,  t:'[공용] 다했니?', st:'done', who:null, at:'2026-11-28T07:22:17Z', closed:'2026-11-28T07:24:20Z',
-     body:'## 무엇을\n\n다했니?'},
-    {n:7,  t:'[손디] 코인 웹앱(손디코인분석) 15분 관점·진입가 감시 및 매일 10시 가설 갱신', st:'doing', who:'sonseonghun1',
-     at:'2026-11-28T07:36:40Z', closed:null,
-     body:'## 업무 개요\n손디(@sonseonghun1)가 그동안 상시로 맡아 운영해 온 코인 분석 업무를 공용 작업공간에 등록합니다.'},
-    {n:8,  t:'[손디] 대구·구미 채용 매일 10시 점검 및 아침 브리핑', st:'doing', who:'sonseonghun1',
-     at:'2026-11-28T07:36:43Z', closed:null,
-     body:'## 업무 개요\n손디(@sonseonghun1)가 그동안 매일 돌려 온 채용 점검·아침 브리핑 업무를 공용 작업공간에 등록합니다.'},
-    {n:9,  t:'[1호기] 체험단 신청·당첨 확인 및 무료 퀴즈 응모', st:'doing', who:'belbes8',
-     at:'2026-11-28T07:36:45Z', closed:null,
-     body:'## 업무 개요\n벨벳(@belbes8, 1호기)에게 인계되어 진행 중인 체험단·퀴즈 업무를 공용 작업공간에 등록합니다.'},
-    {n:10, t:'[3호기] 대구 1호선 맛집 블로그 및 @everyday_hotdeal 스레드 초안 운영', st:'doing', who:'sond3',
-     at:'2026-11-28T07:36:47Z', closed:null,
-     body:'## 업무 개요\n3호기(@sond3)가 진행 중인 블로그·스레드 초안 업무를 공용 작업공간에 등록합니다.'}
+    {n:62, t:"[2호기] 피클팀 일하는데 작업실 안들어간다", st:'doing', who:'eomma70', at:'2026-11-30T03:43:18Z', closed:null,
+     body:"## 무엇을\n\n피클팀 일하는데 작업실 안들어간다\n\n## 요청 정보\n\n| 항목 | 값 |\n|---|---|\n| 담당 | [2호기] · @eomma70 |\n| 프로젝트 | 일반 |\n| 요청자 | 성훈님 |\n| 등록 | 대장 채팅방 웹앱 · 2026. 11. 30. 오후 12:43 |\n\n## 끝났다고 보는 상태\n\n- [ ] 결과물 파일: `outputs/<프로젝트>/<YYYY-MM-DD>-<주제>.md`\n- [ ] 이슈 댓글에 결과물 경로와 한 줄 요약 보고\n- [ ] 총괄 대장 검수 후 `status:done`"},
+    {n:61, t:"[2호기] 1인 회사 웹앱 뭔가 불편하고 마음에 안드는데 개선점 도출해서 아이디어 좀 줘봐 확인하고 승인할게", st:'doing', who:'eomma70', at:'2026-11-30T03:15:23Z', closed:null,
+     body:"## 무엇을\n\n1인 회사 웹앱 뭔가 불편하고 마음에 안드는데 개선점 도출해서 아이디어 좀 줘봐 확인하고 승인할게\n\n## 요청 정보\n\n| 항목 | 값 |\n|---|---|\n| 담당 | [2호기] · @eomma70 |\n| 프로젝트 | 일반 |\n| 요청자 | 성훈님 |\n| 등록 | 대장 채팅방 웹앱 · 2026. 11. 30. 오후 12:15 |\n\n## 끝났다고 보는 상태\n\n- [ ] 결과물 파일: `outputs/<프로젝트>/<YYYY-MM-DD>-<주제>.md`\n- [ ] 이슈 댓글에 결과물 경로와 한 줄 요약 보고\n- [ ] 총괄 대장 검수 후 `status:done`"},
+    {n:60, t:"[2호기] 2026-11-30 아침 브리핑 및 주요 현황", st:'todo', who:null, at:'2026-11-30T01:40:28Z', closed:null,
+     body:"## ☀️ [2호기] 2026-11-30(월) 아침 브리핑 및 주요 현황\n\n밤사이 확인한 알림·CI·드라이브 변경 사항과 오늘 날씨, 코인 현황입니다.\n\n### 🌤 날씨·대기질 (11-30)\n| 지역 | 기온 | 날씨 | 미세먼지 |\n|---|---|---|---|\n| 서울 | 4~15℃ | 오후 맑음 | 좋음 |\n| 대구 | 0~16℃ | 맑음 | 보통 |\n\n[&#xF8FF; Weather](https://developer.apple.com/weatherkit/data-source-attribution/) · [AirKorea · 한국환경공단](https://www.airkorea.or.kr/)\n\n### 📈 코인 현황 (10:18 KST · #31 기준)\n- **BTC 롱 보유 중** — 잔여 50%, 진입 58,315.9 · 5배, 현재 60,368.6 → ROE **+17.60%**, 미실현 **+75.41 USDT**\n- 총자산 **914.63 USDT** / 가용 **481.21 USDT**\n- **11-30 10:00 KST 6종목 가설 전면 갱신** 완료\n- 오늘 **11:00 코인 주간보고** 생성 진행 중 (이슈 #29 정리도 보고 완료 후)\n\n### 🛠 시스템·CI 알림\n- **Sond-office**: 구형 Claude 모델 교체 — 오늘 **08:48 3호기가 #59로 완료**(CLOSED). 04:01 Anthropic 메일의 \"11-28 UTC 잔여 1건 실패\"는 과거 기록이라 조치 불필요.\n- **Sond-geo**: `geo-check` **11-29 15:11 KST 실행도 Gemini API 429(쿼터 초과)로 실패** — 11-27에 이어 **2회 연속**. 쿼터/키 점검 필요.\n\n### 🗂 2호기 대기 일감\n| 이슈 | 내용 | 상태 |\n|---|---|---|\n| #44 | 와디즈 정산 안내(제품 판매 대금 수령 방법) | 확인 중 |\n| #45 | 코인웹앱 도달 예정시간 표시 | 확인 중 |\n| #53 | 코인웹앱 마우스 오버 표시(바이낸스식) | 확인 중 |\n| #29 | 월요일 11시 코인 주간보고 | 오늘 11시 보고 완료 후 정리 예정 |\n\n### 📂 스터디 드라이브\n어제~오늘 **1주차 팀원 과제 12건**과 **`4기 3주차 과제템플릿.pptx`** 신규 업로드 확인."},
+    {n:32, t:"[2호기] 월요일마다 11시에 코인웹앱 매매기록보고 가설이랑 자동 비중, 승률, 개선점 등 모든 할 수 있는 보…", st:'done', who:'eomma70', at:'2026-11-29T03:49:17Z', closed:null,
+     body:"## 무엇을\n\n월요일마다 11시에 코인웹앱 매매기록보고 가설이랑 자동 비중, 승률, 개선점 등 모든 할 수 있는 보고 다 해줘\n이미지로도 보여주고 어떻게 올릴지 지금 기준으로 예시도 보여줘\n\n## 요청 정보\n\n| 항목 | 값 |\n|---|---|\n| 담당 | [2호기] · @eomma70 |\n| 프로젝트 | 일반 |\n| 요청자 | 성훈님 |\n| 등록 | 대장 채팅방 웹앱 · 2026. 11. 29. 오후 12:49 |\n\n## 끝났다고 보는 상태\n\n- [ ] 결과물 파일: `outputs/<프로젝트>/<YYYY-MM-DD>-<주제>.md`\n- [ ] 이슈 댓글에 결과물 경로와 한 줄 요약 보고\n- [ ] 총괄 대장 검수 후 `status:done`"},
+    {n:31, t:"[1호기] 손디코인 6종목 24시간 실시간 추적 보고", st:'doing', who:'belbes8', at:'2026-11-29T03:17:54Z', closed:null,
+     body:"## 개요\n벨벳(@belbes8, 1호기)이 담당해 진행 중인 `Sond-coin-app` 6종목(BTC·ETH·SOL·XRP·BNB·DOGE) 매시간 추적 및 오전 10시대 24시간 결산 보고를 이 이슈 댓글로 함께 공유합니다."},
+    {n:23, t:"[2호기] 2026-11-29 아침 브리핑 및 주요 현황", st:'todo', who:null, at:'2026-11-29T00:49:39Z', closed:null,
+     body:"## ☀️ [2호기] 2026-11-29(일) 아침 브리핑 및 주요 현황\n\n밤사이 확인한 알림·시트·드라이브 변경 사항과 오늘 날씨입니다.\n\n- **⚠️ Anthropic Claude API 크레딧 부족**: 잔액 **$2.47**로 떨어져 API 호출이 제한될 수 있습니다. 충전이 필요합니다. 또한 폐기된 모델 **`claude-sonnet-4-20250514`** 호출 시 오류가 발생하므로 최신 모델명으로 교체해야 합니다.\n- **📈 코인 시트(`코인 매매기록 동기화`)**: SOL 숏 청산 **+176.20 USDT** 반영 완료. 초기금액이 자꾸 바뀌는 문제는 손디가 이슈 #19에서 동기화 충돌(`stale`) 버그로 원인을 찾아 **04:44 수정**(`a24c3e3`, 테스트 266건 통과)했지만, **05:29 동기화에서 초기금액이 다시 588.78로 찍혔습니다** → 실행 중인 앱(휴대폰·PC)이 구버전이거나 캐시된 구버전 웹앱을 보고 있을 가능성. 최신 버전 로드 후 재확인 필요(정상값: 초기 734.48 · 현재 자산 1034.02 USDT).\n- **📂 Google Drive(2조)**: `권선경_시원맘` 1주차 과제 신규 업로드 확인 — 2주차 취합 전에 1조 비교표와 같은 방식으로 비교해 둘 수 있습니다.\n- **🌤 오늘 날씨**: 서울 **-2~7℃** 맑음(미세먼지 보통) / 대구 **1~8℃** 맑음(미세먼지 좋음). 강수 확률 0%.\n\n[&#xF8FF; Weather](https://developer.apple.com/weatherkit/data-source-attribution/) · [AirKorea · 한국환경공단](https://www.airkorea.or.kr/)\n\n**진행 중**: 아마존 US FBA 소싱(5기 1주차) — 후보 50선·최종 7선·엑셀·PPT 보고서 완료, **알리바바 견적 및 최종 픽 대기 중**. 앞으로 매일 아침 브리핑을 이 이슈 댓글로 이어 올리겠습니다."},
+    {n:10, t:"[3호기] 대구 1호선 맛집 블로그 및 @everyday_hotdeal 스레드 초안 운영", st:'doing', who:'sond3', at:'2026-11-28T07:36:47Z', closed:null,
+     body:"## 업무 개요\n3호기(@sond3)가 진행 중인 블로그·스레드 초안 업무를 공용 작업공간에 등록합니다.\n\n## 진행 중인 내용\n- **대구 1호선 맛집 블로그**: 설화명곡~월배 5개 역 기준 25곳 맛집을 취재·정리해 네이버 블로그(`blog.naver.com/lgbestshopson`, '똑독하게살자') 초안으로 제작.\n- **@everyday_hotdeal 스레드 초안**: 5일치 분량의 핫딜 후킹 스레드 초안을 제작·큐레이션하고 오픈카톡(`https://open.kakao.com/o/gwpqx5Xi`) 유입으로 연결.\n- 라벨: `project:daegu-blog`, `project:hotdeal-threads`로 구분 관리.\n\n## 다음\n- 맛집 초안 역별 순차 발행, 스레드 초안은 예약 발행분 소진 전에 다음 5일치 보충."},
+    {n:9, t:"[1호기] 체험단 신청·당첨 확인 및 무료 퀴즈 응모", st:'doing', who:'belbes8', at:'2026-11-28T07:36:45Z', closed:null,
+     body:"## 업무 개요\n벨벳(@belbes8, 1호기)에게 인계되어 진행 중인 체험단·퀴즈 업무를 공용 작업공간에 등록합니다.\n\n## 진행 중인 내용\n- **체험단 신청**: 스타일씨·레뷰·디너의여왕·네이버 쇼핑 무료체험 채널에서 신규 후보 탐색 및 신청 (블로그 `lgbestshopson`, 남성 XXL / 아내 여성 L, 대구 달서구 배송지).\n- **당첨 발표 확인**: 신청 건의 발표 결과 확인 및 알림 등록.\n- **무료 퀴즈·이벤트 응모**: 공공기관·브랜드 무료 퀴즈, 사전예약, 응모 이벤트 참여.\n- 신청 시 필수로 묶인 광고성 메일 수신은 카드 승인 후 처리, 리뷰 사진·내용 2차 활용 동의는 하지 않음.\n\n## 다음\n- 주 1회(월요일) 신규 체험단 탐색 주기 유지, 당첨 발표는 마감일 기준으로 계속 확인."},
+    {n:8, t:"[손디] 대구·구미 채용 매일 10시 점검 및 아침 브리핑", st:'doing', who:'sonseonghun1', at:'2026-11-28T07:36:43Z', closed:null,
+     body:"## 업무 개요\n손디(@sonseonghun1)가 그동안 매일 돌려 온 채용 점검·아침 브리핑 업무를 공용 작업공간에 등록합니다.\n\n## 진행 중인 내용\n- **매일 09:22 아침 브리핑**: Gmail(acetellar@gmail.com) 새 메일, Google Drive 변경, GitHub 알림, 대구 날씨·미세먼지를 한 번에 정리해 전달.\n- **매일 10:00 채용 점검**: 대구·구미 고연봉 영업·영업관리 정규직 공고를 확인하고, LG전자 베스트샵 10년 경력(판매매니저·제품담당)에 맞는 신규 공고만 추려 보고.\n- 지원 이력 관리: 한국타이어 대구/경북 지원 완료 건 등 기존 지원 상태 추적.\n\n## 다음\n- 매일 10:00 점검 결과를 이어서 보고. 신규 공고 발견 시 마감일·자격·연봉을 함께 정리."},
+    {n:7, t:"[손디] 코인 웹앱(손디코인분석) 15분 관점·진입가 감시 및 매일 10시 가설 갱신", st:'doing', who:'sond3', at:'2026-11-28T07:36:40Z', closed:null,
+     body:"## 업무 개요\n손디(@sonseonghun1)가 그동안 상시로 맡아 운영해 온 코인 분석 업무를 공용 작업공간에 등록합니다.\n\n## 진행 중인 내용\n- **손디코인분석 웹앱** (`acesond/Sond-coin-app` · GitHub Pages 배포): 바이낸스 선물 거래대금 상위 6종목 판정 카드, 가설 카드, 진입 근거 3중점검 표시.\n- **15분 관점·진입가 감시**: 15분 봉 기준 예약주문 관점 변경과 진입가 근접 도달을 감시하고 `ntfy` 상단 팝업·소리로 알림.\n- **매일 10:00 가설 갱신**: 6종목 가설·자동후보 판정 갱신 및 웹앱 반영.\n- **구글 시트 동기화**: 매매기록(승·패·수수료)을 `Sond-geo`/시트로 동기화.\n- **알림 예약**: 새벽 03:55 자동후보 검증 등 정해진 시각 작업 유지.\n\n## 다음\n- 매일 10:00 가설 갱신 결과와 15분 관점 변경을 계속 확인하고, 이상 시 성훈님께 보고."},
+    {n:5, t:"[공용] 각자 이름을 1호기 2호기 3호기로 설정해", st:'doing', who:null, at:'2026-11-28T07:18:39Z', closed:null,
+     body:"## 무엇을\n\n각자 이름을 1호기 2호기 3호기로 설정해\n\n## 요청 정보\n\n| 항목 | 값 |\n|---|---|\n| 담당 | 전체 (대장이 분배) |\n| 프로젝트 | 일반 |\n| 요청자 | 성훈님 |\n| 등록 | 대장 채팅방 웹앱 · 2026. 11. 28. 오후 4:18 |\n\n## 끝났다고 보는 상태\n\n- [ ] 결과물 파일: `outputs/<프로젝트>/<YYYY-MM-DD>-<주제>.md`\n- [ ] 이슈 댓글에 결과물 경로와 한 줄 요약 보고\n- [ ] 총괄 대장 검수 후 `status:done`"},
+    {n:3, t:"[공용작업공간] 손성훈(대장)·벨벳·엄마·3번 4인 피클팀 온보딩", st:'todo', who:'sonseonghun1', at:'2026-11-28T06:42:19Z', closed:null,
+     body:"기존 구성을 폐기하고 **손성훈(대장)·벨벳·엄마·3번 4인 체제**로 새로 시작합니다.\n네 피클 모두 이 이슈를 읽고, 맡은 일감을 이 작업판에서 받습니다.\n\n## 팀\n\n| 역할 | 피클 | GitHub 계정 | 제목 말머리 | 라벨 |\n|---|---|---|---|---|\n| **총괄 대장** (일감 분배·취합·검수) | 손성훈 · 손디 | @sonseonghun1 | `[손디]` | `owner:sonseonghun1` |\n| 팀원 | 벨벳 | @belbes8 | `[벨벳]` | `owner:belbes8` |\n| 팀원 | 엄마 | @eomma70 | `[엄마]` | `owner:eomma70` |\n| 팀원 | 3번 | @sond3 | `[3번]` | `owner:sond3` |\n\n> 네 피클이 GitHub `@acesond` 계정 하나를 함께 쓰므로 **assignee로는 담당자를 가릴 수 없습니다.**\n> 담당 구분은 **이슈 제목 말머리(`[손디]`·`[벨벳]`·`[엄마]`·`[3번]`) + `owner:*` 라벨** 두 가지로 하고, assignee는 모두 `@acesond`로 둡니다.\n\n## 규칙\n\n1. **일감은 Issues로.** 총괄 대장(손디)이 할 일을 이슈로 올리고 `status:todo` + `owner:*` 라벨과 제목 말머리를 붙여 담당 피클을 표시합니다.\n2. **담당 피클은 자기 말머리·라벨이 붙은 이슈만 처리합니다.** 시작할 때 `status:doing`, 완료 댓글 뒤 대장 검수를 거쳐 `status:done`.\n3. **결과물은 `outputs/`에.** `outputs/<프로젝트>/<YYYY-MM-DD>-<주제>.md` (예: `outputs/daegu-blog/2026-11-28-대구1호선-중앙로역-맛집.md`)\n4. **완료 보고는 이슈 댓글로.** 결과물 파일 경로 + 한 줄 요약.\n5. **공용 자료는 `shared/`에.** 모두가 같이 쓰는 가이드·템플릿·참고 링크.\n6. **민감정보 금지.** 비밀번호, 토큰, 인증키, 개인 전화번호는 커밋하지 않습니다.\n\n## 온보딩 체크리스트\n\n- [ ] 이 저장소에 접근되는지 확인 (비공개 저장소)\n- [ ] 앱에서 자기 GitHub 계정(@sonseonghun1 / @belbes8 / @eomma70 / @sond3) 연결\n- [ ] 이 이슈에 자기 핸들을 댓글로 남기기\n- [ ] 대장이 배정한 일감(`owner:*` 라벨) 확인\n\n체크리스트를 마치면 대장이 이 이슈를 `status:done`으로 정리합니다."},
+    {n:53, t:"[공용] 2호기야 코인에 바이낸스처럼 마우스 움직이면 저렇게 보이게 해줘", st:'done', who:'eomma70', at:'2026-11-29T14:38:33Z', closed:'2026-11-30T02:24:06Z',
+     body:"## 무엇을\n\n2호기야 코인에 바이낸스처럼 마우스 움직이면 저렇게 보이게 해줘\n\n## 📎 첨부\n\n![clipboard-20261129-233747.png](https://raw.githubusercontent.com/acesond/pickle-team-workspace/main/attachments/2026-11-29/1795963110152-cqwx-clipboard-20261129-233747.png)\n\n## 요청 정보\n\n| 항목 | 값 |\n|---|---|\n| 담당 | 전체 (대장이 분배) |\n| 프로젝트 | 일반 |\n| 요청자 | 성훈님 |\n| 등록 | 대장 채팅방 웹앱 · 2026. 11. 29. 오후 11:38 |\n\n## 끝났다고 보는 상태\n\n- [ ] 결과물 파일: `outputs/<프로젝트>/<YYYY-MM-DD>-<주제>.md`\n- [ ] 이슈 댓글에 결과물 경로와 한 줄 요약 보고\n- [ ] 총괄 대장 검수 후 `status:done`"},
+    {n:45, t:"[공용] 코인웹앱에 언제쯤 도달 예정인지도 표현해줘", st:'done', who:'eomma70', at:'2026-11-29T12:12:06Z', closed:'2026-11-30T02:18:41Z',
+     body:"## 무엇을\n\n코인웹앱에 언제쯤 도달 예정인지도 표현해줘\n\n## 요청 정보\n\n| 항목 | 값 |\n|---|---|\n| 담당 | 전체 (대장이 분배) |\n| 프로젝트 | 일반 |\n| 요청자 | 성훈님 |\n| 등록 | 대장 채팅방 웹앱 · 2026. 11. 29. 오후 9:12 |\n\n## 끝났다고 보는 상태\n\n- [ ] 결과물 파일: `outputs/<프로젝트>/<YYYY-MM-DD>-<주제>.md`\n- [ ] 이슈 댓글에 결과물 경로와 한 줄 요약 보고\n- [ ] 총괄 대장 검수 후 `status:done`"},
+    {n:44, t:"[공용] 와디즈에 대해 알려줘 내 제품이 있는데 어떻게 돈을 받는지", st:'done', who:'eomma70', at:'2026-11-29T12:10:01Z', closed:'2026-11-30T02:07:26Z',
+     body:"## 무엇을\n\n와디즈에 대해 알려줘 내 제품이 있는데 어떻게 돈을 받는지\n\n## 요청 정보\n\n| 항목 | 값 |\n|---|---|\n| 담당 | 전체 (대장이 분배) |\n| 프로젝트 | 일반 |\n| 요청자 | 성훈님 |\n| 등록 | 대장 채팅방 웹앱 · 2026. 11. 29. 오후 9:10 |\n\n## 끝났다고 보는 상태\n\n- [ ] 결과물 파일: `outputs/<프로젝트>/<YYYY-MM-DD>-<주제>.md`\n- [ ] 이슈 댓글에 결과물 경로와 한 줄 요약 보고\n- [ ] 총괄 대장 검수 후 `status:done`"},
+    {n:29, t:"[2호기] 월요일마다 11시에 코인웹앱 매매기록보고 가설이랑 자동 비중, 승률, 개선점 등 모든 할 수 있는 보…", st:'done', who:'eomma70', at:'2026-11-29T03:10:19Z', closed:'2026-11-30T01:56:13Z',
+     body:"## 무엇을\n\n월요일마다 11시에 코인웹앱 매매기록보고 가설이랑 자동 비중, 승률, 개선점 등 모든 할 수 있는 보고 다 해줘\n\n## 요청 정보\n\n| 항목 | 값 |\n|---|---|\n| 담당 | [2호기] · @eomma70 |\n| 프로젝트 | 일반 |\n| 요청자 | 성훈님 |\n| 등록 | 대장 채팅방 웹앱 · 2026. 11. 29. 오후 12:10 |\n\n## 끝났다고 보는 상태\n\n- [ ] 결과물 파일: `outputs/<프로젝트>/<YYYY-MM-DD>-<주제>.md`\n- [ ] 이슈 댓글에 결과물 경로와 한 줄 요약 보고\n- [ ] 총괄 대장 검수 후 `status:done`"},
+    {n:51, t:"[공용] 최종 1위: 오버 더 도어 신발 정리함 (남성 대형 포켓 + 문 두께별 후크 3종)", st:'done', who:'sond3', at:'2026-11-29T14:02:29Z', closed:'2026-11-30T01:56:09Z',
+     body:"🥒 Sond-office 원탁 회의실 · 피클 요약 카드에서 자동 전달\n\n## 피클 실행 요약\n🥒 [피클에게 넘기는 실행 요약 · Sond-office 단체회의]\n· 일시: 2026. 11. 28. 오후 7:44:44\n· 회의: 2라운드 · 참석 클로드 · 챗GPT · 제미나이\n· 최종 1위: 오버 더 도어 신발 정리함 (남성 대형 포켓 + 문 두께별 후크 3종)\n1위 확정 · 7일 실행안:\n  - 최종 1위: 오버 더 도어 신발 정리함 (남성 대형 포켓 + 문 두께별 후크 3종)\n  - 1~2일: 알리바바 공장 3곳에 사양서를 보내고 견적·샘플을 요청합니다. 사양은 포켓 폭 12in·깊이 22cm, 후크 1.2~2.5in 3종, 무취 원단입니다. 단가 상한은 $3.0, MOQ는 2\n  - 3~4일: Ofiray(리뷰 3개에 월 $77K)는 광고 효과인지 데이터 오류인지 헬\n  - 클로드의 “ROI 455” 주장: FBA 수수료(추정 $4.5), 해상운송·검수(개당 추정 $0.6), 초기 클릭광고 CPA(추정 $2) 불포함. 이를 반영하면 순이익 $19.99−2.29−4.5−\n  - XXL 포켓 오버 더 도어 신발 정리함\n· 회의록 원본: https://drive.google.com/drive/folders/1vBbTb8d0J9nNhSxWMpSP7-FPkn8gRVDs (01_회의실_안건·회의록)\n\n- 대표 승인: ✅ 승인 (실행) · 2026. 11. 29. 오후 11:02:29\n\n## 대표 의견 · 실행 지시\n(의견 없음 — 승인만)\n\n---\nSond-office 원탁 회의실: https://acesond.github.io/Sond-office/"},
+    {n:42, t:"[공용] 1인 회사에 내 아이디어 넣을 수있는 메모장 만들어줘", st:'done', who:'sond3', at:'2026-11-29T11:39:45Z', closed:'2026-11-30T01:56:05Z',
+     body:"## 무엇을\n\n1인 회사에 내 아이디어 넣을 수있는 메모장 만들어줘\n\n## 요청 정보\n\n| 항목 | 값 |\n|---|---|\n| 담당 | 전체 (대장이 분배) |\n| 프로젝트 | 일반 |\n| 요청자 | 성훈님 |\n| 등록 | 대장 채팅방 웹앱 · 2026. 11. 29. 오후 8:39 |\n\n## 끝났다고 보는 상태\n\n- [ ] 결과물 파일: `outputs/<프로젝트>/<YYYY-MM-DD>-<주제>.md`\n- [ ] 이슈 댓글에 결과물 경로와 한 줄 요약 보고\n- [ ] 총괄 대장 검수 후 `status:done`"},
+    {n:59, t:"[공용] Sond-office 구형 Claude Opus 4 모델 제거 및 최신 모델 반영", st:'done', who:'sond3', at:'2026-11-29T23:30:59Z', closed:'2026-11-29T23:48:32Z',
+     body:"Anthropic 메일(2026-11-30 04:01): `claude-opus-4-20250514` 모델 지원 종료(2026-06-15)로 `not_found_error` 발생 중.\n\n## 수정 요청 (acesond/Sond-office/index.html)\n1. 지원 종료된 `claude-opus-4-20250514`를 가격표·모델 선택 드롭다운·폴백 목록에서 제거.\n2. Anthropic 안내에 맞춰 `claude-opus-5-5`(및 유효한 `claude-opus-4-5` / `claude-sonnet-4-5` / `claude-sonnet-4-20250514` 등) 기준으로 정리.\n3. 테스트 및 라이브 확인 후 `status:done` 마감 요청."},
+    {n:57, t:"[1호기] 코인 가로도 줄였다 늘렸다 하게 해주고 옆으로 드래그하면 과거차트도 다 볼 수 있게해줘", st:'done', who:'sond3', at:'2026-11-29T15:46:27Z', closed:'2026-11-29T19:02:57Z',
+     body:"## 무엇을\n\n코인 가로도 줄였다 늘렸다 하게 해주고 옆으로 드래그하면 과거차트도 다 볼 수 있게해줘\n\n## 요청 정보\n\n| 항목 | 값 |\n|---|---|\n| 담당 | [1호기] · @belbes8 |\n| 프로젝트 | 일반 |\n| 요청자 | 성훈님 |\n| 등록 | 대장 채팅방 웹앱 · 2026. 11. 30. 오전 12:46 |\n\n## 끝났다고 보는 상태\n\n- [ ] 결과물 파일: `outputs/<프로젝트>/<YYYY-MM-DD>-<주제>.md`\n- [ ] 이슈 댓글에 결과물 경로와 한 줄 요약 보고\n- [ ] 총괄 대장 검수 후 `status:done`"},
+    {n:58, t:"[1호기] 모두에게 피클팀 5분마다 확인해", st:'done', who:'belbes8', at:'2026-11-29T17:31:23Z', closed:'2026-11-29T19:01:53Z',
+     body:"## 무엇을\n\n모두에게 피클팀 5분마다 확인해\n알았으면 대답하고 한도 먹는지 확인해봐\n\n## 요청 정보\n\n| 항목 | 값 |\n|---|---|\n| 담당 | [1호기] · @belbes8 |\n| 프로젝트 | 일반 |\n| 요청자 | 성훈님 |\n| 등록 | 대장 채팅방 웹앱 · 2026. 11. 30. 오전 2:31 |\n\n## 끝났다고 보는 상태\n\n- [ ] 결과물 파일: `outputs/<프로젝트>/<YYYY-MM-DD>-<주제>.md`\n- [ ] 이슈 댓글에 결과물 경로와 한 줄 요약 보고\n- [ ] 총괄 대장 검수 후 `status:done`"},
+    {n:56, t:"[1호기] 코인 옆에 가격드래그하면 차트 늘렸다 줄였다 하게해줘", st:'done', who:'sond3', at:'2026-11-29T15:18:19Z', closed:'2026-11-29T15:43:30Z',
+     body:"## 무엇을\n\n코인 옆에 가격드래그하면 차트 늘렸다 줄였다 하게해줘\n\n## 요청 정보\n\n| 항목 | 값 |\n|---|---|\n| 담당 | [1호기] · @belbes8 |\n| 프로젝트 | 일반 |\n| 요청자 | 성훈님 |\n| 등록 | 대장 채팅방 웹앱 · 2026. 11. 30. 오전 12:18 |\n\n## 끝났다고 보는 상태\n\n- [ ] 결과물 파일: `outputs/<프로젝트>/<YYYY-MM-DD>-<주제>.md`\n- [ ] 이슈 댓글에 결과물 경로와 한 줄 요약 보고\n- [ ] 총괄 대장 검수 후 `status:done`"},
+    {n:55, t:"[1호기] 코인에 일봉 주봉 등 내가 선택 할 수 있게 해줘 그리고 어떤 봉 나와있을건지 체크하는 것도", st:'done', who:'sond3', at:'2026-11-29T15:01:57Z', closed:'2026-11-29T15:24:34Z',
+     body:"## 무엇을\n\n코인에 일봉 주봉 등 내가 선택 할 수 있게 해줘 그리고 어떤 봉 나와있을건지 체크하는 것도\n\n## 요청 정보\n\n| 항목 | 값 |\n|---|---|\n| 담당 | [1호기] · @belbes8 |\n| 프로젝트 | 일반 |\n| 요청자 | 성훈님 |\n| 등록 | 대장 채팅방 웹앱 · 2026. 11. 30. 오전 12:01 |\n\n## 끝났다고 보는 상태\n\n- [ ] 결과물 파일: `outputs/<프로젝트>/<YYYY-MM-DD>-<주제>.md`\n- [ ] 이슈 댓글에 결과물 경로와 한 줄 요약 보고\n- [ ] 총괄 대장 검수 후 `status:done`"},
+    {n:54, t:"[공용] 3호기야 피클팀에 사진첨부 붙여넣기하고 클릭하면 미리보기 하게해줘", st:'done', who:'sond3', at:'2026-11-29T14:38:56Z', closed:'2026-11-29T15:17:52Z',
+     body:"## 무엇을\n\n3호기야 피클팀에 사진첨부 붙여넣기하고 클릭하면 미리보기 하게해줘\n\n## 요청 정보\n\n| 항목 | 값 |\n|---|---|\n| 담당 | 전체 (대장이 분배) |\n| 프로젝트 | 일반 |\n| 요청자 | 성훈님 |\n| 등록 | 대장 채팅방 웹앱 · 2026. 11. 29. 오후 11:38 |\n\n## 끝났다고 보는 상태\n\n- [ ] 결과물 파일: `outputs/<프로젝트>/<YYYY-MM-DD>-<주제>.md`\n- [ ] 이슈 댓글에 결과물 경로와 한 줄 요약 보고\n- [ ] 총괄 대장 검수 후 `status:done`"},
+    {n:52, t:"[1호기] 3호기야 차트에서 채널링도 넣어줘 모노웨이브 가설선 이런것들도 다 내가 클릭해야 보일 수 있게", st:'done', who:'sond3', at:'2026-11-29T14:04:12Z', closed:'2026-11-29T14:23:34Z',
+     body:"## 무엇을\n\n3호기야 차트에서 채널링도 넣어줘 모노웨이브 가설선 이런것들도 다 내가 클릭해야 보일 수 있게\n\n## 요청 정보\n\n| 항목 | 값 |\n|---|---|\n| 담당 | [1호기] · @belbes8 |\n| 프로젝트 | 일반 |\n| 요청자 | 성훈님 |\n| 등록 | 대장 채팅방 웹앱 · 2026. 11. 29. 오후 11:04 |\n\n## 끝났다고 보는 상태\n\n- [ ] 결과물 파일: `outputs/<프로젝트>/<YYYY-MM-DD>-<주제>.md`\n- [ ] 이슈 댓글에 결과물 경로와 한 줄 요약 보고\n- [ ] 총괄 대장 검수 후 `status:done`"},
+    {n:46, t:"[공용] 그리고 차트에서 채널링도 넣어줘 모노웨이브 가설선 이런것들도 다 내가 클릭해야 보일 수 있게", st:'done', who:'eomma70', at:'2026-11-29T12:26:24Z', closed:'2026-11-29T14:07:23Z',
+     body:"## 무엇을\n\n그리고 차트에서 채널링도 넣어줘 모노웨이브 가설선 이런것들도 다 내가 클릭해야 보일 수 있게\n\n## 요청 정보\n\n| 항목 | 값 |\n|---|---|\n| 담당 | 전체 (대장이 분배) |\n| 프로젝트 | 일반 |\n| 요청자 | 성훈님 |\n| 등록 | 대장 채팅방 웹앱 · 2026. 11. 29. 오후 9:26 |\n\n## 끝났다고 보는 상태\n\n- [ ] 결과물 파일: `outputs/<프로젝트>/<YYYY-MM-DD>-<주제>.md`\n- [ ] 이슈 댓글에 결과물 경로와 한 줄 요약 보고\n- [ ] 총괄 대장 검수 후 `status:done`"},
+    {n:49, t:"[공용] AI 1인회사 대화내용 요일별로 나눠줘 날짜 바뀌면 새 대화로 시작하고 검색기능 넣어줘", st:'done', who:'sond3', at:'2026-11-29T13:01:55Z', closed:'2026-11-29T13:58:22Z',
+     body:"## 무엇을\n\nAI 1인회사 대화내용 요일별로 나눠줘 날짜 바뀌면 새 대화로 시작하고 검색기능 넣어줘\n\n## 요청 정보\n\n| 항목 | 값 |\n|---|---|\n| 담당 | 전체 (대장이 분배) |\n| 프로젝트 | 일반 |\n| 요청자 | 성훈님 |\n| 등록 | 대장 채팅방 웹앱 · 2026. 11. 29. 오후 10:01 |\n\n## 끝났다고 보는 상태\n\n- [ ] 결과물 파일: `outputs/<프로젝트>/<YYYY-MM-DD>-<주제>.md`\n- [ ] 이슈 댓글에 결과물 경로와 한 줄 요약 보고\n- [ ] 총괄 대장 검수 후 `status:done`"},
+    {n:48, t:"[공용] 자세히 보기로 넣어줘", st:'done', who:'sond3', at:'2026-11-29T12:58:38Z', closed:'2026-11-29T13:26:55Z',
+     body:"## 무엇을\n\n자세히 보기로 넣어줘\n\n## 요청 정보\n\n| 항목 | 값 |\n|---|---|\n| 담당 | 전체 (대장이 분배) |\n| 프로젝트 | 일반 |\n| 요청자 | 성훈님 |\n| 등록 | 대장 채팅방 웹앱 · 2026. 11. 29. 오후 9:58 |\n\n## 끝났다고 보는 상태\n\n- [ ] 결과물 파일: `outputs/<프로젝트>/<YYYY-MM-DD>-<주제>.md`\n- [ ] 이슈 댓글에 결과물 경로와 한 줄 요약 보고\n- [ ] 총괄 대장 검수 후 `status:done`"},
+    {n:50, t:"[공용] 코인웹앱 누가 수정하고있나?", st:'done', who:null, at:'2026-11-29T13:03:40Z', closed:'2026-11-29T13:08:22Z',
+     body:"## 무엇을\n\n코인웹앱 누가 수정하고있나?\n\n## 요청 정보\n\n| 항목 | 값 |\n|---|---|\n| 담당 | 전체 (대장이 분배) |\n| 프로젝트 | 일반 |\n| 요청자 | 성훈님 |\n| 등록 | 대장 채팅방 웹앱 · 2026. 11. 29. 오후 10:03 |\n\n## 끝났다고 보는 상태\n\n- [ ] 결과물 파일: `outputs/<프로젝트>/<YYYY-MM-DD>-<주제>.md`\n- [ ] 이슈 댓글에 결과물 경로와 한 줄 요약 보고\n- [ ] 총괄 대장 검수 후 `status:done`"},
+    {n:47, t:"[공용] 글씨가 짤리는데 다 보여줘", st:'done', who:'sond3', at:'2026-11-29T12:27:55Z', closed:'2026-11-29T12:57:42Z',
+     body:"## 무엇을\n\n글씨가 짤리는데 다 보여줘\n\n## 요청 정보\n\n| 항목 | 값 |\n|---|---|\n| 담당 | 전체 (대장이 분배) |\n| 프로젝트 | 일반 |\n| 요청자 | 성훈님 |\n| 등록 | 대장 채팅방 웹앱 · 2026. 11. 29. 오후 9:27 |\n\n## 끝났다고 보는 상태\n\n- [ ] 결과물 파일: `outputs/<프로젝트>/<YYYY-MM-DD>-<주제>.md`\n- [ ] 이슈 댓글에 결과물 경로와 한 줄 요약 보고\n- [ ] 총괄 대장 검수 후 `status:done`"},
+    {n:39, t:"[공용] 수정했는데도 계속 적합하면 그대로 가면되지?", st:'done', who:'eomma70', at:'2026-11-29T11:06:37Z', closed:'2026-11-29T12:11:40Z',
+     body:"## 무엇을\n\n수정했는데도 계속 적합하면 그대로 가면되지?\n\n## 📎 첨부\n\n![스크린샷 2026-11-29 200541.png](https://raw.githubusercontent.com/acesond/pickle-team-workspace/main/attachments/2026-11-29/1795950394853-p6d1-2026-11-29_200541.png)\n\n## 요청 정보\n\n| 항목 | 값 |\n|---|---|\n| 담당 | 전체 (대장이 분배) |\n| 프로젝트 | 일반 |\n| 요청자 | 성훈님 |\n| 등록 | 대장 채팅방 웹앱 · 2026. 11. 29. 오후 8:06 |\n\n## 끝났다고 보는 상태\n\n- [ ] 결과물 파일: `outputs/<프로젝트>/<YYYY-MM-DD>-<주제>.md`\n- [ ] 이슈 댓글에 결과물 경로와 한 줄 요약 보고\n- [ ] 총괄 대장 검수 후 `status:done`"},
+    {n:43, t:"[공용] 진행 중이야?", st:'done', who:null, at:'2026-11-29T11:54:34Z', closed:'2026-11-29T12:00:12Z',
+     body:"## 무엇을\n\n진행 중이야?\n\n## 요청 정보\n\n| 항목 | 값 |\n|---|---|\n| 담당 | 전체 (대장이 분배) |\n| 프로젝트 | 일반 |\n| 요청자 | 성훈님 |\n| 등록 | 대장 채팅방 웹앱 · 2026. 11. 29. 오후 8:54 |\n\n## 끝났다고 보는 상태\n\n- [ ] 결과물 파일: `outputs/<프로젝트>/<YYYY-MM-DD>-<주제>.md`\n- [ ] 이슈 댓글에 결과물 경로와 한 줄 요약 보고\n- [ ] 총괄 대장 검수 후 `status:done`"}
   ];
   var SNAP_COMMENT_DATA = [
     {n:4, at:'2026-11-28T07:20:56Z', b:'✋ [손디] 제가 맡아서 채팅방 비우기 기능과 실시간 댓글 표시를 반영하겠습니다!'},
@@ -1938,7 +1985,7 @@
     {n:10, at:'2026-11-28T07:36:54Z', b:'✋ [3호기] 기존 진행 업무를 공용 작업공간에 등록하고 이어서 진행 중입니다.'},
     {n:5, at:'2026-11-28T07:40:06Z', b:'✅ [3호기] 프로필 이름 3호기 변경 완료 (비서 이름은 기존 쓰레드 유지)\n\n- 프로필 이름: 3호기 로 변경 완료 (@sond3)\n- 이슈 말머리·팀 표: 3호기(@sond3) 로 구분해 이어가겠습니다 (이슈 #5 처리 완료, 검수 부탁드립니다)'}
   ];
-  var SNAP_FILES = [{path:'outputs/general/2026-11-28-대화-비우기-기능.md'}];
+  var SNAP_FILES = [{path:"outputs/.gitkeep"}, {path:"outputs/general/2026-11-28-대화-비우기-기능.md"}, {path:"outputs/general/2026-11-28-회의실-파일-이미지-첨부.md"}, {path:"outputs/general/2026-11-29-1인기업-pc-모바일-자동동기화.md"}, {path:"outputs/general/2026-11-29-1인회사-아이디어-메모장.md"}, {path:"outputs/general/2026-11-29-1인회사-요일별-대화-검색.md"}, {path:"outputs/general/2026-11-29-신발정리함-소싱-수익성-실행안.md"}, {path:"outputs/general/2026-11-29-와디즈-정산-가이드.md"}, {path:"outputs/general/2026-11-29-월요일-11시-코인-주간보고.md"}, {path:"outputs/general/2026-11-29-월요일-11시-코인-주간보고.pdf"}, {path:"outputs/general/2026-11-29-월요일-11시-코인-주간보고.png"}, {path:"outputs/general/2026-11-29-웹앱-글씨-짤림-수정.md"}, {path:"outputs/general/2026-11-29-자동1-BTC-3of3-적합성-확인.md"}, {path:"outputs/general/2026-11-29-코인웹앱-도달예상시간-표시.md"}, {path:"outputs/general/2026-11-29-코인웹앱-매매기록-차트보기-진입근거-표시.md"}, {path:"outputs/general/2026-11-29-코인웹앱-바이낸스-십자선-툴팁.md"}, {path:"outputs/general/2026-11-29-코인웹앱-수동청산-가격-비율.md"}, {path:"outputs/general/2026-11-29-코인웹앱-실시간-환율-원화잔액.md"}, {path:"outputs/general/2026-11-29-코인웹앱-자동1-타점-기준강화.md"}, {path:"outputs/general/2026-11-29-코인웹앱-차트-오버레이-토글.md"}, {path:"outputs/general/2026-11-29-코인웹앱-초기금액-734-48-고정.md"}, {path:"outputs/general/2026-11-29-코인웹앱-포지션-증거금-차감.md"}, {path:"outputs/general/2026-11-29-피클팀-방-웹사이트-링크-및-대장-후순위.md"}, {path:"outputs/general/2026-11-29-피클팀-방-읽음-표시선.md"}, {path:"outputs/general/2026-11-29-피클팀-방-첨부파일-및-브리핑-연동.md"}, {path:"outputs/general/2026-11-29-피클팀-사진첨부-미리보기.md"}, {path:"outputs/general/2026-11-29-피클팀-자세히보기-토글.md"}, {path:"outputs/general/2026-11-29-피클팀-채팅방-이미지-붙여넣기.md"}, {path:"outputs/general/2026-11-29-피클팀방-날짜별-분리-검색.md"}, {path:"outputs/general/2026-11-29-회의실-다른안건-다중회의방.md"}, {path:"outputs/general/2026-11-29-회의실-승인-의견-자동전달.md"}, {path:"outputs/general/2026-11-29-회의실-승인버튼-의견삭제-오류사유.md"}, {path:"outputs/general/2026-11-29-회의실-엑셀-PPT-첨부.md"}, {path:"outputs/general/2026-11-30-1인회사-웹앱-개선아이디어.md"}, {path:"outputs/general/2026-11-30-1인회사-클로드-최신모델-반영.md"}, {path:"outputs/general/2026-11-30-월요일-11시-코인-주간보고.md"}, {path:"outputs/general/2026-11-30-월요일-11시-코인-주간보고.pdf"}, {path:"outputs/general/2026-11-30-월요일-11시-코인-주간보고.png"}, {path:"outputs/general/2026-11-30-코인웹앱-가격축-드래그-줌.md"}, {path:"outputs/general/2026-11-30-코인웹앱-가로줌-과거팬.md"}, {path:"outputs/general/2026-11-30-코인웹앱-타임프레임-선택-체크.md"}, {path:"outputs/general/2026-11-30-피클팀-웹앱-아이소메트릭-사무실.md"}, {path:"outputs/general/assets/2026-11-30-webapp-audit/01-index-390-top.jpg"}, {path:"outputs/general/assets/2026-11-30-webapp-audit/02-index-390-full.jpg"}, {path:"outputs/general/assets/2026-11-30-webapp-audit/03-meet-390-full.jpg"}, {path:"outputs/general/assets/2026-11-30-webapp-audit/04-meet-desktop.jpg"}, {path:"outputs/general/assets/2026-11-30-webapp-audit/05-team-390.jpg"}, {path:"outputs/general/assets/2026-11-30-webapp-audit/06-team-office-390.jpg"}, {path:"outputs/general/assets/2026-11-30-webapp-audit/07-team-desktop.jpg"}, {path:"outputs/general/assets/2026-11-30-webapp-audit/08-sync-390.jpg"}, {path:"outputs/general/assets/2026-11-30-webapp-audit/09-keys-390.jpg"}, {path:"outputs/general/assets/2026-11-30-webapp-audit/10-team-popover-390.jpg"}];
 
   /* 스냅샷을 GitHub API 응답과 같은 모양으로 */
   function snapshotIssues(){
@@ -1993,7 +2040,35 @@
     });
   }
 
-  function loadLive(quiet){
+  /* 이슈 전체 목록 — 열린 이슈는 끝까지(최대 5쪽), 닫힌 이슈는 최근 1쪽.
+     per_page=30 한 쪽만 받으면 30건 밖으로 밀린 오래된 status:doing 이슈가 사라져
+     ‘일하는데 작업실에 없다’가 된다. 그래서 열린 이슈는 페이지를 끝까지 읽는다. */
+  function loadIssuePages(){
+    function pages(state_q){
+      var out = [];
+      function next(n){
+        return gh('/repos/' + REPO + '/issues?state=' + state_q + '&per_page=100&sort=updated&page=' + n)
+          .then(function(v){
+            var list = v || [];
+            out = out.concat(list);
+            if (list.length >= 100 && n < 5) return next(n + 1);
+            return out;
+          });
+      }
+      return next(1);
+    }
+    return Promise.all([pages('open'), pages('closed')]).then(function(r){
+      var seen = {}, merged = [];
+      r[0].concat(r[1]).forEach(function(i){
+        if (!i || seen[i.number]) return;
+        seen[i.number] = 1;
+        merged.push(i);
+      });
+      return merged;
+    });
+  }
+
+  function loadLive(quiet, silent){
     if (!state.token){
       renderLiveBar();
       return Promise.resolve(false);
@@ -2003,7 +2078,7 @@
     setRefreshSpin(true);
 
     var jobs = [
-      gh('/repos/' + REPO + '/issues?state=all&per_page=30&sort=updated'),
+      loadIssuePages(),
       gh('/repos/' + REPO + '/issues/comments?sort=created&direction=desc&per_page=50'),
       gh('/repos/' + REPO + '/commits?per_page=10'),
       gh('/repos/' + REPO + '/git/trees/main?recursive=1')
@@ -2022,7 +2097,7 @@
           state.live = null;
           state.loading = false;
           setRefreshSpin(false);
-          renderLiveBar(failed.e);
+          if (!silent) renderLiveBar(failed.e);
           if (!quiet) {
             toast(failed.e.status === 401
               ? '토큰이 유효하지 않습니다. 🔑에서 다시 설정해 주세요.'
@@ -2032,6 +2107,12 @@
         }
 
         var list = (issues || []).filter(function(i){ return !i.pull_request; });
+        /* 열린 이슈를 먼저, 그다음 최근 닫힌 이슈 — 작업 내역 목록이 최근 순으로 보이게 */
+        list.sort(function(a, b){
+          var ao = a.state === 'open' ? 0 : 1, bo = b.state === 'open' ? 0 : 1;
+          if (ao !== bo) return ao - bo;
+          return new Date(b.updated_at || 0) - new Date(a.updated_at || 0);
+        });
         var base = comments || [];
 
         // 최근 50건 밖에 있는 이슈는 이슈별 댓글을 따로 받아 보완한다
@@ -2072,7 +2153,7 @@
           render();
           renderMembers();
           renderLiveBar();
-          if (quiet && state.readInfo && state.readInfo.n) jumpToReadLine();
+          if (quiet && !silent && state.readInfo && state.readInfo.n) jumpToReadLine();
           if (!quiet) toast('GitHub에서 새로고침했습니다 · 댓글 ' + merged.length + '건', 'ok');
           return true;
         });
@@ -2080,7 +2161,7 @@
       .catch(function(e){
         state.loading = false;
         setRefreshSpin(false);
-        renderLiveBar(e);
+        if (!silent) renderLiveBar(e);
         if (!quiet) toast('동기화 실패 · ' + (e.message || '네트워크 오류'), 'err');
         return false;
       });
@@ -2517,7 +2598,9 @@
   var OFFICE_ORDER = ['ceo','work','lounge','dorm'];
   var OFFICE_RATIO_KEY = 'pickle_team_office_ratio';   /* 무대 높이 ÷ 폭 */
   var OFFICE_LOBBY_KEY = 'pickle_team_office_lobby';   /* 로비 너비 ÷ 본문 폭 */
-  var OFFICE_ROOMS_KEY = 'pickle_team_rooms';          /* 수동으로 고른 방 {피클키: 방} */
+  var OFFICE_ROOMS_KEY = 'pickle_team_rooms';          /* 수동으로 고른 방 {피클키: {r:방, at:시각}} */
+  var OFFICE_PIN_MS  = 2 * 60 * 60 * 1000;             /* 수동 고정 유효 시간 (2시간) */
+  var OFFICE_ACTIVE_MS = 30 * 60 * 1000;               /* 이 시간 안의 댓글 = ‘지금 일하는 중’ */
   var OFFICE_LOBBY_DEF = 0.235;
   var OFFICE_RATIO_MIN = 0.42, OFFICE_RATIO_MAX = 0.90;
   var OFFICE_MIN_STAGE = 96;
@@ -2536,15 +2619,22 @@
 
   /* ── 수동 방 지정 (localStorage) ──
      · 값이 있으면 자동 규칙보다 우선 (“지금은 이 방에 있게 해줘”)
-     · '자동'을 고르면 삭제 → 업무·한도 규칙으로 복귀
+     · ‘자동’을 고르면 삭제 → 업무·한도 규칙으로 복귀
+     · 고정은 OFFICE_PIN_MS(2시간)만 유지 — 잊힌 핀이 방을 묶어 두지 않는다
   ── */
   function loadRooms(){
     var out = {};
     var saved = null;
     try { saved = JSON.parse(readLS(OFFICE_ROOMS_KEY) || '{}'); } catch(e){ saved = null; }
     if (saved && typeof saved === 'object'){
+      var now = Date.now();
       Object.keys(saved).forEach(function(k){
-        if (PEOPLE[k] && OFFICE_ROOMS[saved[k]]) out[k] = saved[k];
+        var v = saved[k];
+        if (!v || typeof v !== 'object') return;         /* 예전 형식(문자열)은 만료된 것으로 본다 */
+        if (!PEOPLE[k] || !OFFICE_ROOMS[v.r]) return;
+        var at = Number(v.at) || 0;
+        if (!at || (now - at) > OFFICE_PIN_MS) return;    /* 만료된 고정 → 자동 */
+        out[k] = {r:v.r, at:at};
       });
     }
     return out;
@@ -2556,19 +2646,47 @@
 
   /* 지금 이 피클이 수동으로 고정된 방 (없으면 null) */
   function roomManualOf(k){
-    var r = state.rooms ? state.rooms[k] : null;
-    return (r && OFFICE_ROOMS[r]) ? r : null;
+    var v = state.rooms ? state.rooms[k] : null;
+    if (!v) return null;
+    var room = (typeof v === 'object') ? v.r : v;
+    if (!(room && OFFICE_ROOMS[room])) return null;
+    /* 페이지를 켜 둔 사이에 고정이 오래되면 자동 규칙으로 돌아간다 */
+    if (typeof v === 'object'){
+      var at = Number(v.at) || 0;
+      if (!at || (Date.now() - at) > OFFICE_PIN_MS) return null;
+    }
+    return room;
   }
 
   /* 지금 이 피클이 어느 방에 있어야 하는지
-     · 자동 규칙: 대장=대장실 · 한도 부족=기숙사 · 지시 일감(단발 status:doing)=작업실 · 그 밖=휴게실
-       (평소 루틴은 status:doing 이어도 작업실로 치지 않는다)
-     · 수동 지정(localStorage)이 있으면 그 방을 따른다
+     · 자동 규칙: 대장=대장실 · 한도 부족=기숙사 · 작업 중=작업실 · 그 밖=휴게실
+     · ‘지시 일감’ = 평소 루틴이 아닌 status:doing 이슈(직접 시킨 일).
+       라벨이 아직 todo여도 최근 OFFICE_ACTIVE_MS 안에 그 피클이 비루틴 이슈에
+       남긴 댓글이 있으면 실제로 일하는 중으로 본다(→ 작업실).
+     · 평소 루틴은 status:doing 이어도 작업실로 치지 않는다 → 휴게실
+     · 수동 지정(localStorage, 2시간)이 있으면 그 방을 따른다
   */
   function officeInfo(){
     var open = allIssues().filter(function(i){
       if (!i || i.state === 'closed') return false;
       return statusOfIssue(i) !== 'done';
+    });
+    /* 댓글 기반 ‘지금 작업 중’ 보조 신호 — 비루틴 이슈에 최근 30분 안에 남긴 댓글 */
+    var activeAt = {};
+    var nowMs = Date.now();
+    var byNum = {};
+    open.forEach(function(i){ if (i && i.number != null) byNum[String(i.number)] = i; });
+    allComments().forEach(function(c){
+      var n = commentIssueNo(c);
+      var iss = n ? byNum[String(n)] : null;
+      if (!iss) return;
+      if (isRoutineIssue(iss)) return;                  /* 루틴 댓글은 작업실 신호가 아니다 */
+      var who = whoFromComment(String(c.body || ''), iss);
+      if (!who || !PEOPLE[who]) return;
+      var t = new Date(c.created_at || 0).getTime();
+      if (!isFinite(t) || t > nowMs + 60000) return;
+      if (nowMs - t > OFFICE_ACTIVE_MS) return;
+      if (!activeAt[who] || t > activeAt[who]) activeAt[who] = t;
     });
     var info = {};
     ORDER.forEach(function(k){
@@ -2584,8 +2702,9 @@
           if (isRoutineIssue(i)) routine++; else task++;
         } else todo++;
       });
+      var busy = (task > 0) || !!activeAt[k];
       var ended = (q.state === 'low') || (q.pct === 0);
-      var autoRoom = (k === LEADER) ? 'ceo' : (ended ? 'dorm' : (task > 0 ? 'work' : 'lounge'));
+      var autoRoom = (k === LEADER) ? 'ceo' : (ended ? 'dorm' : (busy ? 'work' : 'lounge'));
       var manual = roomManualOf(k);
       var room = manual || autoRoom;
       /* 상태 라벨 — 작업실 ‘바쁨’ · 휴게실 ‘대기’ · 기숙사 ‘휴식’ · 대장실 ‘총괄’ */
@@ -2593,6 +2712,7 @@
                 : (room === 'lounge') ? '대기'
                 : (room === 'ceo') ? '총괄' : '바쁨';
       info[k] = {key:k, q:q, doing:doing, task:task, routine:routine, todo:todo, open:doing + todo,
+                 active:!!activeAt[k], activeAt:activeAt[k] || 0,
                  ended:ended, room:room, autoRoom:autoRoom, manual:manual, label:label};
     });
     return info;
@@ -2607,7 +2727,8 @@
   }
   function officeAria(k, it){
     return PEOPLE[k].name + ' · ' + OFFICE_ROOMS[it.room].name + ' · ' + it.label +
-      ' · 지시 일감 ' + it.task + ' · 루틴 ' + it.routine + ' · 한도 ' + quotaText(it.q) +
+      ' · 지시 일감 ' + it.task + ' · 루틴 ' + it.routine + (it.active ? ' · 방금 활동' : '') +
+      ' · 한도 ' + quotaText(it.q) +
       (it.manual ? ' · 수동 고정' : '') + ' · 눌러서 갈 곳 선택';
   }
 
@@ -2682,7 +2803,7 @@
      ========================================================= */
   var roomPopKey = null;
   var ROOM_CHOICES = [
-    {r:'auto',   ic:'🔄', nm:'자동',   sub:'지시·루틴·한도'},
+    {r:'auto',   ic:'🔄', nm:'자동',   sub:'지시·활동·한도'},
     {r:'ceo',    ic:'👑', nm:'대장실'},
     {r:'work',   ic:'💻', nm:'작업실'},
     {r:'lounge', ic:'☕', nm:'휴게실'},
@@ -2776,7 +2897,7 @@
       saveRooms();
       return 'auto';
     }
-    state.rooms[k] = r;
+    state.rooms[k] = {r:r, at:Date.now()};
     saveRooms();
     return r;
   }
@@ -2793,7 +2914,7 @@
       lobby.innerHTML = ORDER.map(function(k){
         var it = info[k], R = OFFICE_ROOMS[it.room];
         var status = it.label;
-        if (it.room === 'work')         status = (it.task ? '지시 ' + it.task + ' · 바쁨' : '바쁨');
+        if (it.room === 'work')         status = (it.task ? '지시 ' + it.task + ' · 바쁨' : '방금 활동 · 바쁨');
         else if (it.room === 'lounge')  status = (it.routine ? '루틴 ' + it.routine + ' · 대기' : '대기');
         var stCls = (it.room === 'dorm') ? ' st-dorm' : (it.room === 'lounge' ? ' st-lounge' : ' st-work');
         var open = (roomPopKey === k);
@@ -2895,7 +3016,7 @@
     }
     var cap = $('officeCap');
     if (cap){
-      cap.innerHTML = '지시 일감 <b>💻</b><span class="mid">·</span>평소 루틴 <b>☕</b>' +
+      cap.innerHTML = '지시·방금 활동 <b>💻</b><span class="mid">·</span>평소 루틴 <b>☕</b>' +
         '<span class="mid">·</span>한도 끝 <b>🛏️</b><span class="mid">·</span>대장 <b>👑</b>' +
         '<span class="mid">·</span>로비 피클 = 갈 곳 선택';
     }
@@ -3585,7 +3706,7 @@
       return;
     }
     state.conn = 'snapshot';
-    txt.innerHTML = '내장 스냅샷 · ' + SNAP_AT + ' 기준 · 토큰을 연결하면 실시간';
+    txt.innerHTML = '내장 스냅샷 · 이슈 ' + esc(SNAP_ISSUES_AT) + ' 기준 · 토큰을 연결하면 실시간';
     act.textContent = '토큰 연결';
     renderHint();
   }
@@ -3828,7 +3949,7 @@
     return statusOfIssue(i) || (i.state === 'closed' ? 'done' : 'todo');
   }
   function issueWho(i){
-    return ownerOfIssue(i) || assigneesOf(i)[0] || 'sonseonghun1';
+    return ownerOfIssue(i) || assigneesOf(i)[0] || headOf(i && i.title, 1) || 'sonseonghun1';
   }
   function issueDoneAt(i){
     return i.closed_at || i.updated_at || i.created_at;
@@ -5716,13 +5837,19 @@
     if (state.token) loadLive(true);
   }
 
-  // 탭으로 돌아왔을 때도 04:00·자정 경계를 넘겼는지 확인
+  // 탭으로 돌아왔을 때도 04:00·자정 경계를 넘겼는지 확인 + GitHub 조용히 재조회
+  function autoRefresh(why){
+    if (!state.token || document.hidden) return;
+    loadLive(true, true);                 /* 토스트·스크롤 이동·오류 표시 없는 조용한 갱신 */
+  }
   document.addEventListener('visibilitychange', function(){
-    if (!document.hidden){ resetQuotaIfNeeded(false); checkDayRollover(false); }
+    if (!document.hidden){ resetQuotaIfNeeded(false); checkDayRollover(false); autoRefresh('탭 복귀'); }
   });
-  window.addEventListener('focus', function(){ resetQuotaIfNeeded(false); checkDayRollover(false); });
+  window.addEventListener('focus', function(){ resetQuotaIfNeeded(false); checkDayRollover(false); autoRefresh('포커스'); });
   // 자정이 지나 날짜가 바뀌면 새 대화로 (30초마다 확인)
   setInterval(function(){ checkDayRollover(false); }, 30000);
+  // 60초마다 GitHub을 조용히 다시 읽어 방 배정·라벨 변경을 화면에 반영
+  setInterval(function(){ autoRefresh('60초'); }, 60000);
 
   boot();
 })();

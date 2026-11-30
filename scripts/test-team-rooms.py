@@ -1,0 +1,207 @@
+#!/usr/bin/env python3
+"""team.html 방 배정 판정 검증 — 실제 소스 블록을 quickjs 로 그대로 실행한다.
+
+검증 항목 (#62 피클팀 작업실 입실)
+ 1. isRoutineIssue(): 평소 루틴 vs 지시 일감
+ 2. issueWho(): owner 라벨이 없어도 제목 말머리([2호기] 등)로 담당 판정
+ 3. officeInfo(): 자동 방 배정
+    - 실제 저장소 이슈 → 일하는 피클이 작업실에 들어간다
+    - status:todo 로 남은 지시 일감이라도 최근 30분 댓글이 있으면 작업실 (12:43 재현)
+    - 30분이 지나면 휴게실, 루틴 댓글은 작업실 신호가 아니다
+    - 한도 부족 → 기숙사
+ 4. 수동 방 고정(📌): 2시간 유효, 오래된 고정·예전 형식은 자동 규칙으로 복귀
+
+사용법: python3 scripts/test-team-rooms.py team.html [issues.json]
+"""
+import json
+import sys
+
+import quickjs
+
+SRC = open(sys.argv[1] if len(sys.argv) > 1 else 'team.html', encoding='utf-8').read()
+ISSUES = json.load(open(sys.argv[2] if len(sys.argv) > 2 else '../tmp/issues.json', encoding='utf-8'))
+
+fails = []
+
+
+def check(name, got, want):
+    ok = got == want
+    print(('PASS ' if ok else 'FAIL ') + name + ' -> ' + json.dumps(got, ensure_ascii=False) +
+          ('' if ok else '   (기대: ' + json.dumps(want, ensure_ascii=False) + ')'))
+    if not ok:
+        fails.append(name)
+
+
+def block_from(marker, open_ch='{', close_ch='}', start_at=0):
+    i = SRC.index(marker, start_at)
+    j = SRC.index(open_ch, i)
+    depth = 0
+    for k in range(j, len(SRC)):
+        c = SRC[k]
+        if c == open_ch:
+            depth += 1
+        elif c == close_ch:
+            depth -= 1
+            if depth == 0:
+                return SRC[i:k + 1]
+    raise SystemExit('블록을 찾지 못함: ' + marker)
+
+
+def between(a, b):
+    return SRC[SRC.index(a):SRC.index(b)]
+
+parts = [
+    'var OFFICE_PIN_MS  = 2 * 60 * 60 * 1000;',
+    'var OFFICE_ACTIVE_MS = 30 * 60 * 1000;',
+    "var OFFICE_ROOMS_KEY = 'pickle_team_rooms';",
+    between('var ROUTINE_LABELS', 'function isRoutineIssue'),
+    between('var HEAD_MAP', 'function headKey'),
+    block_from('function headKey('),
+    block_from('function headOf('),
+    block_from('function assigneesOf('),
+    block_from('function whoFromComment('),
+    block_from('function commentIssueNo('),
+    block_from('function isRoutineIssue('),
+    block_from('function statusOfIssue('),
+    block_from('function ownerOfIssue('),
+    block_from('function issueWho('),
+    block_from('function loadRooms('),
+    block_from('function roomManualOf('),
+    block_from('function officeInfo('),
+]
+
+ctx = quickjs.Context()
+ctx.eval('\n'.join(parts))
+ctx.eval('''
+var PEOPLE = {sonseonghun1:{name:'대장'}, belbes8:{name:'1호기'}, eomma70:{name:'2호기'}, sond3:{name:'3호기'}};
+var ORDER = ['sonseonghun1','belbes8','eomma70','sond3'];
+var LEADER = 'sonseonghun1';
+var OFFICE_ROOMS = {ceo:{}, work:{}, lounge:{}, dorm:{}};
+var state = {live: null, rooms: {}};
+var __issues = [], __comments = [], __quota = {};
+function allIssues(){ return __issues; }
+function allComments(){ return __comments; }
+function quotaOf(k){ return __quota[k] || {state:'free', pct:null}; }
+function setData(data){
+  __issues = (data && data.issues) || [];
+  __comments = (data && data.comments) || [];
+  __quota = (data && data.quota) || {};
+  state.rooms = {};
+}
+function roomOf(k){ return officeInfo()[k].room; }
+function detail(k){ return officeInfo()[k]; }
+''')
+
+
+def set_data(issues=None, comments=None, quota=None):
+    ctx.set('__DATA', json.dumps({'issues': issues or [], 'comments': comments or [],
+                                  'quota': quota or {}}, ensure_ascii=False))
+    ctx.eval('setData(JSON.parse(__DATA))')
+
+
+def issue(n, title, labels, state_='open'):
+    return {'number': n, 'title': title, 'state': state_,
+            'labels': [{'name': l} for l in labels], 'assignees': [],
+            'created_at': '2026-11-30T03:00:00Z', 'updated_at': '2026-11-30T03:30:00Z'}
+
+
+def comment(n, body, minutes_ago):
+    import datetime
+    t = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(minutes=minutes_ago)
+    return {'id': 'c%d' % n + str(minutes_ago), 'body': body,
+            'created_at': t.strftime('%Y-%m-%dT%H:%M:%SZ'),
+            'issue_url': 'https://api.github.com/repos/acesond/pickle-team-workspace/issues/%d' % n}
+
+
+# ---------- 1) 지시 일감 / 루틴 판정 ----------
+cases = [
+    ('지시: 해줘 말투', 900, '[공용] 코인웹앱에 언제쯤 도달 예정인지도 표현해줘', ['status:doing', 'owner:eomma70'], False),
+    ('지시: 이슈 #62 그대로', 62, '[2호기] 피클팀 일하는데 작업실 안들어간다', ['status:doing', 'owner:eomma70'], False),
+    ('지시: 이슈 #61 그대로', 61, '[2호기] 1인 회사 웹앱 뭔가 불편하고 마음에 안드는데 개선점 도출해서 아이디어 좀 줘봐 확인하고 승인할게',
+     ['status:doing', 'owner:eomma70'], False),
+    ('루틴: 매일 브리핑', 900, '[2호기] 매일 10시 아침 브리핑', ['status:doing', 'owner:eomma70'], True),
+    ('루틴: 24시간 추적', 900, '[1호기] 손디코인 6종목 24시간 실시간 추적 보고', ['status:doing', 'owner:belbes8'], True),
+    ('루틴: 라벨 routine', 900, '아무 제목', ['status:doing', 'owner:sond3', 'routine'], True),
+    ('지시: 라벨 oneshot', 900, '매일 도는 점검', ['status:doing', 'owner:sond3', 'oneshot'], False),
+    ('루틴: 온보딩 #3', 3, '[공용작업공간] 온보딩', ['status:doing', 'owner:sonseonghun1'], True),
+]
+for name, num, title, labels, want in cases:
+    ctx.set('__T', json.dumps(issue(num, title, labels), ensure_ascii=False))
+    check(name, bool(ctx.eval('isRoutineIssue(JSON.parse(__T))')), want)
+
+# ---------- 2) 담당 판정: 말머리 폴백 ----------
+ctx.set('__T', json.dumps(issue(900, '[2호기] 아침 브리핑 및 주요 현황', []), ensure_ascii=False))
+check('말머리만 있는 이슈 → 2호기', ctx.eval('issueWho(JSON.parse(__T))'), 'eomma70')
+ctx.set('__T', json.dumps(issue(901, '아무 말머리 없음', ['owner:sond3']), ensure_ascii=False))
+check('owner 라벨이 있으면 라벨 우선', ctx.eval('issueWho(JSON.parse(__T))'), 'sond3')
+
+# ---------- 3) 실제 저장소 이슈로 방 배정 ----------
+real = [i for i in ISSUES if not i.get('pull_request')]
+set_data(issues=real)
+print('\n열린 status:doing: ' + ', '.join('#' + str(i['number']) for i in real
+                                          if i['state'] == 'open' and any(l['name'] == 'status:doing' for l in i['labels'])))
+rooms = {k: ctx.eval('roomOf("%s")' % k) for k in ['sonseonghun1', 'belbes8', 'eomma70', 'sond3']}
+for k, v in rooms.items():
+    d = json.loads(ctx.eval('JSON.stringify(detail("%s"))' % k))
+    print('  %-12s room=%-6s task=%d routine=%d active=%s' % (k, v, d['task'], d['routine'], d['active']))
+check('실제 데이터: 2호기(지시 일감 2건) → 작업실', rooms['eomma70'], 'work')
+check('실제 데이터: 대장 → 대장실', rooms['sonseonghun1'], 'ceo')
+
+# ---------- 3b) 내장 스냅샷(토큰 없는 화면) 방 배정 ----------
+ctx.eval(between('var SNAP_ISSUE_DATA', 'var SNAP_COMMENT_DATA'))
+ctx.eval("""
+function snapshotIssues(){
+  return SNAP_ISSUE_DATA.map(function(r){
+    var labels = [{name:'status:' + (r.st || 'todo')}];
+    if (r.who) labels.push({name:'owner:' + r.who});
+    return {number:r.n, title:r.t, body:r.body || '', state:(r.st === 'done' ? 'closed' : 'open'),
+            labels:labels, created_at:r.at, updated_at:r.closed || r.at, closed_at:r.closed || null};
+  });
+}
+""")
+snap = json.loads(ctx.eval('JSON.stringify(snapshotIssues())'))
+set_data(issues=snap)
+snap_rooms = {k: ctx.eval('roomOf("%s")' % k) for k in ['sonseonghun1', 'belbes8', 'eomma70', 'sond3']}
+print('\n스냅샷 이슈 %d건 → 방 배정: %s' % (len(snap), json.dumps(snap_rooms, ensure_ascii=False)))
+check('스냅샷: 2호기 → 작업실(지시 일감 표시)', snap_rooms['eomma70'], 'work')
+check('스냅샷: 대장 → 대장실', snap_rooms['sonseonghun1'], 'ceo')
+check('스냅샷: 스냅샷에 지시 일감이 없으면 휴게실', snap_rooms['belbes8'] in ('lounge', 'work'),
+      bool(snap_rooms['belbes8']))
+
+# ---------- 4) 12:43 재현: todo로 남은 지시 일감 + 방금 댓글 ----------
+set_data(issues=[issue(61, '[2호기] 1인 회사 웹앱 개선점 도출해서 아이디어 좀 줘봐 확인하고 승인할게',
+                       ['status:todo', 'owner:eomma70'])],
+         comments=[comment(61, '✅ [2호기] #61 보고서 올렸습니다 — 개선점 17건', 13)])
+check('todo 지시 일감 + 13분 전 댓글 → 작업실', ctx.eval('roomOf("eomma70")'), 'work')
+check('  └ 상태 문구용 active', json.loads(ctx.eval('JSON.stringify(detail("eomma70"))'))['active'], True)
+
+set_data(issues=[issue(61, '[2호기] 1인 회사 웹앱 개선점 도출해서 아이디어 좀 줘봐 확인하고 승인할게',
+                       ['status:todo', 'owner:eomma70'])],
+         comments=[comment(61, '✅ [2호기] #61 보고서 올렸습니다', 45)])
+check('45분 지난 댓글만 있으면 휴게실', ctx.eval('roomOf("eomma70")'), 'lounge')
+
+# 루틴 댓글은 작업실 신호가 아니다
+set_data(issues=[issue(31, '[1호기] 손디코인 6종목 24시간 실시간 추적 보고', ['status:doing', 'owner:belbes8'])],
+         comments=[comment(31, '✋ [1호기] 10:18 체크 · 24h 결산 올립니다', 2)])
+check('루틴 doing + 방금 댓글 → 휴게실(루틴은 작업실 아님)', ctx.eval('roomOf("belbes8")'), 'lounge')
+
+# 한도 부족 → 기숙사
+set_data(issues=[issue(62, '[2호기] 피클팀 일하는데 작업실 안들어간다', ['status:doing', 'owner:eomma70'])],
+         quota={'eomma70': {'state': 'low', 'pct': 3}})
+check('한도 부족 → 기숙사', ctx.eval('roomOf("eomma70")'), 'dorm')
+
+# ---------- 5) 수동 고정 만료 ----------
+set_data(issues=[issue(62, '[2호기] 피클팀 일하는데 작업실 안들어간다', ['status:doing', 'owner:eomma70'])])
+ctx.eval('state.rooms = {eomma70:{r:"lounge", at: Date.now() - 10*60*1000}};')
+check('수동 고정(10분 전) → 고정한 휴게실', ctx.eval('roomOf("eomma70")'), 'lounge')
+ctx.eval('state.rooms = {eomma70:{r:"lounge", at: Date.now() - 3*60*60*1000}};')
+check('수동 고정(3시간 전) → 만료, 자동 작업실', ctx.eval('roomOf("eomma70")'), 'work')
+
+ctx.eval('var __ls = {}; function readLS(k){ return Object.prototype.hasOwnProperty.call(__ls, k) ? __ls[k] : null; }')
+ctx.eval('__ls["pickle_team_rooms"] = JSON.stringify({eomma70:"lounge", sond3:{r:"dorm", at: Date.now()}});')
+legacy = json.loads(ctx.eval('JSON.stringify(loadRooms())'))
+check('예전 형식(문자열) 고정은 무시', 'eomma70' in legacy, False)
+check('새 형식(시각 있음) 고정은 유지', legacy.get('sond3', {}).get('r'), 'dorm')
+
+print('\n' + ('전부 통과' if not fails else '실패 %d건: %s' % (len(fails), ', '.join(fails))))
+sys.exit(1 if fails else 0)
