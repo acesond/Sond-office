@@ -12,8 +12,9 @@
 </head>
 <body>
 <div class="wrap">
-  <div><div class="lbl">390×844</div><iframe id="fm" src="team.html" width="390" height="844" title="390 모바일"></iframe></div>
-  <div><div class="lbl">1280×900</div><iframe id="fd" src="team.html" width="1280" height="900" title="1280 데스크톱"></iframe></div>
+  <div><div class="lbl">390×844</div><iframe id="fm" src="team.html?v=2a21832" width="390" height="844" title="390 모바일"></iframe></div>
+  <div><div class="lbl">1280×900</div><iframe id="fd" src="team.html?v=2a21832" width="1280" height="900" title="1280 데스크톱"></iframe></div>
 </div>
+<script>var v=(location.search.match(/[?&]v=([^&]+)/)||[])[1];if(v){document.querySelectorAll("iframe").forEach(function(f){f.src="team.html?v="+v;});}</script>
 </body>
 </html>
