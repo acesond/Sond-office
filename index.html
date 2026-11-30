@@ -1177,6 +1177,12 @@
   .tab-app{background:rgba(98,80,200,.08);border-color:rgba(98,80,200,.22);color:#4b3aa0;text-decoration:none}
   .tab-app:active,.tab-app:focus-visible{background:rgba(98,80,200,.16)}
 
+  /* #66 · 코인방(손디코인분석)으로 가는 버튼·탭 — 초록 계열로 구분 */
+  .app-switch-coin{background:rgba(14,154,131,.09);border-color:rgba(14,154,131,.28);color:#0b6b5c}
+  .app-switch-coin:active{background:rgba(14,154,131,.16)}
+  .tab-app-coin{background:rgba(14,154,131,.08);border-color:rgba(14,154,131,.24);color:#0b6b5c}
+  .tab-app-coin:active,.tab-app-coin:focus-visible{background:rgba(14,154,131,.16)}
+
   /* #61 검수 잔여 — 데스크톱 탭 39px → 44px */
   .tab{min-height:44px}
   /* #61 검수 잔여 — 회의방 보조 버튼(합치기·다른 안건) 44px */
@@ -1214,9 +1220,25 @@
     .composer{bottom:calc(57px + env(safe-area-inset-bottom))}
   }
 
-  @media (max-width:380px){
+  /* #66 — 폰에서는 헤더 전환 버튼 2개(피클팀·코인방)를 아이콘 전용 44px로 두어
+     제목이 잘리지 않게 합니다. 이름은 바로 아래 탭 줄·하단 바에 그대로 보입니다. */
+  @media (max-width:430px){
     .app-switch .as-t{display:none}
+    .app-switch{min-width:44px;justify-content:center;padding:8px 9px;font-size:12px;gap:0}
+    .app-switch .as-ic{font-size:17px}
+    /* 제목이 잘리지 않도록 헤더 여백·로고·글씨를 조금 줄입니다 */
+    .top-in{gap:6px;padding:10px 10px}
+    .logo{width:32px;height:32px;font-size:17px;border-radius:10px}
+    .brand{gap:8px}
+    .brand-txt h1{font-size:13.5px}
+    .brand-txt p{font-size:10px}
+  }
+  @media (max-width:380px){
     .app-switch{min-width:44px;justify-content:center;padding:8px 9px}
+    .logo{width:30px;height:30px;font-size:16px}
+    .brand{gap:7px}
+    .brand-txt h1{font-size:13px}
+    .brand-txt p{display:none}
   }
 
   /* 6개 탭(대표실·회의·후보·아이디어·메모·피클팀)을 폰 한 줄에 — 아이콘 위/이름 아래 */
@@ -1320,6 +1342,9 @@
     <a class="app-switch" id="toTeam" href="team.html" aria-label="피클팀 작업방으로 이동 (team.html)" title="피클팀 공용 작업방 (team.html)">
       <span class="as-ic" aria-hidden="true">🌈</span><span class="as-t">피클팀</span>
     </a>
+    <a class="app-switch app-switch-coin" id="toCoin" href="https://acesond.github.io/Sond-coin-app/" aria-label="손디코인분석(코인방)으로 이동" title="손디코인분석 — 코인방">
+      <span class="as-ic" aria-hidden="true">📊</span><span class="as-t">코인방</span>
+    </a>
   </div>
   <!-- 🔒 읽기 전용 · 스냅샷 배너 (GitHub 토큰이 없을 때만 · 누르면 동기화 설정) -->
   <button class="robanner" id="roBanner" type="button" hidden
@@ -1340,6 +1365,7 @@
     <button class="tab" role="tab" id="tabbtn-ideas" aria-selected="false" aria-controls="pane-ideas" data-pane="ideas"><span class="ti" aria-hidden="true">💡</span><span class="tl"><span class="tfull">아이디어</span><span class="tshort">아이디어</span></span> <span class="n" id="cntIdeas">0</span></button>
     <button class="tab" role="tab" id="tabbtn-memo" aria-selected="false" aria-controls="pane-memo" data-pane="memo"><span class="ti" aria-hidden="true">📝</span><span class="tl"><span class="tfull">메모</span><span class="tshort">메모</span></span> <span class="n" id="cntAgenda">0</span></button>
     <a class="tab tab-app" id="tabbtn-team" href="team.html" aria-label="피클팀 작업방 열기 (team.html)"><span class="ti" aria-hidden="true">🌈</span><span class="tl"><span class="tfull">피클팀</span><span class="tshort">피클팀</span></span></a>
+    <a class="tab tab-app tab-app-coin" id="tabbtn-coin" href="https://acesond.github.io/Sond-coin-app/" aria-label="코인방(손디코인분석) 열기"><span class="ti" aria-hidden="true">📊</span><span class="tl"><span class="tfull">코인방</span><span class="tshort">코인방</span></span></a>
   </div>
 </nav>
 
@@ -1615,10 +1641,11 @@
 
 <div id="toasts" aria-live="polite" aria-atomic="false"></div>
 
-<!-- A1 · 폰 하단 2버튼 앱 전환 바 (≤480px) -->
+<!-- A1 · 폰 하단 3버튼 앱 전환 바 (≤480px) — #66 코인방 추가 -->
 <nav class="appbar" aria-label="앱 전환">
   <a class="ab-item on" href="index.html" aria-current="page"><span aria-hidden="true">👑</span><span>대표실</span></a>
   <a class="ab-item" href="team.html"><span aria-hidden="true">🌈</span><span>피클팀</span></a>
+  <a class="ab-item" href="https://acesond.github.io/Sond-coin-app/"><span aria-hidden="true">📊</span><span>코인방</span></a>
 </nav>
 
 <div class="modal" id="modal" hidden>

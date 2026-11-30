@@ -92,6 +92,9 @@
     margin:0;font-size:17px;font-weight:800;letter-spacing:-.03em;
     display:flex;align-items:center;gap:6px;line-height:1.25;
   }
+  /* #66 — 전환 버튼이 둘이 되어도 제목이 두 줄로 깨지지 않게 */
+  .hd-txt h1 .h1-t{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hd-txt h1 .tag{flex:0 0 auto;white-space:nowrap}
   .hd-txt h1 .tag{
     font-size:10px;font-weight:800;letter-spacing:-.01em;
     background:var(--violet-soft);color:var(--violet-ink);
@@ -1419,15 +1422,18 @@
   /* ============================================================
      A1 · 피클팀 ↔ 대표실 서로 가는 버튼·탭 (#63)
      ============================================================ */
-  /* 헤더의 앱 전환 버튼 (피클팀 → 대표실) */
+  /* 헤더의 앱 전환 버튼 (피클팀 → 대표실 · 코인방, #66에서 두 개) */
   .app-switch{
     display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;
     background:rgba(225,156,34,.12);border:1px solid rgba(225,156,34,.42);color:#8a5b06;
-    text-decoration:none;padding:7px 10px;border-radius:999px;
-    font-size:12.5px;font-weight:800;white-space:nowrap;min-height:36px;
+    text-decoration:none;padding:6px 8px;border-radius:999px;
+    font-size:12px;font-weight:800;white-space:nowrap;min-height:36px;
   }
   .app-switch:active{transform:scale(.97);background:rgba(225,156,34,.20)}
   .app-switch .as-ic{font-size:14px;line-height:1}
+  /* 코인방 버튼은 초록 계열로 구분 */
+  .app-switch-coin{background:rgba(14,154,131,.10);border-color:rgba(14,154,131,.34);color:#0b6b5c}
+  .app-switch-coin:active{background:rgba(14,154,131,.18)}
 
   /* 폰 하단 2버튼 앱 전환 바 (≤=480px) — .app 안 마지막 칸이라 입력창을 가리지 않습니다 */
   .appbar{display:none}
@@ -1451,6 +1457,9 @@
     footer.cmp{padding-bottom:6px}
     .hd-in{gap:7px;padding:6px 10px;min-height:56px}
     .app-switch{padding:6px 8px;min-height:44px;font-size:12px;gap:4px}
+    /* #66 — 폰에서는 헤더 전환 버튼(대표실·코인방)을 숨기고, 바로 아래 하단 3버튼 바로 이동합니다.
+       (아이콘 5개·제목과 함께 넣으면 360px에서 제목이 잘려서, 폰은 하단 바가 맡습니다) */
+    .hd-act .app-switch{display:none}
   }
   @media (max-width:430px){
     /* 5개 아이콘 버튼 + 대표실 버튼이 한 줄에 들어가게 */
@@ -1529,7 +1538,7 @@
     <div class="hd-in">
       <div class="logo" aria-hidden="true">🌈</div>
       <div class="hd-txt">
-        <h1>대장 <span class="tag">피클팀</span></h1>
+        <h1><span class="h1-t">대장</span> <span class="tag">피클팀</span></h1>
         <p>피클팀 공용 작업방</p>
       </div>
       <div class="hd-act">
@@ -1539,6 +1548,7 @@
         <button class="icbtn" id="btnRefresh" aria-label="새로고침" title="GitHub에서 새로고침">🔄</button>
         <button class="icbtn" id="btnToken" aria-label="GitHub 토큰 설정" title="GitHub 토큰 설정">🔑</button>
         <a class="app-switch" id="toHq" href="index.html" aria-label="대표실로 이동 (index.html)"><span class="as-ic" aria-hidden="true">👑</span><span class="as-t">대표실</span></a>
+        <a class="app-switch app-switch-coin" id="toCoin" href="https://acesond.github.io/Sond-coin-app/" aria-label="코인방(손디코인분석)으로 이동"><span class="as-ic" aria-hidden="true">📊</span><span class="as-t">코인방</span></a>
       </div>
     </div>
   </header>
@@ -1673,6 +1683,7 @@
   <nav class="appbar" aria-label="앱 전환">
     <a class="ab-item" href="index.html"><span aria-hidden="true">👑</span><span>대표실</span></a>
     <a class="ab-item on" href="team.html" aria-current="page"><span aria-hidden="true">🌈</span><span>피클팀</span></a>
+    <a class="ab-item" href="https://acesond.github.io/Sond-coin-app/"><span aria-hidden="true">📊</span><span>코인방</span></a>
   </nav>
 </div>
 
