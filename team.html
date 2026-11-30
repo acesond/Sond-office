@@ -285,6 +285,120 @@
   }
   .sbar .sx:active{background:#E7E2F4}
 
+  /* ================= 🗂 4종 분류 보기 (승인 · 루틴 · 검사 · 다운로드) ================= */
+  .clsbar{flex:0 0 auto;padding:0 10px 6px}
+  .ctabs{
+    display:flex;gap:4px;overflow-x:auto;overflow-y:hidden;
+    padding:1px 1px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  }
+  .ctabs::-webkit-scrollbar{display:none}
+  .ctab{
+    flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;
+    min-height:31px;padding:5px 9px;border-radius:10px;
+    border:1px solid var(--line2);background:var(--surface);color:#5E5A6E;
+    font-size:10.8px;font-weight:800;letter-spacing:-.01em;line-height:1.2;white-space:nowrap;
+    box-shadow:0 1px 1px rgba(28,27,34,.03);
+    transition:background .12s, color .12s, border-color .12s;
+  }
+  .ctab .ci{font-size:11px;line-height:1}
+  .ctab b{font-size:9.2px;font-weight:900;color:#9C98AE;background:#F3F1F9;border-radius:999px;padding:0 4px;line-height:1.5}
+  .ctab.on{color:#fff;border-color:transparent;box-shadow:0 3px 10px rgba(108,77,255,.22)}
+  .ctab.on b{background:rgba(255,255,255,.26);color:#fff}
+  .ct-all.on{background:var(--violet);box-shadow:0 3px 10px rgba(108,77,255,.24)}
+  .ct-approve.on{background:#B8801A}
+  .ct-routine.on{background:#1A5FC4}
+  .ct-check.on{background:#0B7A3F}
+  .ct-download.on{background:#0E7C8C}
+  .ctab:active{transform:scale(.97)}
+
+  /* 분류 보기 머리 */
+  .clshead{
+    flex:0 0 auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+    background:linear-gradient(135deg,#F7F4FF,#FFFFFF);
+    border:1px solid var(--violet-line);border-radius:14px;
+    padding:7px 9px 7px 11px;box-shadow:0 2px 10px rgba(108,77,255,.06);
+  }
+  .clshead .ch-l{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;gap:1px}
+  .clshead .ch-l b{font-size:12.3px;font-weight:900;color:var(--violet-ink);letter-spacing:-.02em}
+  .clshead .ch-l span{font-size:10.1px;font-weight:700;color:#8A8499}
+  .clshead .ch-x{
+    flex:0 0 auto;min-height:30px;border:1px solid var(--violet-line);background:#fff;
+    color:var(--violet-deep);border-radius:9px;padding:5px 9px;font-size:10.4px;font-weight:800;
+  }
+  .clshead .ch-x:active{background:var(--violet-soft)}
+  .clshead.ch-approve{border-color:#F0DDB4;background:linear-gradient(135deg,#FDF6E6,#FFFFFF)}
+  .clshead.ch-approve .ch-l b{color:#8A5D06}
+  .clshead.ch-routine{border-color:#CFE0FA;background:linear-gradient(135deg,#EEF5FF,#FFFFFF)}
+  .clshead.ch-routine .ch-l b{color:#154C9E}
+  .clshead.ch-check{border-color:#CBEBD8;background:linear-gradient(135deg,#EBF8F0,#FFFFFF)}
+  .clshead.ch-check .ch-l b{color:#0B6B37}
+  .clshead.ch-download{border-color:#C7E6EA;background:linear-gradient(135deg,#EBF7F8,#FFFFFF)}
+  .clshead.ch-download .ch-l b{color:#0A6070}
+
+  /* 분류 항목 한 줄 */
+  .crow{
+    display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;
+    background:var(--surface);border:1px solid var(--line2);border-radius:14px;
+    padding:9px 10px;box-shadow:var(--shadow);cursor:pointer;
+  }
+  .crow:active{background:var(--surface2)}
+  .crow:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+  .crow .cav{flex:0 0 auto;margin-top:1px;display:inline-flex}
+  .crow .cb{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;gap:2px}
+  .crow .cm{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:10.2px;font-weight:700;color:var(--muted)}
+  .crow .cm b{color:var(--text2);font-weight:900}
+  .crow .cissue{color:var(--violet-deep);font-weight:900;font-size:10.2px}
+  .crow .ct{font-size:12.5px;font-weight:800;color:var(--text);line-height:1.34;letter-spacing:-.01em}
+  .crow .cx{
+    font-size:11.5px;color:var(--text2);line-height:1.45;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .cchip{font-size:9.4px;font-weight:900;padding:1px 5px;border-radius:999px;background:#F3F1F9;color:#6E6980;white-space:nowrap}
+  .cchip.st-done{background:var(--done-bg);color:var(--done)}
+  .cchip.st-doing{background:var(--doing-bg);color:var(--doing)}
+  .cchip.st-todo{background:var(--todo-bg);color:var(--todo)}
+  .cchip.ck-approve{background:#FCF3D8;color:#8A5D06}
+  .cchip.ck-routine{background:#E6F0FF;color:#1A5FC4}
+  .cchip.ck-check{background:#E4F6EC;color:#0B7A3F}
+  .cchip.ck-download{background:#E3F4F6;color:#0A6070}
+
+  /* 다운로드할거 — 결과물 파일 목록 */
+  .dlnote{
+    font-size:10.3px;font-weight:700;color:#6E6980;background:#F5F7FA;
+    border:1px solid var(--line);border-radius:11px;padding:6px 9px;line-height:1.45;
+  }
+  .dlrow{
+    background:var(--surface);border:1px solid var(--line2);border-radius:14px;
+    padding:9px 10px;box-shadow:var(--shadow);
+  }
+  .dlrow .dlh{display:flex;gap:7px;align-items:flex-start}
+  .dlrow .dli{flex:0 0 auto;font-size:15px;line-height:1.2}
+  .dlrow .dlb{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;gap:1px}
+  .dlrow .dln{
+    font-size:12.5px;font-weight:800;color:var(--violet-ink);letter-spacing:-.01em;
+    line-height:1.35;overflow-wrap:anywhere;
+  }
+  .dlrow .dln:active{color:var(--violet-deep)}
+  .dlrow .dlp{font-size:10px;font-weight:650;color:var(--muted2);overflow-wrap:anywhere}
+  .dlrow .dlm{font-size:10.1px;font-weight:700;color:var(--muted);margin-top:3px}
+  .dlrow .dla{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+  .dlrow .dl-a{
+    display:inline-flex;align-items:center;min-height:30px;
+    border:1px solid var(--violet-line);background:#fff;color:var(--violet-deep);
+    border-radius:8px;padding:5px 9px;font-size:10.4px;font-weight:800;line-height:1.2;
+  }
+  .dlrow .dl-a:active{background:var(--violet-soft)}
+  .dlfoot{display:flex;justify-content:center;padding:2px 0 4px}
+  .dlfoot .dlx{
+    display:inline-flex;align-items:center;min-height:32px;
+    border:1px solid var(--line2);background:var(--surface);color:#5E5A6E;
+    border-radius:10px;padding:6px 11px;font-size:10.6px;font-weight:800;
+  }
+  .dlfoot .dlx:active{background:var(--surface2)}
+  @media (max-width:480px){
+    .ctab{min-height:34px;padding:6px 10px;font-size:11px}
+  }
+
   /* 하루만 보기 머리 */
   .dhead{
     flex:0 0 auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
@@ -1481,6 +1595,11 @@
     </div>
   </nav>
 
+  <!-- ── 🗂 4종 분류 보기 — 승인받아야 할거 · 루틴한거 · 검사한거 · 다운로드할거 ── -->
+  <nav class="clsbar" id="clsBar" aria-label="4종 분류 보기">
+    <div class="ctabs" id="clsTabs" role="tablist" aria-label="분류"></div>
+  </nav>
+
   <!-- ── 검색창 ── -->
   <div class="sbar" id="searchBar" hidden>
     <span class="si" aria-hidden="true">🔍</span>
@@ -1724,6 +1843,10 @@
     /* 📅 날짜별 대화 — null = 오늘(자동), 'all' = 전체, 'YYYY-MM-DD' = 그 날 */
     day: null,
     todayKey: '',
+    /* 🗂 4종 분류 보기 — '' = 날짜별 대화, approve/routine/check/download = 그 분류만 */
+    cls: '',
+    clsCache: null,
+    itemsRev: 0,
     /* 🔍 검색 */
     search: '',
     searchOpen: false,
@@ -2715,6 +2838,7 @@
 
     items.sort(function(a,b){ return itemTs(a) - itemTs(b); });
     state.items = items;
+    state.itemsRev = (state.itemsRev || 0) + 1;   /* 🗂 분류 목록 캐시 무효화 */
   }
 
   /* 잘린 주소가 엉뚱한 링크가 되지 않게 — 자르는 위치가 주소 안이면 주소 단위로 자른다 */
@@ -3464,7 +3588,7 @@
     var counts = {};
     var total = 0;
     list.forEach(function(s){ counts[s.key] = s.n; total += s.n; });
-    var cur = currentDay();
+    var cur = state.cls ? '' : currentDay();   /* 분류 보기 중에는 날짜 탭을 비운다 */
     var today = state.todayKey;
     var past = list.filter(function(s){ return s.key !== today; });
     var shown = past.slice(0, 10);
@@ -3482,7 +3606,362 @@
     if (more) more.classList.remove('on');
     var sb = $('btnSearch');
     if (sb) sb.classList.toggle('on', !!(state.searchOpen && String(state.search).trim()));
+    renderClsBar();
   }
+
+  /* =========================================================
+     🗂 4종 분류 보기 — 승인받아야 할거 · 루틴한거 · 검사한거 · 다운로드할거
+     ───────────────────────────────────────────────────────
+     성훈님 2026-11-30 #64: “여기 방 승인받아야 할거 루틴한거 검사한거 다운로드할거 따로 만들어줘”
+     · 날짜별 대화는 그대로 두고, 같은 말풍선을 성격별로 모아 보는 탭만 더한다
+     · 한 항목이 두 성격에 걸리면 두 탭에 모두 나온다 (예: 루틴 보고 + ✅ 완료)
+     · 전체 탭 = 기존 날짜별 대화 보기 (동작 그대로)
+     ========================================================= */
+  var CLS_TABS = [
+    {k:'',         ic:'💬', label:'전체',     t:'날짜별 대화 전체'},
+    {k:'approve',  ic:'🙋', label:'승인',     t:'대표님 확인·결정이 필요한 건'},
+    {k:'routine',  ic:'🔁', label:'루틴',     t:'정시·자동으로 도는 보고'},
+    {k:'check',    ic:'✅', label:'검사',     t:'대장 검수·완료 보고'},
+    {k:'download', ic:'📥', label:'다운로드', t:'결과물 파일 모아 보기'}
+  ];
+  var CLS_TAB_OK = {'':1, approve:1, routine:1, check:1, download:1};
+  var CLS_NAME = {approve:'승인받아야 할거', routine:'루틴한거', check:'검사한거', download:'다운로드할거'};
+  var CLS_DESC = {
+    approve:'대표님이 확인·결정해 주셔야 넘어가는 건',
+    routine:'정해진 시각에 자동으로 도는 보고',
+    check:'대장 검수·완료 보고',
+    download:'결과물 파일 — 눌러서 바로 열거나 저장'
+  };
+
+  /* 1) 승인받아야 할거 — 대표님이 정해 줘야 넘어가는 건
+     · 첫 줄(말머리)에 “대표님 확인·결정·승인 대기…” 를 다는 것이 이 방의 약속이다
+     · 본문에 우연히 ‘확인’이 나오는 루틴 보고는 넣지 않는다 (탭이 쓸모없어지지 않게)
+     · [대표님 확인] 처럼 대괄호로 분명히 적은 건은 본문에 있어도 잡는다 */
+  var APPROVE_MARK_RE = /((대표\s*님?|사장님|성훈님)\s*(확인|승인|결정|판단)|승인\s*(대기|요청|필요)|판단\s*필요|결정\s*(필요|부탁|대기)|컨펌\s*(부탁|요청|필요|대기)|결재\s*(부탁|요청|필요))/;
+  var APPROVE_BRACKET_RE = /\[\s*(대표\s*님?\s*(확인|결정|승인)|확인\s*필요|판단\s*필요|승인\s*(요청|대기))\s*\]/;
+  var APPROVE_DONE_RE = /(승인\s*(완료|받았|받음|됐|됨)|확인\s*(했|완료|됨)|결정\s*(됐|완료|했|됨)|검수\s*통과|마감)/;
+  function isApproveText(txt){
+    var s = String(txt || '');
+    if (!s) return false;
+    var lines = s.split('\n').filter(function(x){ return x.trim(); });
+    var head = (lines[0] || '').slice(0, 200);
+    var headBlock = lines.slice(0, 3).join('\n').slice(0, 300);
+    if (!(APPROVE_MARK_RE.test(head) || APPROVE_BRACKET_RE.test(headBlock))) return false;
+    /* “대표님 승인 완료” 처럼 이미 끝난 일은 승인 대기가 아니다 */
+    if (APPROVE_DONE_RE.test(head) && !/(대기|요청|필요|부탁)/.test(head)) return false;
+    return true;
+  }
+
+  /* 2) 루틴한거 — 정해진 시각에 도는 상시 업무의 보고
+     · 루틴 이슈(#31 코인 체크, #9 체험단 …)의 보고·완료 댓글
+     · 단발 이슈에서도 “아침 브리핑·주간보고·예약주문·체험단” 처럼 주기가 분명한 보고는 잡는다 */
+  var ROUTINE_HEAD_RE = /(아침\s*브리핑|브리핑|주간\s*보고|주간보고|월간\s*보고|일일\s*보고|예약\s*주문|예약주문|1\s*시간\s*가설|시간\s*가설|체험단|정기|출석|모니터링|매일|매주|매월|요일\s*마다|24\s*시간|365\s*일|실시간|결산|정기\s*점검)/;
+  var ROUTINE_REPORT_RE2 = /(보고|완료|체크|점검|브리핑|결산|요약|알림|현황|집계|올렸|올림|마쳤|끝냈)/;
+  function isRoutineCls(it, issue){
+    if (!it) return false;
+    var txt = String(it.text || '');
+    var head = (txt.split('\n').filter(function(x){ return x.trim(); })[0] || '').slice(0, 200);
+    if (!head) return false;
+    if (ROUTINE_HEAD_RE.test(head)) return true;
+    if (issue && isRoutineIssue(issue)){
+      if (it.mark && it.mark.k === 'done') return true;
+      return ROUTINE_REPORT_RE2.test(head);
+    }
+    return false;
+  }
+
+  /* 3) 검사한거 — 대장 검수·완료 보고 (status:done·closed 이슈 · ✅ 완료 댓글) */
+  function isCheckItem(it, issue){
+    if (it && it.mark && it.mark.k === 'done') return true;
+    var head = String((it && it.text) || '').split('\n')[0] || '';
+    if (/(검수|검사\s*(통과|완료|결과)|완료\s*보고|마무리\s*보고|✅)/.test(head)) return true;
+    /* 이슈 말풍선(status:done·closed)은 검사한 일 — 다만 대표님 답장 말풍선(key c…)은 제외 */
+    if (it && it.kind === 'me' && it.key && String(it.key).charAt(0) === 'i' && issue && closedOfIssue(issue)) return true;
+    return false;
+  }
+
+  /* 4) 다운로드할거 — 결과물 파일 경로·첨부가 있는 항목 */
+  var OUT_MARK  = /outputs\/[A-Za-z0-9가-힣._\-\/]+?\.[A-Za-z0-9]{1,5}/;
+  var FILE_MARK = /(?:[\w가-힣.\-]+\/)+[\w가-힣.\-]+\.(?:md|txt|csv|tsv|json|png|jpe?g|pdf|html|zip|xlsx?|docx?|pptx?)/;
+  function isDownloadItem(it){
+    if (!it) return false;
+    if (it.atts && it.atts.length) return true;
+    var s = String(it.text || '') + ' ' + String(it.full || '');
+    return OUT_MARK.test(s) || FILE_MARK.test(s);
+  }
+  /* 본문에서 결과물 파일 경로만 검기 — 주소(URL)는 걷어내고 본다 */
+  var PATH_SCAN_RE = /(outputs\/[A-Za-z0-9가-힣._\-\/]+?\.[A-Za-z0-9]{1,5})|((?:[\w가-힣.\-]+\/)+[\w가-힣.\-]+\.(?:md|txt|csv|tsv|json|png|jpe?g|pdf|html|zip|xlsx?|docx?|pptx?))/g;
+  function pathsIn(txt){
+    var s = String(txt || '');
+    var out = [], seen = {}, m, u;
+    function push(p){
+      p = String(p || '').replace(/[.,);:」』\]]+$/, '');
+      if (!p || seen[p] || p.indexOf('://') >= 0) return;
+      seen[p] = 1;
+      out.push(p);
+    }
+    /* 주소 안의 저장소 경로도 결과물이다 — …/blob/main/outputs/… · raw.githubusercontent.com/…/main/… */
+    var URL_RE = /https?:\/\/[^\s`'"<>)\]]+/g;
+    while ((u = URL_RE.exec(s))){
+      var mu = /\/(?:blob|raw)\/[^\/]+\/(.+)$/.exec(u[0]) ||
+               /raw\.githubusercontent\.com\/[^\/]+\/[^\/]+\/[^\/]+\/(.+)$/.exec(u[0]);
+      if (!mu) continue;
+      try { push(decodeURIComponent(mu[1])); } catch(e){ push(mu[1]); }
+    }
+    s = s.replace(URL_RE, ' ');
+    PATH_SCAN_RE.lastIndex = 0;
+    while ((m = PATH_SCAN_RE.exec(s))) push(m[1] || m[2] || '');
+    return out;
+  }
+  function issuePathsOf(i, cmMap){
+    if (!i) return [];
+    var texts = [String(i.body || '')];
+    var arr = cmMap && cmMap[String(i.number)];
+    if (arr) texts = texts.concat(arr);
+    return pathsIn(texts.join('\n'));
+  }
+  function clsTagsOf(it, issue){
+    var tags = [];
+    var txt = String((it && it.text) || '') + '\n' + String((it && it.full) || '');
+    if (isApproveText(txt)) tags.push('approve');
+    if (isRoutineCls(it, issue)) tags.push('routine');
+    if (isCheckItem(it, issue)) tags.push('check');
+    if (isDownloadItem(it)) tags.push('download');
+    return tags;
+  }
+
+  /* 분류별 목록 — 스냅샷/실시간이 바뀔 때만 다시 만든다 */
+  function clsData(){
+    var rev = (state.itemsRev || 0) + '|' + (state.live ? (state.live.at || '') : 'snap') + '|' + (state.clearedAt || 0);
+    if (state.clsCache && state.clsCache.rev === rev) return state.clsCache.data;
+
+    var byNum = {};
+    allIssues().forEach(function(i){ byNum[String(i.number)] = i; });
+    var cmMap = {};
+    allComments().forEach(function(c){
+      var n = commentIssueNo(c);
+      if (!n) return;
+      (cmMap[n] || (cmMap[n] = [])).push(String(c.body || ''));
+    });
+
+    var data = {approve:[], routine:[], check:[], download:[], files:[], byNum:byNum};
+    var clearedAt = state.clearedAt || 0;
+    state.items.forEach(function(it){
+      if (clearedAt && itemTs(it) < clearedAt) return;   /* 비운 대화는 분류에서도 숨긴다 */
+      var issue = byNum[String(issueNoOf(it))] || null;
+      clsTagsOf(it, issue).forEach(function(k){ if (data[k]) data[k].push(it); });
+    });
+    ['approve','routine','check','download'].forEach(function(k){
+      data[k].sort(function(a, b){ return itemTs(b) - itemTs(a); });
+    });
+    data.files = downloadFiles(byNum, cmMap);
+    state.clsCache = {rev:rev, data:data};
+    return data;
+  }
+
+  /* 다운로드할거 — 결과물 파일 목록 (파일명·경로·이슈·원본 링크) */
+  function downloadFiles(byNum, cmMap){
+    var inRepo = {};
+    allFiles().forEach(function(f){ inRepo[f.path] = 1; });
+    var out = [], seen = {};
+    function keepPath(p){
+      if (!p) return false;
+      if (/^outputs\//.test(p)) return true;            /* 결과물 기본 폴더 */
+      if (/^backups\//.test(p)) return false;           /* 백업용 사본은 결과물이 아니다 */
+      if (!/\.(md|pdf|png|jpe?g|csv|xlsx?|pptx?|docx?|html)$/i.test(p)) return false;
+      return !!inRepo[p];                               /* 저장소에 실제로 있는 결과물만 */
+    }
+    function add(rec){
+      if (rec.path && !keepPath(rec.path)) return;
+      var k = rec.path ? ('p:' + rec.path) : ('u:' + (rec.url || rec.name));
+      if (seen[k]) return;
+      seen[k] = 1;
+      out.push(rec);
+    }
+    /* 1) 대화 말풍선에 적힌 경로 — 누가·언제·어느 이슈에서 나왔는지 */
+    state.items.forEach(function(it){
+      var paths = pathsIn(String(it.text || '') + '\n' + String(it.full || ''));
+      if (!paths.length) return;
+      var n = issueNoOf(it);
+      var who = (it.kind === 'me') ? 'sonseonghun1' : it.who;
+      paths.forEach(function(p){
+        add({path:p, name:p.split('/').pop(), url:'', t:it.t, who:who, issue:n ? Number(n) : 0, inRepo:!!inRepo[p]});
+      });
+    });
+    /* 2) 이슈 본문·댓글에만 적힌 파일 (댓글이 잘려 화면에 없을 때) */
+    Object.keys(byNum).forEach(function(n){
+      var i = byNum[n];
+      issuePathsOf(i, cmMap).forEach(function(p){
+        add({path:p, name:p.split('/').pop(), url:'', t:issueDoneAt(i), who:issueWho(i), issue:Number(n), inRepo:!!inRepo[p]});
+      });
+    });
+    /* 3) 대화에 첨부된 파일·이미지 */
+    state.items.forEach(function(it){
+      (it.atts || []).forEach(function(a){
+        if (!a.url) return;
+        var p = pathFromRaw(a.url);
+        add({path:p || '', name:a.name || (p ? p.split('/').pop() : '첨부'), url:a.url, t:it.t,
+             who:(it.kind === 'me') ? 'sonseonghun1' : it.who, issue:issueNoOf(it), inRepo:p ? !!inRepo[p] : false});
+      });
+    });
+    out.sort(function(a, b){
+      var ta = a.t ? new Date(a.t).getTime() : 0;
+      var tb = b.t ? new Date(b.t).getTime() : 0;
+      return (isNaN(tb) ? 0 : tb) - (isNaN(ta) ? 0 : ta);
+    });
+    return out;
+  }
+
+  /* 분류 탭 줄 */
+  function clsCounts(){
+    var d = clsData();
+    return {approve:d.approve.length, routine:d.routine.length, check:d.check.length, download:d.files.length};
+  }
+  function renderClsBar(){
+    var box = $('clsTabs');
+    if (!box) return;
+    var c = clsCounts();
+    var cur = state.cls || '';
+    box.innerHTML = CLS_TABS.map(function(t){
+      var n = t.k ? (c[t.k] || 0) : 0;
+      var on = (t.k === cur);
+      return '<button class="ctab ct-' + (t.k || 'all') + (on ? ' on' : '') + '" type="button" role="tab"' +
+        ' aria-selected="' + (on ? 'true' : 'false') + '" data-cls="' + t.k + '" title="' + esc(t.t) + '">' +
+        '<span class="ci" aria-hidden="true">' + t.ic + '</span>' + esc(t.label) +
+        (n ? '<b>' + n + '</b>' : '') + '</button>';
+    }).join('');
+    var bar = $('clsBar');
+    if (bar) bar.classList.toggle('has', !!cur);
+  }
+  function setCls(k){
+    k = CLS_TAB_OK[k] ? k : '';
+    state.cls = k;
+    if (k){
+      state.searchOpen = false;
+      state.search = '';
+      state.hl = '';
+      var sb = $('searchBar'); if (sb) sb.hidden = true;
+      var sbtn = $('btnSearch'); if (sbtn){ sbtn.classList.remove('on'); sbtn.setAttribute('aria-expanded', 'false'); }
+      var inp = $('searchInput'); if (inp) inp.value = '';
+    }
+    render();
+    var tl = $('timeline');
+    if (tl) tl.scrollTop = 0;
+  }
+  function clsEmpty(k){
+    if (k === 'approve') return '대표님 결정을 기다리는 건이 아직 없습니다.<br>“[대표님 확인]” · “대표 결정” · “승인 대기” 같은 말이 오면 여기에 모입니다.';
+    if (k === 'routine') return '루틴으로 도는 보고가 아직 없습니다.<br>아침 브리핑 · 1시간 가설 · 주간보고 · 체험단 같은 말이 오면 여기에 모입니다.';
+    if (k === 'check') return '검수·완료 보고가 아직 없습니다.<br>✅ 완료 · 완료 보고 · status:done 이슈가 여기에 모입니다.';
+    if (k === 'download') return '아직 결과물 파일이 없습니다.<br>outputs/… 경로나 .md·.pdf·.png 첨부가 오면 여기서 바로 열 수 있습니다.';
+    return '모아 볼 항목이 없습니다.';
+  }
+  function clsRowHTML(it, k, byNum){
+    var n = issueNoOf(it);
+    var issue = n ? (byNum[String(n)] || null) : null;
+    var me = it.kind === 'me';
+    var p = me ? PEOPLE.sonseonghun1 : (PEOPLE[it.who] || PEOPLE.sonseonghun1);
+    var name = me ? '성훈님' : p.name;
+    var title = me ? (stripHead(it.full || '') || '') : '';
+    var body = oneLine(it.text || '');
+    if (me && !title) title = body;
+    var chips = '';
+    if (issue){
+      var st = issueStatus(issue);
+      chips += '<span class="cchip st-' + st + '">' + esc(STATUS_TXT[st] || st) + '</span>';
+    }
+    if (it.mark && it.mark.k === 'done') chips += '<span class="cchip ck-check">✅ 완료</span>';
+    if (k === 'approve') chips += '<span class="cchip ck-approve">🙋 대표님 결정</span>';
+    if (k === 'routine') chips += '<span class="cchip ck-routine">🔁 루틴</span>';
+    return '<div class="crow" data-clsgo="' + esc(itemKeyOf(it)) + '" role="button" tabindex="0" aria-label="대화에서 보기">' +
+      '<span class="cav">' + pickleSVG(p, 24) + '</span>' +
+      '<div class="cb">' +
+        '<div class="cm"><b>' + (p.rainbow ? '🌈 ' : '') + esc(name) + '</b>' +
+          '<span>' + esc(fmtTime(it.t)) + '</span>' +
+          (n ? '<a class="cissue" href="' + REPO_URL + '/issues/' + n + '" target="_blank" rel="noopener">#' + n + '</a>' : '') +
+          chips +
+        '</div>' +
+        (title ? '<div class="ct">' + esc(title) + '</div>' : '') +
+        (body && body !== title ? '<div class="cx">' + esc(body) + '</div>' : '') +
+      '</div>' +
+    '</div>';
+  }
+  function dlRowHTML(f){
+    var ext = extOf(f.name || f.path);
+    var ic = /^(png|jpe?g|gif|webp|svg)$/.test(ext) ? '🖼' : (ext === 'pdf' ? '📕'
+           : /^(xlsx?|csv|tsv)$/.test(ext) ? '📊' : /^pptx?$/.test(ext) ? '📽' : '📄');
+    var enc = f.path ? f.path.split('/').map(encodeURIComponent).join('/') : '';
+    var blob = f.path ? (REPO_URL + '/blob/main/' + enc) : (f.url || '');
+    var raw  = f.path ? ('https://raw.githubusercontent.com/' + REPO + '/main/' + enc) : (f.url || '');
+    var who = PEOPLE[f.who] ? PEOPLE[f.who].name : '';
+    var meta = [];
+    if (f.issue) meta.push('#' + f.issue);
+    if (who) meta.push(who);
+    if (f.t) meta.push(fmtTime(f.t));
+    meta.push(f.inRepo ? '저장소에 있음' : '저장소 목록에 없음');
+    return '<div class="dlrow">' +
+      '<div class="dlh"><span class="dli" aria-hidden="true">' + ic + '</span>' +
+        '<div class="dlb">' +
+          (blob
+            ? '<a class="dln" href="' + esc(blob) + '" target="_blank" rel="noopener" title="GitHub에서 열기">' + esc(f.name || '파일') + ' ↗</a>'
+            : '<span class="dln">' + esc(f.name || '파일') + '</span>') +
+          (f.path ? '<span class="dlp">' + esc(f.path) + '</span>' : '') +
+        '</div>' +
+      '</div>' +
+      '<div class="dlm">' + esc(meta.join(' · ')) + '</div>' +
+      '<div class="dla">' +
+        (blob ? '<a class="dl-a" href="' + esc(blob) + '" target="_blank" rel="noopener">열기 ↗</a>' : '') +
+        (raw ? '<a class="dl-a" href="' + esc(raw) + '" target="_blank" rel="noopener" download>원본 저장</a>' : '') +
+        (f.path ? '<button class="dl-a" type="button" data-act="clscopy" data-path="' + esc(f.path) + '">경로 복사</button>' : '') +
+        (f.issue ? '<a class="dl-a" href="' + REPO_URL + '/issues/' + f.issue + '" target="_blank" rel="noopener">#' + f.issue + ' 이슈</a>' : '') +
+      '</div>' +
+    '</div>';
+  }
+  function clsHTML(k){
+    var tab = CLS_TABS.filter(function(t){ return t.k === k; })[0] || CLS_TABS[0];
+    var data = clsData();
+    var list = (k === 'download') ? data.files : (data[k] || []);
+    var out = [];
+    out.push('<div class="clshead ch-' + k + '">' +
+      '<div class="ch-l"><b>' + tab.ic + ' ' + esc(CLS_NAME[k] || '전체') + '</b>' +
+        '<span>' + esc(CLS_DESC[k] || '') + ' · ' +
+          (k === 'download' ? ('파일 ' + list.length + '개') : ('전체 날짜 · ' + list.length + '건')) + '</span></div>' +
+      '<button class="ch-x" type="button" data-act="clsall">전체 대화</button>' +
+    '</div>');
+
+    if (!list.length){
+      out.push('<div class="empty"><span class="big">' + tab.ic + '</span>' + esc(clsEmpty(k)) + '</div>');
+      return out.join('');
+    }
+    if (k === 'download'){
+      out.push('<div class="dlnote">파일 이름을 누르면 GitHub 원문이 열립니다 · <b>원본 저장</b>은 raw 주소라 폰에서 바로 저장됩니다</div>');
+      var lday = '';
+      list.slice(0, 300).forEach(function(f){
+        var dk = f.t ? dayKey(f.t) : '';
+        if (dk && dk !== lday){
+          var drel = relLabel(dk);
+          out.push('<div class="day' + (drel === '오늘' ? ' today' : '') + '">' + esc(dayLabel(dk)) +
+            (drel ? '<em>' + esc(drel) + '</em>' : '') + '</div>');
+          lday = dk;
+        }
+        out.push(dlRowHTML(f));
+      });
+      out.push('<div class="dlfoot"><a class="dlx" href="' + REPO_URL + '/tree/main/outputs" target="_blank" rel="noopener">🗂 outputs 폴더 전체 보기 ↗</a></div>');
+      return out.join('');
+    }
+    var lastDay = '';
+    list.slice(0, 200).forEach(function(it){
+      var dk = itemDay(it);
+      if (dk !== lastDay){
+        var rel = relLabel(dk);
+        out.push('<div class="day' + (rel === '오늘' ? ' today' : '') + '">' + esc(dayLabel(dk)) +
+          (rel ? '<em>' + esc(rel) + '</em>' : '') + '</div>');
+        lastDay = dk;
+      }
+      out.push(clsRowHTML(it, k, data.byNum));
+    });
+    return out.join('');
+  }
+
   function dayHeadHTML(day){
     var list = dayStats();
     var counts = {};
@@ -3506,6 +3985,7 @@
   /* 날짜 선택 — 'all' | 'YYYY-MM-DD'. 오늘은 null로 저장해 자정 자동 전환을 따른다 */
   function pickDay(key){
     if (!key) return false;
+    state.cls = '';                 /* 날짜 탭을 누르면 날짜별 대화로 돌아온다 */
     state.searchOpen = false;
     state.search = '';
     state.hl = '';
@@ -3664,6 +4144,7 @@
     var it = null;
     state.items.forEach(function(x){ if (!it && itemKeyOf(x) === key) it = x; });
     if (!it) return false;
+    state.cls = '';                 /* 분류 목록에서 대화로 돌아올 때 */
     state.todayKey = todayKST();
     state.day = itemDay(it);
     state.hl = key;
@@ -3714,6 +4195,18 @@
       renderFilterBar();
       renderReadFab({idx:-1, n:0});
       renderDayBar();
+      return;
+    }
+
+    // 🗂 4종 분류 보기 — 고른 성격의 항목만 날짜 상관없이 모아 보여 준다
+    if (state.cls){
+      state.readInfo = {idx:-1, n:0};
+      tl.innerHTML = clsHTML(state.cls);
+      msgApply(tl);
+      renderFilterBar();
+      renderReadFab({idx:-1, n:0});
+      renderDayBar();
+      tl.scrollTop = 0;
       return;
     }
 
@@ -5718,6 +6211,13 @@
     render();
   });
 
+  // 🗂 4종 분류 탭 — 승인 · 루틴 · 검사 · 다운로드 · 전체
+  $('clsTabs').addEventListener('click', function(e){
+    var t = e.target.closest('[data-cls]');
+    if (!t) return;
+    setCls(t.getAttribute('data-cls'));
+  });
+
   // 📅 날짜 탭 · 🔍 검색
   $('dayTabs').addEventListener('click', function(e){
     var t = e.target.closest('[data-day]');
@@ -6095,15 +6595,37 @@
       }
       return;
     }
+    var cg = e.target.closest('[data-clsgo]');
+    if (cg){
+      if (e.target.closest('a,button')) return;   /* 이슈 링크·버튼은 그대로 */
+      jumpToItem(cg.getAttribute('data-clsgo'));
+      return;
+    }
     var b = e.target.closest('[data-act]');
     if (!b) return;
     var act = b.getAttribute('data-act');
     if (act === 'mtoggle'){ msgToggle(b.getAttribute('data-mkey')); return; }
+    if (act === 'clsall'){ setCls(''); return; }
+    if (act === 'clscopy'){
+      var pp = b.getAttribute('data-path') || '';
+      if (!pp) return;
+      copyText(pp).then(function(ok){ toast(ok ? ('📋 ' + pp) : '복사가 막혔습니다. 경로를 길게 눌러 복사해 주세요.', ok ? 'ok' : 'err'); });
+      return;
+    }
     if (act === 'token') openToken();
     if (act === 'outputs') openOutputs();
     if (act === 'refresh') loadLive(false);
     if (act === 'unclear') restoreTimeline();
     if (act === 'readall'){ markAllRead(); return; }
+  });
+
+  // 🗂 분류 목록 — 키보드 Enter/Space 로도 대화 열기
+  $('timeline').addEventListener('keydown', function(e){
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var cg = e.target.closest('[data-clsgo]');
+    if (!cg || e.target.closest('a,button')) return;
+    e.preventDefault();
+    jumpToItem(cg.getAttribute('data-clsgo'));
   });
 
   // 읽음 배지 — 새 메시지로 이동 / 모두 읽음
