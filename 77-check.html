@@ -75,6 +75,16 @@ function pickVisibleDownload(d, tl){
   return visible(inRepo) || inRepo[0] || visible(any) || any[any.length - 1] || null;
 }
 
+/* CSS scroll-behavior:smooth 를 잠시 끄고 그 자리로 ‘즉시’ 옮긴다(측정 기준점) */
+function setTop(tl, y){
+  var prev = tl.style.scrollBehavior;
+  tl.style.scrollBehavior = 'auto';
+  tl.scrollTop = y;
+  tl.style.scrollBehavior = prev || '';
+  if (!prev) tl.style.removeProperty('scroll-behavior');
+}
+function lastToast(d){ var all = d.querySelectorAll('#toastWrap .toast'); return all.length ? all[all.length - 1].textContent : ''; }
+
 /* 재렌더 뒤 스크롤이 어디로 갔는지 — smooth 애니메이션이 끝난 뒤 값까지 본다 */
 async function afterRender(tl, probe){
   probe.render();
@@ -110,20 +120,21 @@ async function one(id, w, h){
   log(id + '.tab', {rows: rows, cls: (d.querySelector('.ctab.on') || {}).textContent});
 
   /* 2) 중간으로 스크롤 → 자동 갱신이 하던 재렌더 */
-  tl.scrollTo({top: 700, behavior: 'instant'});
-  await sleep(250);
+  await sleep(1600);                       /* 탭 전환 애니메이션·부팅 스크롤이 끝난 뒤 기준을 잡는다 */
+  setTop(tl, 700);
+  await sleep(400);
   var midBefore = tl.scrollTop;
   var mid = await afterRender(tl, win.__probe);
 
   /* 3) 하단으로 스크롤 → 재렌더 */
-  tl.scrollTo({top: tl.scrollHeight, behavior: 'instant'});
-  await sleep(250);
+  setTop(tl, tl.scrollHeight);
+  await sleep(400);
   var botBefore = tl.scrollTop;
   var bot = await afterRender(tl, win.__probe);
 
   /* 4) 실제 다운로드 클릭 — 클릭 전후 스크롤 */
-  tl.scrollTo({top: 820, behavior: 'instant'});
-  await sleep(250);
+  setTop(tl, 820);
+  await sleep(400);
   var pick = pickVisibleDownload(d, tl);
   var clickBefore = tl.scrollTop, winY0 = win.scrollY;
   var name = '';
@@ -136,7 +147,7 @@ async function one(id, w, h){
   await sleep(1300);
   var clickAfter = tl.scrollTop, winY1 = win.scrollY;
   var toast = '';
-  try { var t = d.querySelector('#toastWrap .toast'); toast = t ? t.textContent : ''; } catch(e){}
+  try { toast = lastToast(d); } catch(e){}
 
   log(id + '.click', {
     file: name, clickBefore: clickBefore, clickAfter500: clickAfter500, clickAfter: clickAfter,
@@ -146,13 +157,13 @@ async function one(id, w, h){
   });
 
   /* 5) 공개 저장소 파일로 실제 저장(blob) 경로 검증 — 비공개 저장소 raw 는 로그인 없이는 404 라서 */
-  tl.scrollTo({top: 900, behavior: 'instant'});
-  await sleep(250);
+  setTop(tl, 900);
+  await sleep(400);
   var pubBefore = tl.scrollTop;
   win.__probe.saveFile('https://raw.githubusercontent.com/octocat/Hello-World/master/README', '');
   await sleep(1800);
   var pubToast = '';
-  try { var t2 = d.querySelector('#toastWrap .toast'); pubToast = t2 ? t2.textContent : ''; } catch(e){}
+  try { pubToast = lastToast(d); } catch(e){}
   log(id + '.save', {before: pubBefore, after: tl.scrollTop, toast: pubToast,
                      tempAnchor: (function(){ var a = d.querySelector('body > a[download]'); return a ? a.style.cssText : ''; })()});
 
