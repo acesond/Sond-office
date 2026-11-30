@@ -203,5 +203,31 @@ legacy = json.loads(ctx.eval('JSON.stringify(loadRooms())'))
 check('예전 형식(문자열) 고정은 무시', 'eomma70' in legacy, False)
 check('새 형식(시각 있음) 고정은 유지', legacy.get('sond3', {}).get('r'), 'dorm')
 
+# ---------- 6) 자동 갱신(P0-2): 60초 타이머 · 탭 복귀 ----------
+snippet = between('  // 탭으로 돌아왔을 때도 04:00', '  boot();')
+ctx2 = quickjs.Context()
+ctx2.eval("""
+var __calls = [], __timers = [], __vis = [], __focus = [];
+var document = {hidden:false, addEventListener:function(ev,fn){ if(ev==='visibilitychange') __vis.push(fn); }};
+var window = {addEventListener:function(ev,fn){ if(ev==='focus') __focus.push(fn); }};
+var state = {token:'t'};
+function loadLive(q,s){ __calls.push([q, s === undefined ? null : s]); }
+function resetQuotaIfNeeded(){}
+function checkDayRollover(){}
+function setInterval(fn,ms){ __timers.push([fn,ms]); }
+""")
+ctx2.eval(snippet)
+codes = json.loads(ctx2.eval('JSON.stringify(__timers.map(function(t){return t[1];}))'))
+check('60초 주기 타이머 등록', 60000 in codes, True)
+check('30초 날짜 경계 타이머 유지', 30000 in codes, True)
+ctx2.eval('__vis.forEach(function(fn){ fn(); });')
+check('탭 복귀 시 조용한 loadLive(true, true)', json.loads(ctx2.eval('JSON.stringify(__calls)')), [[True, True]])
+ctx2.eval('__calls.length = 0; __timers.forEach(function(t){ if (t[1] === 60000) t[0](); });')
+check('60초 타이머도 조용한 loadLive(true, true)', json.loads(ctx2.eval('JSON.stringify(__calls)')), [[True, True]])
+ctx2.eval('__calls.length = 0; document.hidden = true; __vis.forEach(function(fn){ fn(); });')
+check('탭이 숨김 상태면 재조회 안 함', json.loads(ctx2.eval('JSON.stringify(__calls)')), [])
+ctx2.eval("state.token = ''; document.hidden = false; __calls.length = 0; __vis.forEach(function(fn){ fn(); });")
+check('토큰 없으면 재조회 안 함', json.loads(ctx2.eval('JSON.stringify(__calls)')), [])
+
 print('\n' + ('전부 통과' if not fails else '실패 %d건: %s' % (len(fails), ', '.join(fails))))
 sys.exit(1 if fails else 0)
