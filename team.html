@@ -1344,6 +1344,63 @@
     .app-switch .as-t{display:none}
     .app-switch{padding:6px 7px;min-width:44px;justify-content:center}
   }
+
+  /* ================= A4 읽기 전용 · 스냅샷 배너 (#65) ================= */
+  .robanner{
+    flex:0 0 auto;display:flex;align-items:center;gap:8px;width:100%;
+    min-height:44px;padding:6px 10px 6px 12px;text-align:left;
+    border:0;border-bottom:1px solid #F0D9AC;
+    background:linear-gradient(180deg,#FFF8E8,#FCEFD1);color:#6B4404;
+    font:inherit;font-size:12px;font-weight:700;line-height:1.3;
+    cursor:pointer;-webkit-tap-highlight-color:transparent;
+  }
+  .robanner:active{background:#FAE8C2}
+  .robanner .rb-ic{flex:0 0 auto;font-size:14px;line-height:1;font-style:normal}
+  .robanner .rb-tx{flex:1 1 auto;min-width:0;font-size:12px;font-weight:700;overflow-wrap:anywhere}
+  .robanner .rb-tx b{font-weight:800;color:#5A3602}
+  .robanner .rb-tx i{display:block;font-style:normal;font-size:12px;font-weight:600;color:#8A5B12}
+  .robanner .rb-go{
+    flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+    min-height:32px;padding:0 11px;border-radius:999px;
+    background:#fff;border:1px solid #EBCE97;color:#8A5B12;font-size:12px;font-weight:800;
+  }
+  .robanner.err{border-bottom-color:#F0C4BE;background:linear-gradient(180deg,#FFF2F0,#FBE2DE)}
+  .robanner.err .rb-tx b{color:#8A2318}
+  .robanner.err .rb-tx i{color:#A34A3E}
+  .robanner.err .rb-go{border-color:#EFBDB6;color:#8A2318}
+  .robanner.wait{border-bottom-color:#DCD3FF;background:linear-gradient(180deg,#F7F4FF,#EFEAFF)}
+  .robanner.wait .rb-tx b{color:var(--violet-ink)}
+  .robanner.wait .rb-tx i{color:#5B4FA0}
+  .robanner.wait .rb-go{border-color:var(--violet-line);color:var(--violet-ink)}
+
+  /* 동기화 설정 3단계 안내 */
+  .syncsteps{list-style:none;margin:12px 0 2px;padding:0}
+  .syncsteps > li{
+    position:relative;margin-top:8px;padding:10px 11px 10px 40px;
+    border:1px solid var(--line);border-radius:13px;background:#FBFAFF;
+  }
+  .syncsteps > li:first-child{margin-top:0}
+  .syncsteps .num{
+    position:absolute;left:10px;top:10px;width:22px;height:22px;border-radius:50%;
+    display:grid;place-items:center;background:var(--violet);color:#fff;
+    font-size:12px;font-weight:800;line-height:1;
+  }
+  .syncsteps .ss-h{font-size:12.5px;font-weight:800;color:#2C2839;line-height:1.35}
+  .syncsteps .ss-b{font-size:12px;font-weight:600;color:#5D586B;line-height:1.55;margin-top:2px}
+  .syncsteps .ss-b b{color:#332E42;font-weight:800}
+  .syncsteps .ss-link{
+    display:inline-flex;align-items:center;min-height:32px;margin-top:6px;padding:0 11px;
+    border-radius:999px;background:#fff;border:1px solid var(--violet-line);
+    font-size:12px;font-weight:800;color:var(--violet-ink);
+  }
+  .vmsg{
+    margin-top:10px;padding:9px 11px;border-radius:12px;
+    font-size:12px;font-weight:700;line-height:1.5;
+    background:#F5F4FA;border:1px solid var(--line);color:#4A4658;
+  }
+  .vmsg.ok{background:#E9F8EF;border-color:#BEE7CE;color:#0B6B3A}
+  .vmsg.err{background:#FDEDEB;border-color:#F3C9C3;color:#932B1E}
+  .vmsg b{font-weight:800}
 </style>
 </head>
 <body>
@@ -1367,6 +1424,14 @@
       </div>
     </div>
   </header>
+
+  <!-- ── 🔒 읽기 전용 · 스냅샷 배너 (GitHub 토큰이 없을 때만) ── -->
+  <button class="robanner" id="roBanner" type="button" hidden
+          aria-label="읽기 전용 스냅샷입니다. 누르면 동기화 설정이 열립니다">
+    <i class="rb-ic" aria-hidden="true">🔒</i>
+    <span class="rb-tx" id="roBannerTx"><b>읽기 전용</b> · 스냅샷 <b>—</b> 기준<i>동기화하려면 설정이 필요합니다</i></span>
+    <span class="rb-go" id="roBannerGo" aria-hidden="true">설정</span>
+  </button>
 
   <!-- ── 🏢 피클팀 오피스 (아이소메트릭 · 로비 · 상태에 따라 방 이동) ── -->
   <section class="office" id="office" aria-label="피클팀 오피스">
@@ -3847,7 +3912,38 @@
     return {line:line, issues:live.issues.length, comments:(live.comments || []).length, files:live.files.length};
   }
 
-  function renderLiveBar(err){
+  function renderLiveBar(err){ renderLiveBarInner(err); renderRoBanner(err); }
+
+  /* 🔒 A4 읽기 전용 · 스냅샷 배너 (#65) — 토큰 없음·미동기화·오류 때만 보인다 */
+  function renderRoBanner(err){
+    var b = $('roBanner');
+    if (!b) return;
+    var tx = $('roBannerTx'), go = $('roBannerGo'), ic = b.querySelector('.rb-ic');
+    b.classList.remove('err', 'wait');
+    if (state.token && state.live && !err){ b.hidden = true; return; }
+    b.hidden = false;
+    if (err){
+      b.classList.add('err');
+      if (ic) ic.textContent = '⚠️';
+      tx.innerHTML = '<b>동기화 실패</b> · ' + esc(err.status ? 'HTTP ' + err.status : '네트워크') +
+        '<i>토큰을 다시 연결해 주세요</i>';
+      if (go) go.textContent = '다시 연결';
+      return;
+    }
+    if (state.token){
+      b.classList.add('wait');
+      if (ic) ic.textContent = '⏳';
+      tx.innerHTML = '<b>토큰 저장됨</b> · 아직 동기화 전<i>설정에서 연결 확인을 눌러 주세요</i>';
+      if (go) go.textContent = '확인';
+      return;
+    }
+    if (ic) ic.textContent = '🔒';
+    tx.innerHTML = '<b>읽기 전용</b> · 스냅샷 ' + esc(SNAP_ISSUES_AT) +
+      ' 기준<i>동기화하려면 설정이 필요합니다 (GitHub 토큰 1개)</i>';
+    if (go) go.textContent = '설정';
+  }
+
+  function renderLiveBarInner(err){
     var bar = $('liveBar');
     var txt = $('liveTxt');
     var act = $('liveAct');
@@ -4340,35 +4436,94 @@
       '💬 피클 앱 대화방 열기</a>';
   }
 
-  /* ── 토큰 시트 ── */
+  /* ── 토큰 시트 (A4 · 3단계 안내) ── */
   function openToken(){
     var saved = !!state.token;
     var html =
       '<p class="pmsg">한 번만 넣어 두면 이 방이 <b>' + esc(REPO) + '</b>의 실제 이슈·댓글·커밋·결과물과 연결됩니다. ' +
       '입력한 지시도 이 토큰으로 실제 이슈가 됩니다.</p>' +
+      '<ol class="syncsteps" aria-label="동기화 설정 3단계">' +
+        '<li><span class="num" aria-hidden="true">1</span>' +
+          '<div class="ss-h">GitHub에서 토큰 발급 <span style="font-weight:700;color:#8A8798">처음 한 번 · 30초</span></div>' +
+          '<div class="ss-b">Repository access → <b>Only select repositories</b> → <b>' + esc(REPO) + '</b>, <b>acesond/Sond-office</b><br>' +
+          'Permissions → Repository permissions → <b>Contents: Read and write</b> · <b>Issues: Read and write</b> (이 두 개면 충분)<br>' +
+          'Generate token → 나온 <b>github_pat_…</b> 값 복사</div>' +
+          '<a class="ss-link" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">토큰 발급 화면 열기 ↗</a></li>' +
+        '<li><span class="num" aria-hidden="true">2</span>' +
+          '<div class="ss-h">아래 칸에 붙여넣기</div>' +
+          '<div class="ss-b">바로 아래 <b>「여기에 붙여넣기」</b> 칸에 복사한 값을 넣으세요. 앞뒤 공백·줄바꿈은 자동으로 정리됩니다.</div></li>' +
+        '<li><span class="num" aria-hidden="true">3</span>' +
+          '<div class="ss-h">연결 확인</div>' +
+          '<div class="ss-b">아래 <b>연결 확인</b>을 누르면 GitHub에 실제로 물어봐 권한까지 확인한 뒤 저장합니다. 결과가 초록색이면 끝입니다.</div></li>' +
+      '</ol>' +
       '<div class="field">' +
-        '<label for="tokInput">GitHub 토큰 (fine-grained 권장)</label>' +
-        '<input id="tokInput" type="password" autocomplete="off" spellcheck="false" ' +
+        '<label for="tokInput">여기에 붙여넣기 <span class="tiny">(github_pat_… · ghp_…)</span></label>' +
+        '<input id="tokInput" type="password" autocomplete="off" spellcheck="false" autocapitalize="off" ' +
           'placeholder="github_pat_… 또는 ghp_…" value="">' +
       '</div>' +
+      '<div class="vmsg" id="tokVerify" hidden role="status" aria-live="polite"></div>' +
       '<div class="btn-row2">' +
-        '<button class="btn primary" data-act="saveToken">저장하고 불러오기</button>' +
-        '<button class="btn" data-act="delToken"' + (saved ? '' : ' disabled style="opacity:.5"') + '>삭제</button>' +
+        '<button class="btn primary" data-act="verifyToken">✔ 연결 확인</button>' +
+        '<button class="btn" data-act="delToken"' + (saved ? '' : ' disabled style="opacity:.5"') + '>토큰 삭제</button>' +
       '</div>' +
-      '<details class="acc"><summary>토큰 만드는 법 (30초)</summary><div>' +
-        '<ol class="steps">' +
-          '<li>GitHub → Settings → Developer settings → <b>Fine-grained tokens</b> → Generate new token</li>' +
-          '<li>Repository access: <b>Only select repositories</b> → <b>' + esc(REPO) + '</b></li>' +
-          '<li>Permissions → Repository permissions → <b>Issues: Read and write</b>, <b>Contents: Read-only</b></li>' +
-          '<li>Generate token 후 나온 값을 위에 붙여넣기</li>' +
-        '</ol>' +
-        '<div class="note">Classic 토큰(<b>ghp_…</b>)을 쓴다면 <b>repo</b> 권한이 필요합니다.</div>' +
-      '</div></details>' +
       '<div class="note">🔒 토큰은 <b>이 브라우저의 localStorage</b>에만 저장되고, <b>api.github.com</b> 외에는 어디로도 전송되지 않습니다. ' +
-      '공용 PC에서는 쓰지 마세요. 언제든 위 <b>삭제</b>로 지울 수 있습니다.</div>' +
-      (saved ? '<div class="note">현재 토큰이 저장돼 있습니다. 새 값을 넣으면 교체됩니다.</div>' : '');
+      '공용 PC에서는 쓰지 마세요. 언제든 위 <b>토큰 삭제</b>로 지울 수 있습니다.</div>' +
+      (saved ? '<div class="note">이미 토큰이 저장돼 있습니다 (끝 4자 <b>' + esc(String(state.token).slice(-4)) + '</b>). 새 값을 넣고 <b>연결 확인</b>을 누르면 교체됩니다.</div>' : '');
 
-    openSheet(saved ? '🔑 GitHub 토큰 (연결됨)' : '🔑 GitHub 토큰 설정', html);
+    openSheet(saved ? '🔑 동기화 설정 (연결됨)' : '🔑 동기화 설정', html);
+  }
+
+  /* ── 토큰 실제 확인 (A4 3단계) — GitHub에 물어보고 통과하면 저장 ── */
+  function tokMsg(kind, htmlTxt){
+    var box = $('tokVerify');
+    if (!box) return;
+    box.hidden = false;
+    box.className = 'vmsg' + (kind ? ' ' + kind : '');
+    box.innerHTML = htmlTxt;
+  }
+  function tokBtnBusy(on, label){
+    var b = document.querySelector('[data-act="verifyToken"]');
+    if (!b) return;
+    b.disabled = !!on;
+    b.textContent = label || (on ? '확인 중…' : '✔ 연결 확인');
+  }
+  function verifyToken(v){
+    var prev = state.token;
+    var H = {
+      'Accept':'application/vnd.github+json',
+      'X-GitHub-Api-Version':'2022-11-28',
+      'Authorization':'Bearer ' + v
+    };
+    var repo = null;
+    tokBtnBusy(true);
+    tokMsg('', '⏳ GitHub에 확인하는 중…');
+    fetch(API + '/repos/' + REPO, { headers:H, cache:'no-store' }).then(function(r){
+      if (r.status === 401) throw new Error('토큰이 올바르지 않거나 만료됐습니다(401) — 1단계에서 새로 발급해 주세요');
+      if (r.status === 403) throw new Error('권한이 부족합니다(403) — Contents · Issues 를 Read and write 로 켜 주세요');
+      if (r.status === 404) throw new Error('저장소를 찾을 수 없습니다(404) — Repository access 에 ' + REPO + ' 를 넣었는지 확인해 주세요');
+      if (!r.ok) throw new Error('저장소 확인 실패 (HTTP ' + r.status + ')');
+      return r.json();
+    }).then(function(j){
+      repo = j || {};
+      return fetch(API + '/repos/' + REPO + '/issues?per_page=1&state=all', { headers:H, cache:'no-store' });
+    }).then(function(r2){
+      if (!r2.ok) throw new Error('Issues 읽기 권한을 확인하지 못했습니다(HTTP ' + r2.status + ') — Issues: Read and write 를 켜 주세요');
+      var canWrite = !!(repo && repo.permissions && repo.permissions.push);
+      var stored = writeLS(TOKEN_KEY, v);
+      state.token = v;
+      tokBtnBusy(false);
+      tokMsg('ok',
+        '✅ 연결 확인 완료 — <b>' + esc(REPO) + '</b> ' + (canWrite ? '읽기·쓰기' : '읽기') + ' 권한을 확인했습니다.' +
+        (stored ? '<br>토큰을 저장하고 실제 이슈를 불러옵니다…'
+                : '<br>다만 이 브라우저에는 저장하지 못했습니다(시크릿 모드). 이번 방문 동안만 연결됩니다.'));
+      buildItems(); render(); renderMembers(); renderLiveBar();
+      setTimeout(function(){ closeSheet(); }, 700);
+      loadLive(false);
+    }).catch(function(e){
+      state.token = prev;
+      tokBtnBusy(false);
+      tokMsg('err', '❌ ' + esc((e && e.message) ? e.message : '확인하지 못했습니다 (네트워크)'));
+    });
   }
 
   /* ── 결과물 시트 ── */
@@ -5543,6 +5698,8 @@
   })();
 
   $('btnToken').addEventListener('click', openToken);
+  var roBannerEl = $('roBanner');
+  if (roBannerEl) roBannerEl.addEventListener('click', function(){ openToken(); });
   $('btnTasks').addEventListener('click', function(){ openTasks(); });
   $('btnOutputs').addEventListener('click', openOutputs);
   $('btnClear').addEventListener('click', clearTimeline);
@@ -5830,16 +5987,12 @@
       });
       return;
     }
-    if (act === 'saveToken'){
-      var v = ($('tokInput').value || '').trim();
-      if (!v){ toast('토큰 값을 붙여넣어 주세요', 'err'); return; }
-      if (!/^(gh[pousr]_|github_pat_)/.test(v)){ toast('토큰 형식이 아닙니다 (github_pat_… 또는 ghp_…)', 'err'); return; }
-      state.token = v;
-      if (!writeLS(TOKEN_KEY, v)){ toast('이 브라우저에 저장할 수 없습니다(시크릿 모드일 수 있어요)', 'err'); }
-      closeSheet();
-      toast('토큰 저장 · GitHub에서 불러옵니다…');
-      buildItems(); render(); renderMembers(); renderLiveBar();
-      loadLive(false);
+    if (act === 'verifyToken'){
+      var v = ($('tokInput') && $('tokInput').value || '').trim();
+      if (!v) v = state.token || '';
+      if (!v){ tokMsg('err', '❌ 토큰을 먼저 2단계 칸에 붙여넣어 주세요'); return; }
+      if (!/^(gh[pousr]_|github_pat_)/.test(v)){ tokMsg('err', '❌ 토큰 형식이 아닙니다 — <b>github_pat_…</b> 또는 <b>ghp_…</b> 로 시작해야 합니다'); return; }
+      verifyToken(v);
       return;
     }
     if (act === 'delToken'){

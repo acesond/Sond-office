@@ -1211,6 +1211,75 @@
     .tab .ti{font-size:13px;line-height:1.1}
     .tab .tl{display:block;font-size:12px;line-height:1.15}
   }
+
+  /* ---------- 🔒 A4 읽기 전용 · 스냅샷 배너 (#65) ---------- */
+  .robanner{
+    display:block;width:100%;padding:0;border:0;border-top:1px solid #f6e3bd;
+    background:linear-gradient(180deg,#fff8e8,#fcefd1);color:#6b4404;
+    font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  }
+  .robanner:active{background:#fbe8c6}
+  .robanner[hidden]{display:none !important}
+  .robanner .rb-in{
+    max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:8px;
+    min-height:44px;padding:6px 16px;
+  }
+  .robanner .rb-ic{flex:0 0 auto;font-size:14px;line-height:1;font-style:normal}
+  .robanner .rb-tx{flex:1 1 auto;min-width:0;font-size:12px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+  .robanner .rb-tx b{font-weight:800;color:#5a3602}
+  .robanner .rb-tx i{display:block;font-style:normal;font-size:12px;font-weight:600;color:#8a5b12}
+  .robanner .rb-go{
+    flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+    min-height:32px;padding:0 11px;border-radius:999px;
+    background:#fff;border:1px solid #ebce97;color:#8a5b12;font-size:12px;font-weight:800;
+  }
+  .robanner.err{border-top-color:#f0c4be;background:linear-gradient(180deg,#fff2f0,#fbe2de)}
+  .robanner.err .rb-ic,.robanner.err .rb-tx b{color:#8a2318}
+  .robanner.err .rb-tx i{color:#a34a3e}
+  .robanner.err .rb-go{border-color:#efbdb6;color:#8a2318}
+  .robanner.wait{border-top-color:#dcd3ff;background:linear-gradient(180deg,#f7f4ff,#efeaff)}
+  .robanner.wait .rb-tx b{color:#3f2a99}
+  .robanner.wait .rb-tx i{color:#5b4fa0}
+  .robanner.wait .rb-go{border-color:#dcd3ff;color:#3f2a99}
+  @media (max-width:560px){
+    .robanner .rb-in{padding:6px 13px;gap:7px}
+  }
+
+  /* ---------- 동기화 설정 3단계 안내 (#65) ---------- */
+  .syncsteps{list-style:none;margin:12px 0 2px;padding:0}
+  .syncsteps > li{
+    position:relative;margin-top:8px;padding:10px 11px 10px 40px;
+    background:#fbfcff;border:1px solid var(--line);border-radius:13px;
+  }
+  .syncsteps > li:first-child{margin-top:0}
+  .syncsteps .num{
+    position:absolute;left:10px;top:10px;width:22px;height:22px;border-radius:50%;
+    display:grid;place-items:center;background:var(--teal,#0e9a83);color:#fff;
+    font-size:12px;font-weight:800;line-height:1;
+  }
+  .syncsteps .ss-h{font-size:12.5px;font-weight:800;color:#1f2937;line-height:1.35}
+  .syncsteps .ss-b{font-size:12px;font-weight:600;color:#5d6b7f;line-height:1.55;margin-top:2px}
+  .syncsteps .ss-b b{color:#334155;font-weight:800}
+  .syncsteps .ss-link{
+    display:inline-flex;align-items:center;min-height:32px;margin-top:6px;padding:0 11px;
+    border-radius:999px;background:#fff;border:1px solid var(--line2);
+    font-size:12px;font-weight:800;color:var(--text);text-decoration:none;
+  }
+  .vmsg{
+    margin-top:10px;padding:9px 11px;border-radius:12px;
+    font-size:12.5px;font-weight:700;line-height:1.5;
+    background:#f5f7fb;border:1px solid var(--line);color:#4a5568;
+  }
+  .vmsg.ok{background:#e9f8ef;border-color:#b7e3c9;color:#0b6b3a}
+  .vmsg.err{background:#fdeeeb;border-color:#f3c6bd;color:#932b1e}
+  .vmsg.wait{background:#f6f4ff;border-color:#ddd6ff;color:#4b3f9e}
+  .vmsg b{font-weight:800}
+  /* A4 설정 창은 폰에서도 터치 44px·글씨 12px 이상 */
+  #syncModal .btn{min-height:44px}
+  #syncModal .btn.sm{min-height:44px}
+  #syncModal input[type=password]{min-height:44px}
+  #syncModal .field label{font-size:12px}
+  #syncModal .synctoggle{font-size:12px}
 </style>
 </head>
 <body>
@@ -1234,6 +1303,15 @@
       <span class="as-ic" aria-hidden="true">🌈</span><span class="as-t">피클팀</span>
     </a>
   </div>
+  <!-- 🔒 읽기 전용 · 스냅샷 배너 (GitHub 토큰이 없을 때만 · 누르면 동기화 설정) -->
+  <button class="robanner" id="roBanner" type="button" hidden
+          aria-label="동기화 안 됨 — 이 기기에만 저장 중입니다. 눌러서 동기화 설정을 여세요">
+    <span class="rb-in">
+      <i class="rb-ic" aria-hidden="true">🔒</i>
+      <span class="rb-tx" id="roBannerTx"><b>동기화 안 됨</b> · 이 기기 저장분 <b>—</b> 기준<i>PC·모바일 동기화하려면 설정이 필요합니다</i></span>
+      <span class="rb-go" id="roBannerGo" aria-hidden="true">설정</span>
+    </span>
+  </button>
 </header>
 
 <nav class="tabs" aria-label="사무실 구역">
@@ -1566,22 +1644,43 @@
       <span class="tiny" id="syncStateSub">이 기기 브라우저(localStorage)에만 저장 중입니다</span>
     </div>
     <p class="tiny" style="margin:0 0 9px">회의방·메시지·대표 승인·요약·후보·안건·아이디어·메모를 비공개 저장소 <b style="color:#334155">acesond/pickle-team-workspace</b>의 <b style="color:#334155">shared/sond-office-sync.json</b>에 양방향으로 저장합니다. 한쪽에서 바뀌면 1.2초 뒤 자동으로 올라가고, 다른 기기는 열 때·화면으로 돌아올 때·15초마다·<b style="color:#334155">🔄</b> 버튼으로 내려받습니다. 공개 저장소(acesond/Sond-office)에는 아무것도 올라가지 않습니다.</p>
+    <ol class="syncsteps" aria-label="동기화 설정 3단계">
+      <li>
+        <span class="num" aria-hidden="true">1</span>
+        <div class="ss-h">GitHub에서 토큰 발급 <span style="font-weight:700;color:#5c6b84">처음 한 번 · 30초</span></div>
+        <div class="ss-b">Repository access → <b>Only select repositories</b> → <b>Sond-office</b>, <b>pickle-team-workspace</b><br>
+          Permissions → Repository permissions → <b>Contents: Read and write</b> · <b>Issues: Read and write</b> (이 두 개면 충분)<br>
+          Generate token → 나온 <b>github_pat_…</b> 값 복사</div>
+        <a class="ss-link" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">토큰 발급 화면 열기 ↗</a>
+      </li>
+      <li>
+        <span class="num" aria-hidden="true">2</span>
+        <div class="ss-h">아래 칸에 붙여넣기</div>
+        <div class="ss-b">바로 아래 <b>「여기에 붙여넣기」</b> 칸에 복사한 값을 넣으세요. 앞뒤 공백·줄바꿈은 자동으로 정리됩니다.</div>
+      </li>
+      <li>
+        <span class="num" aria-hidden="true">3</span>
+        <div class="ss-h">연결 확인</div>
+        <div class="ss-b">아래 <b>연결 확인</b>을 누르면 GitHub에 실제로 물어봐 권한까지 확인하고 저장합니다. 초록색 결과가 나오면 끝입니다.</div>
+      </li>
+    </ol>
     <div class="field">
-      <label for="syncToken">GitHub 토큰 <span class="tiny">(Contents: Read and write)</span></label>
+      <label for="syncToken">여기에 붙여넣기 <span class="tiny">(github_pat_… · ghp_…)</span></label>
       <input type="password" id="syncToken" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="github_pat_... 또는 ghp_...">
       <p class="tiny" id="syncTokenHint" style="margin:6px 0 0">team.html에 넣은 토큰이 있으면 자동으로 함께 씁니다. 없으면 여기에 붙여넣으세요.</p>
     </div>
+    <div class="vmsg" id="syncVerifyMsg" hidden role="status" aria-live="polite"></div>
     <label class="toggle synctoggle" for="syncKeysOn" style="margin-top:10px">
       <input type="checkbox" id="syncKeysOn" checked>
       <span>API 키도 함께 동기화 <span class="tiny">비공개 저장소에만 저장됩니다 · 기본 켜짐</span></span>
     </label>
     <div class="row" style="margin-top:11px">
-      <button class="btn primary" type="button" id="syncSaveToken">저장하고 동기화</button>
+      <button class="btn primary" type="button" id="syncVerify">✔ 연결 확인</button>
       <button class="btn" type="button" id="syncNow">🔄 지금 동기화</button>
       <span class="spacer"></span>
       <button class="btn sm danger" type="button" id="syncDelToken">토큰 삭제</button>
     </div>
-    <p class="tiny" style="margin:9px 0 0">필요 권한: <b style="color:#334155">Contents: Read and write</b> (acesond/pickle-team-workspace) · 토큰은 이 브라우저(localStorage)에만 남고 화면에 다시 표시하지 않습니다.</p>
+    <p class="tiny" style="margin:9px 0 0">필요 권한 최소 범위: <b style="color:#334155">Contents: Read and write</b> · <b style="color:#334155">Issues: Read and write</b> (acesond/pickle-team-workspace · acesond/Sond-office) · 토큰은 이 브라우저(localStorage)에만 남고 화면에 다시 표시하지 않습니다.</p>
     <div class="row" style="margin-top:9px">
       <span class="spacer"></span>
       <button class="btn" type="button" id="syncClose">닫기</button>
@@ -6391,6 +6490,61 @@
         : "team.html에 넣은 토큰이 있으면 자동으로 함께 씁니다. 없으면 GitHub 토큰을 붙여넣으세요 (Contents: Read and write).";
     }
     if ($("syncKeysOn")) $("syncKeysOn").checked = !!sync.keysOn;
+    roBannerRender();
+  }
+
+  /* ---------- 🔒 A4 읽기 전용 · 스냅샷 배너 (#65) ---------- */
+  function roStamp(ts){
+    var d = ts ? new Date(ts) : null;
+    if (!d || isNaN(d.getTime())) return "—";
+    var p = function(n){ return (n < 10 ? "0" : "") + n; };
+    return p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+  /* 이 기기에 마지막으로 저장한 시각(로컬 저장본 savedAt) */
+  function roLocalSavedAt(){
+    try{
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return 0;
+      var d = JSON.parse(raw) || {};
+      var t = Date.parse(d.savedAt || "");
+      return isFinite(t) ? t : 0;
+    }catch(e){ return 0; }
+  }
+  /* 배너 높이만큼 탭(sticky) 위치를 다시 잡는다 — 배너가 붙어도 가리는 곳이 없게 */
+  function roHeaderHeight(){
+    var hd = document.querySelector("header.top");
+    var nav = document.querySelector("nav.tabs");
+    if (!hd || !nav) return;
+    var h = Math.round(hd.getBoundingClientRect().height);
+    if (h > 0) nav.style.top = h + "px";
+  }
+  function roBannerRender(){
+    var b = $("roBanner");
+    if (!b) return;
+    var tx = $("roBannerTx"), go = $("roBannerGo"), ic = b.querySelector(".rb-ic");
+    var s = syncState();
+    b.classList.remove("err", "wait");
+    if (sync.token && s.cls === "ok"){ b.hidden = true; roHeaderHeight(); return; }
+    b.hidden = false;
+    if (sync.token && s.cls === "denied"){
+      b.classList.add("err");
+      if (ic) ic.textContent = "⚠️";
+      tx.innerHTML = "<b>동기화 실패</b> · " + esc(s.sub || "권한을 확인해 주세요") + "<i>토큰을 다시 연결해 주세요</i>";
+      if (go) go.textContent = "다시 연결";
+    } else if (sync.token){
+      b.classList.add("wait");
+      if (ic) ic.textContent = "⏳";
+      tx.innerHTML = "<b>연결 확인 중</b> · " + esc(s.sub || "GitHub에 문의하는 중입니다") +
+        "<i>이 기기 저장분 " + esc(roStamp(roLocalSavedAt())) + "</i>";
+      if (go) go.textContent = "설정";
+    } else {
+      if (ic) ic.textContent = "🔒";
+      var at = roLocalSavedAt();
+      tx.innerHTML = "<b>동기화 안 됨</b> · " + (at ? "이 기기 저장분 " + esc(roStamp(at)) + " 기준" : "이 기기에 저장된 내용 없음") +
+        "<i>PC·모바일 동기화하려면 설정이 필요합니다 (GitHub 토큰 1개)</i>";
+      if (go) go.textContent = "설정";
+    }
+    roHeaderHeight();
   }
 
   /* ---------- 설정 창 ---------- */
@@ -6429,6 +6583,63 @@
     toast("토큰을 지웠습니다 — 이제 이 기기 브라우저에만 저장됩니다", { duration:3000 });
   }
 
+  /* ---------- 동기화 설정 3단계 · 연결 확인 (#65) ---------- */
+  function syncVerifyMsg(kind, htmlTxt){
+    var box = $("syncVerifyMsg");
+    if (!box) return;
+    box.hidden = false;
+    box.className = "vmsg" + (kind ? " " + kind : "");
+    box.innerHTML = htmlTxt;
+  }
+  async function syncVerifyToken(){
+    var v = String(($("syncToken") && $("syncToken").value) || "").trim();
+    if (!v) v = sync.token || "";
+    var btn = $("syncVerify");
+    if (!v){ syncVerifyMsg("err", "❌ 토큰을 먼저 2단계 칸에 붙여넣어 주세요"); return; }
+    if (!/^(gh[pousr]_|github_pat_)/.test(v)){
+      syncVerifyMsg("err", "❌ 토큰 형식이 아닙니다 — <b>github_pat_…</b> 또는 <b>ghp_…</b> 로 시작해야 합니다");
+      return;
+    }
+    if (btn){ btn.disabled = true; btn.textContent = "확인 중…"; }
+    syncVerifyMsg("wait", "⏳ GitHub에 실제로 확인하는 중…");
+    var H = { "Accept":"application/vnd.github+json", "X-GitHub-Api-Version":"2022-11-28",
+              "Authorization":"Bearer " + v };
+    try{
+      var r = await fetch(SYNC_REPO_API, { headers:H, cache:"no-store" });
+      if (r.status === 401) throw new Error("토큰이 올바르지 않거나 만료됐습니다(401) — 1단계에서 새로 발급해 주세요");
+      if (r.status === 403) throw new Error("권한이 부족합니다(403) — Contents · Issues 를 Read and write 로 켜 주세요");
+      if (r.status === 404) throw new Error("저장소를 찾을 수 없습니다(404) — Repository access 에 " + SYNC_REPO + " 를 넣었는지 확인해 주세요");
+      if (!r.ok) throw new Error("저장소 확인 실패 (HTTP " + r.status + ")");
+      var repo = await r.json();
+      var r2 = await fetch(SYNC_CONTENT + "?ref=" + SYNC_BRANCH + "&nocache=" + Date.now(),
+                          { headers:H, cache:"no-store" });
+      if (r2.status === 401 || r2.status === 403) throw new Error("Contents 읽기 권한이 없습니다 — Contents: Read and write 를 켜 주세요");
+      if (r2.status !== 200 && r2.status !== 404) throw new Error("동기화 파일 확인 실패 (HTTP " + r2.status + ")");
+      var canWrite = !!(repo && repo.permissions && repo.permissions.push);
+      syncStoreToken(v);
+      sync.token = v;
+      sync.denied = false; sync.errMsg = "";
+      sync.sha = ""; sync.remoteDoc = null; sync.pushedSig = "";
+      syncStartTimers();
+      syncSetStatus("waiting"); syncRender(); syncSaveMeta();
+      syncVerifyMsg("ok", "✅ 연결 확인 완료 — <b>" + esc(SYNC_REPO) + "</b> " + (canWrite ? "읽기·쓰기" : "읽기") +
+        " 권한을 확인했습니다." + (r2.status === 404 ? "<br>동기화 파일은 첫 저장 때 만들어집니다." : "") +
+        "<br>이제 실제로 동기화합니다…");
+      await syncPull("verify");
+      if (sync.denied || sync.errMsg){
+        syncVerifyMsg("err", "❌ 토큰은 맞지만 동기화하지 못했습니다 — " + esc(sync.errMsg || "권한을 확인해 주세요"));
+      } else {
+        syncVerifyMsg("ok", "✅ 연결 완료 — 이제 PC·모바일이 같은 내용으로 저장됩니다. 마지막 동기화 " +
+          esc(roStamp(sync.lastAt || Date.now())) + " · 맨 위 배너가 사라졌는지 확인해 보세요.");
+        toast("🔑 동기화 연결 완료", { duration:2600 });
+      }
+    }catch(e){
+      syncVerifyMsg("err", "❌ " + esc((e && e.message) ? e.message : "확인하지 못했습니다 (네트워크)"));
+    }finally{
+      if (btn){ btn.disabled = false; btn.textContent = "✔ 연결 확인"; }
+    }
+  }
+
   function syncStartTimers(){
     if (!sync.token) return;
     if (!sync.timer){
@@ -6453,6 +6664,10 @@
     bind("syncClose", syncClose);
     bind("syncModal", function(ev){ if (ev.target === $("syncModal")) syncClose(); });
     bind("syncSaveToken", syncSaveTokenFromUI);
+    bind("syncVerify", function(){ syncVerifyToken(); });
+    bind("roBanner", syncOpen);
+    window.addEventListener("resize", function(){ try{ roHeaderHeight(); }catch(e){} });
+    setTimeout(function(){ try{ roBannerRender(); }catch(e){} }, 0);
     bind("syncDelToken", syncDeleteTokenFromUI);
     bind("syncNow", function(){ if (!sync.token){ syncSaveTokenFromUI(); return; } syncPull("manual"); toast("🔄 동기화 중…"); });
     bind("syncKeysOn", function(){
