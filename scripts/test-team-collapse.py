@@ -144,6 +144,15 @@ with sync_playwright() as p:
                             localStorage.removeItem('pickle_team_filter_collapse_v1'); }""", HASH)
         pg.reload(wait_until='load')
         pg.wait_for_timeout(1100)
+
+        # ⓪ #89 — 저장값이 없는 새 기기의 기본은 ‘날짜·분류 둘 다 접힘’ + 요약 칩 한 줄
+        s0 = state(pg)
+        check('[%s] ⓪ 새 기기 기본값 — 두 줄이 접혀 있고 요약 줄이 보인다 (#89)' % label,
+              (not s0['day']['visible']) and (not s0['cls']['visible']) and s0['chips']['visible'],
+              '날짜 %s · 분류 %s · 요약 %s' % (s0['day']['visible'], s0['cls']['visible'], s0['chips']['visible']))
+        open_bar(pg, 'day')
+        open_bar(pg, 'cls')
+
         pg.click('#dayTabs [data-day="all"]')
         pg.wait_for_timeout(400)
 

@@ -1678,6 +1678,49 @@
   /* 피클팀방 헤더 아이콘 버튼은 기존 모양 그대로, 누를 수 있는 넓이만 44px 로 넓힌다 */
   .icbtn.sond-lock-ic{position:relative}
   .icbtn.sond-lock-ic::after{content:"";position:absolute;inset:-6px -8px -6px -6px;border-radius:50%}
+
+  /* ================= 📱 #89 메시지함을 화면 3분의 2 이상으로 =================
+     성훈님 2026-12-01 #89: “메세지함이 전체화면에 3분의2이상 나오게 해줘”
+     · 새 기기 기본값 = ① 오피스 접힘 ② 날짜·분류 줄 접힘(요약 칩 한 줄)
+       (이미 접기/펴기를 써 본 기기는 그 선택을 그대로 존중한다 — JS officeRead()·mcRead())
+     · 위아래 고정 줄의 ‘여백’만 줄여 390×844 에서 #timeline 565px↑,
+       1280×900 에서 600px↑ 가 나오게 한다. 글자 크기·44px 터치 영역·기능은 그대로.
+     ========================================================= */
+  .hd-in{padding:4px 12px 4px 14px;min-height:45px}
+  .robanner{min-height:32px;padding:2px 8px 2px 10px}
+  .robanner .rb-ic{font-size:12px}
+  .robanner .rb-tx,.robanner .rb-tx i{font-size:11px;line-height:1.2}
+  .robanner .rb-go{min-height:26px;padding:0 9px;font-size:11px}
+  .office{margin:4px 8px 0}
+  .off-hd{padding:2px 6px 2px 9px}
+  .off-tg{padding:2px 8px}
+  /* 접힌 오피스 바 — 버튼과 바 전체를 눌러 펴기 (작은 버튼을 혼자 노리지 않아도 되게 · #89) */
+  .office.closed .off-hd{cursor:pointer}
+  .off-tg{position:relative}
+  .off-tg::after{content:"";position:absolute;left:-6px;right:-6px;top:-9px;bottom:-9px;border-radius:999px}
+  .livebar{padding:0 14px 1px;min-height:12px;line-height:1.15}
+  .mchip{height:28px}
+  .mchip::after{top:-8px;bottom:-8px}
+  .mchips{padding:0 10px 2px}
+  footer.cmp{padding:3px 12px calc(4px + env(safe-area-inset-bottom));gap:3px}
+  .pill{padding:3px 3px 3px 6px}
+  .cmp-hint{min-height:10px;line-height:1.15}
+  @media (max-width:480px){
+    .appbar{padding:2px 12px calc(2px + env(safe-area-inset-bottom))}
+  }
+  /* 짧은 화면(높이 780px 이하) — 같은 3분의 2를 지키도록 배너 두 번째 줄·안내 줄을 숨긴다 */
+  @media (max-height:780px){
+    #cmpHint{display:none}
+    footer.cmp{padding-top:2px}
+    .robanner{min-height:26px}
+    .robanner .rb-tx i{display:none}
+    .robanner .rb-go{min-height:22px;padding:0 8px}
+    .hd-in{padding:3px 12px}
+    .off-hd{padding:1px 6px 1px 9px}
+    .livebar{min-height:12px;padding-bottom:0}
+    .mchips{padding-bottom:1px}
+    .appbar{padding-top:1px;padding-bottom:calc(1px + env(safe-area-inset-bottom))}
+  }
 </style>
 <!-- 🔐 #85 비밀번호 잠금 — 본문을 그리기 전에 잠금 여부를 정하고, 잠금 창을 붙인다 -->
 <script>
@@ -1972,11 +2015,11 @@
   </button>
 
   <!-- ── 🏢 피클팀 오피스 (아이소메트릭 · 로비 · 상태에 따라 방 이동) ── -->
-  <section class="office" id="office" aria-label="피클팀 오피스">
+  <section class="office closed" id="office" aria-label="피클팀 오피스">
     <div class="off-hd">
       <span class="off-t">🏢 피클팀 오피스</span>
       <span class="off-sum" id="officeSummary"></span>
-      <button class="off-tg" id="officeToggle" type="button" aria-expanded="true" aria-controls="officeStage">접기</button>
+      <button class="off-tg" id="officeToggle" type="button" aria-expanded="false" aria-controls="officeStage">펴기</button>
     </div>
     <div class="off-body">
       <div class="off-lobby" id="officeLobby" role="group" aria-label="일꾼 목록"></div>
@@ -2320,15 +2363,16 @@
     openMsg: {},
     /* 🏢 오피스 — 지금 눌러서 보고 있는 방 (null = 전체 보기) */
     officeFocus: null,
-    /* 🏢 오피스 무대 높이 ÷ 폭 (사용자가 끌어서 조절 · localStorage) */
-    officeRatio: loadOfficeRatio(),
-    /* 🏢 일꾼 목록(로비) 너비 ÷ 본문 폭 */
-    lobbyRatio: loadLobbyRatio(),
+    /* 🏢 오피스 무대 높이 ÷ 폭 (사용자가 끌어서 조절) — 잠금이 풀린 뒤 boot() 에서 읽는다 (#85) */
+    officeRatio: 0,
+    /* 🏢 일꾼 목록(로비) 너비 ÷ 본문 폭 — 위와 같다 */
+    lobbyRatio: 0,
     /* 🏢 수동으로 지정한 방 — {피클키: 방}. 없으면 자동 규칙 */
     rooms: {},
-    prefs: (function(){
-      try { return JSON.parse(readLS(PREF_KEY) || '{}'); } catch(e){ return {}; }
-    })()
+    /* 🏢 오피스 접힘 — 새 기기 기본은 ‘접힘’(#89). 저장된 선택은 잠금 해제 뒤 officeRead() 가 읽는다 */
+    officeClosed: true,
+    /* 🏢 이 기기에 저장한 선택(보내는 대상·프로젝트) — 잠금이 풀린 뒤 boot() 에서 읽는다 (#85) */
+    prefs: {}
   };
   state.quota = loadQuota();
 
@@ -3401,7 +3445,9 @@
   var OFFICE_LOBBY_DEF = 0.235;
   var OFFICE_RATIO_MIN = 0.42, OFFICE_RATIO_MAX = 0.90;
   var OFFICE_MIN_STAGE = 96;
-  var OFFICE_MIN_FEED  = 130;                          /* 메시지함 최소 높이 */
+  /* #89 — 메시지함은 화면 높이의 2/3 이상. 오피스(무대)는 그 몫을 건드리지 못한다.
+     (예전 OFFICE_MIN_FEED = 130px 가드 → 화면 2/3 기준으로 정비) */
+  var OFFICE_FEED_MIN_RATIO = 2 / 3;
   var officeEls = {};
   var officeDrag = null;
 
@@ -3439,7 +3485,7 @@
   function saveRooms(){
     writeLS(OFFICE_ROOMS_KEY, JSON.stringify(state.rooms || {}));
   }
-  state.rooms = loadRooms();
+  state.rooms = {};            /* 잠금이 풀린 뒤 boot() 에서 loadRooms() 로 읽는다 (#85) */
 
   /* 지금 이 피클이 수동으로 고정된 방 (없으면 null) */
   function roomManualOf(k){
@@ -3585,7 +3631,9 @@
     var w = st.clientWidth || 300;
     var chrome = office.offsetHeight - st.offsetHeight;                    /* 머리·손잡이·설명 */
     var others = app.clientHeight - office.offsetHeight - tl.offsetHeight; /* 아래 고정 영역 */
-    var byFeed = app.clientHeight - others - chrome - OFFICE_MIN_FEED;
+    /* #89 — 메시지함 몫으로 '화면 높이의 2/3' 를 남긴다 (오피스가 2/3 공간을 침범하지 않는다) */
+    var keep = Math.round(app.clientHeight * OFFICE_FEED_MIN_RATIO);
+    var byFeed = app.clientHeight - others - chrome - keep;
     return Math.max(officeMinStageH(), Math.min(byFeed, Math.round(w * OFFICE_RATIO_MAX)));
   }
 
@@ -3619,6 +3667,56 @@
     if (h < officeMinStageH()) h = officeMinStageH();
     st.style.height = h + 'px';
     layoutOfficeCanvas();
+  }
+
+  /* =========================================================
+     📱 #89 — 오피스 접힘을 이 기기에 기억한다
+     ─────────────────────────────────────────────────────────
+     · 새 기기(저장값 없음) 기본 = 접힘 → 메시지함이 화면 3분의 2 이상 (#89)
+     · 사용자가 ‘펴기/접기’를 누른 선택은 그대로 존중한다
+     · #85 — 잠금이 풀린 뒤 boot() 에서만 읽고(officeRead),
+       접기/펴기를 누를 때만 쓴다(officeWrite)
+     ========================================================= */
+  var OFF_KEY = 'pickle_team_office_v1';
+  function officeRead(){
+    var v = readLS(OFF_KEY);
+    if (v === 'open'){ state.officeClosed = false; return; }
+    if (v === 'closed'){ state.officeClosed = true; return; }
+    /* 이 키가 생기기 전에 접기/펴기를 써 본 기기는 그 선택(PREF_KEY)을 그대로 존중 */
+    state.officeClosed = (typeof state.prefs.officeClosed === 'boolean') ? state.prefs.officeClosed : true;
+  }
+  function officeWrite(){ writeLS(OFF_KEY, state.officeClosed ? 'closed' : 'open'); }
+
+  /* =========================================================
+     📱 #89 — 예전 기기의 레이아웃 저장값을 ‘한 번만’ 정리한다
+     ─────────────────────────────────────────────────────────
+     · 이미 쓰던 기기에는 옛 저장값이 남아 있다:
+         pickle_team_prefs.officeClosed (예전 접기/펴기)
+         pickle_team_office_ratio      (예전 무대 높이 비율)
+         pickle_team_filter_collapse_v1(예전 날짜/분류 접힘)
+       그대로 두면 “메시지함 2/3” 기본값이 옛 선택에 가려 적용되지 않는다.
+     · 버전 키(pickle_team_layout_v2)로 딱 한 번만 지우고 표시한다.
+       이후 사용자가 다시 접거나 펴면 그 선택이 그대로 남는다(다시 지우지 않는다).
+     · #85 — 잠금이 풀린 뒤 boot() 에서만 실행한다. 잠긴 동안 이 키들을 읽지도 쓰지도 않는다.
+     ========================================================= */
+  var MIG_KEY = 'pickle_team_layout_v2';
+  function readPrefs(){
+    try { return JSON.parse(readLS(PREF_KEY) || '{}') || {}; } catch(e){ return {}; }
+  }
+  function layoutMigrate(){
+    if (readLS(MIG_KEY) === '2') return false;
+    delLS(MC_KEY);                 /* 옛 날짜/분류 접힘 */
+    delLS(OFF_KEY);                /* 옛 오피스 접힘(있으면) */
+    delLS(OFFICE_RATIO_KEY);       /* 옛 무대 높이 비율 */
+    try {
+      var p = readPrefs();
+      if (p && typeof p === 'object' && ('officeClosed' in p)){
+        delete p.officeClosed;     /* 옛 접힘 선택만 지우고 대상·프로젝트는 남긴다 */
+        writeLS(PREF_KEY, JSON.stringify(p));
+      }
+    } catch(e){}
+    writeLS(MIG_KEY, '2');
+    return true;
   }
 
   /* =========================================================
@@ -3846,7 +3944,7 @@
     }
 
     var office = $('office');
-    var closed = !!state.prefs.officeClosed;
+    var closed = !!state.officeClosed;
     if (office) office.classList.toggle('closed', closed);
     var tg = $('officeToggle');
     if (tg){
@@ -4064,12 +4162,18 @@
   var mc = {day:false, cls:false};        /* true = 접힘 */
   var mcHTML = {d:'', c:'', m:'', sd:'', sc:''};
 
-  /* 잠금 해제 뒤(boot)에만 부른다 — 잠긴 동안에는 localStorage 를 건드리지 않는다 */
+  /* 잠금 해제 뒤(boot)에만 부른다 — 잠긴 동안에는 localStorage 를 건드리지 않는다
+     #89 — 저장값이 없는 새 기기의 기본은 ‘둘 다 접힘’(메시지함 3분의 2 이상).
+            예전처럼 저장된 값이 있으면 거기 적힌 대로(펼침/접힘) 따른다. */
   function mcRead(){
-    try {
-      var o = JSON.parse(readLS(MC_KEY) || 'null');
-      if (o && typeof o === 'object'){ mc.day = !!o.day; mc.cls = !!o.cls; }
-    } catch(e){ mc.day = false; mc.cls = false; }
+    var o = null;
+    try { o = JSON.parse(readLS(MC_KEY) || 'null'); } catch(e){ o = null; }
+    if (o && typeof o === 'object'){
+      mc.day = (typeof o.day === 'boolean') ? o.day : true;
+      mc.cls = (typeof o.cls === 'boolean') ? o.cls : true;
+    } else {
+      mc.day = true; mc.cls = true;
+    }
     mcDraw(true);
   }
   function mcWrite(){ writeLS(MC_KEY, JSON.stringify({day:!!mc.day, cls:!!mc.cls})); }
@@ -6747,9 +6851,17 @@
       renderOffice();
     });
     if (tg) tg.addEventListener('click', function(){
-      state.prefs.officeClosed = !state.prefs.officeClosed;
-      if (typeof savePrefs === 'function') savePrefs();
-      else writeLS(PREF_KEY, JSON.stringify(state.prefs));
+      state.officeClosed = !state.officeClosed;
+      officeWrite();
+      renderOffice();
+    });
+    /* 📱 #89 — 접힌 오피스 바(요약 줄)를 눌러도 펴진다. 버튼과 겹치면 버튼 쪽만 처리. */
+    var offHd = document.querySelector('.off-hd');
+    if (offHd) offHd.addEventListener('click', function(e){
+      if (!state.officeClosed) return;                 /* 펼친 상태에서는 헤더를 눌러도 접지 않는다 */
+      if (e.target.closest && e.target.closest('#officeToggle')) return;
+      state.officeClosed = false;
+      officeWrite();
       renderOffice();
     });
 
@@ -7371,7 +7483,15 @@
      ========================================================= */
   function boot(){
     state.todayKey = todayKST();
-    /* #88 — 접힘 상태는 잠금이 풀린 뒤에만 읽는다 (#85 경계) */
+    /* 📱 #89 — 예전 기기의 레이아웃 저장값을 한 번만 정리한다 (잠금이 풀린 뒤에만 · #85) */
+    layoutMigrate();
+    /* 이 기기에 저장한 선택·오피스 비율은 잠금이 풀린 뒤에만 읽는다 (#85) */
+    state.prefs = readPrefs();
+    state.officeRatio = loadOfficeRatio();
+    state.lobbyRatio = loadLobbyRatio();
+    state.rooms = loadRooms();
+    /* #89 — 오피스 접힘 / #88 — 날짜·분류 접힘도 이때 읽는다 */
+    officeRead();
     mcRead();
     if (state.prefs.target && TARGET_LABEL[state.prefs.target]) $('selTarget').value = state.prefs.target;
     if (state.prefs.project && PROJECT_LABEL[state.prefs.project]) $('selProject').value = state.prefs.project;
