@@ -290,16 +290,60 @@
   }
   .sbar .sx:active{background:#E7E2F4}
 
+  /* ================= 🗂 필터 줄 접기·펴기 (#88) =================
+     날짜 줄(#dayBar)과 분류 줄(#clsBar)을 서로 독립으로 접고 편다.
+     접힌 줄은 display:none — .tl(flex:1 1 auto)이 그 높이만큼 실제로 넓어진다.
+     접힌 줄을 대신하는 요약 칩(📅 12-01 ▾ · 🗂 승인 ▾)은 살아 있는 줄에 붙는다. */
+  .cslot{flex:0 0 auto;display:flex;align-items:center;gap:4px;min-width:0}
+  .cslot:empty{display:none}
+  .cside{flex:0 0 auto;display:flex;align-items:center;gap:3px}
+  /* 접기 버튼 — 보이는 크기는 기존 아이콘 버튼(30px) 그대로, 누를 수 있는 영역만 44px 이상으로 */
+  .dbtn.mtog{position:relative;font-size:13px;font-weight:900;color:#6C6880}
+  .dbtn.mtog::after{content:"";position:absolute;left:-7px;right:-7px;top:-7px;bottom:-7px;border-radius:14px}
+  .dbtn.mtog:active{background:var(--violet-soft);color:var(--violet-deep)}
+  /* 접힌 줄 요약 칩 — 지금 보고 있는 날짜·분류를 짧게 남긴다 */
+  .mchip{
+    position:relative;flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;
+    height:30px;min-width:44px;padding:0 9px;border-radius:10px;
+    border:1px solid var(--violet-line);background:#F7F4FF;color:var(--violet-ink);
+    font-size:11.2px;font-weight:900;letter-spacing:-.02em;line-height:1;
+    box-shadow:0 1px 2px rgba(28,27,34,.05);white-space:nowrap;
+  }
+  /* 누를 수 있는 영역 44×44 이상 (보이는 높이 30px + 위아래 7px = 44px) */
+  .mchip::after{content:"";position:absolute;left:-4px;right:-4px;top:-7px;bottom:-7px;border-radius:13px}
+  .mchip b{font-size:11.2px;font-weight:900;letter-spacing:-.02em}
+  .mchip i{font-style:normal;font-size:9.4px;font-weight:900;color:#8A8499;line-height:1}
+  .mchip span[aria-hidden]{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:17px;height:17px;border-radius:6px;background:#EDE8FF;font-size:10.5px;
+  }
+  .mchip:active{transform:scale(.97);background:var(--violet-soft)}
+  .mchip.ct-approve{border-color:#F0DDB4;background:#FDF6E6;color:#8A5D06}
+  .mchip.ct-approve span[aria-hidden]{background:#FBEBC8}
+  .mchip.ct-routine{border-color:#CFE0FA;background:#EEF5FF;color:#154C9E}
+  .mchip.ct-routine span[aria-hidden]{background:#DBE9FC}
+  .mchip.ct-check{border-color:#CBEBD8;background:#EBF8F0;color:#0B6B37}
+  .mchip.ct-check span[aria-hidden]{background:#D7F0E2}
+  .mchip.ct-download{border-color:#C7E6EA;background:#EBF7F8;color:#0C6C79}
+  .mchip.ct-download span[aria-hidden]{background:#D6EEF1}
+  /* 두 줄을 모두 접었을 때만 보이는 요약 줄 — 칩(30px)+여백 = 36px 한 줄 */
+  .mchips{
+    flex:0 0 auto;display:flex;align-items:center;gap:5px;
+    padding:0 10px 6px;
+  }
+
   /* ================= 🗂 4종 분류 보기 (승인 · 루틴 · 검사 · 다운로드) ================= */
-  .clsbar{flex:0 0 auto;padding:0 10px 6px}
+  .clsbar{flex:0 0 auto;display:flex;align-items:center;gap:4px;padding:0 10px 6px}
+  .clsbar .cslot{flex:0 0 auto}
+  .clsbar .ctabs{flex:1 1 auto;min-width:0}
   .ctabs{
-    display:flex;gap:3px;overflow-x:auto;overflow-y:hidden;
+    display:flex;gap:2px;overflow-x:auto;overflow-y:hidden;
     padding:1px 1px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch;
   }
   .ctabs::-webkit-scrollbar{display:none}
   .ctab{
     flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;
-    min-height:31px;padding:5px 8px;border-radius:10px;
+    min-height:31px;padding:5px 6px;border-radius:10px;
     border:1px solid var(--line2);background:var(--surface);color:#5E5A6E;
     font-size:10.8px;font-weight:800;letter-spacing:-.01em;line-height:1.2;white-space:nowrap;
     box-shadow:0 1px 1px rgba(28,27,34,.03);
@@ -401,9 +445,10 @@
   }
   .dlfoot .dlx:active{background:var(--surface2)}
   @media (max-width:480px){
-    /* 390px 폭에서도 5개 탭이 한 줄에 다 보이도록 — 넘치면 가로 스크롤이 된다 */
+    /* 390px 폭에서도 5개 탭이 한 줄에 다 보이도록 — 넘치면 가로 스크롤이 된다.
+       #88 로 오른쪽에 접기(▴) 버튼이 생겨 좌우 여백을 7px → 4px 로 줄였다 (탭 5개 폭 -30px) */
     .ctabs{gap:2px}
-    .ctab{min-height:34px;padding:6px 7px;font-size:10.5px}
+    .ctab{min-height:34px;padding:6px 4px;font-size:10.5px}
     .ctab b{padding:0 3px}
   }
 
@@ -1965,19 +2010,31 @@
     <button id="liveAct" type="button">토큰 연결</button>
   </div>
 
-  <!-- ── 날짜별 대화 (기본 = 오늘 · 날짜가 바뀌면 새 대화) ── -->
+  <!-- ── 날짜별 대화 (기본 = 오늘 · 날짜가 바뀌면 새 대화) ──
+       #88 — 오른쪽 ▴ 로 이 줄을 접으면 그 높이만큼 대화창이 넓어진다 (접힘은 이 기기에 기억) ── -->
   <nav class="daybar" id="dayBar" aria-label="날짜별 대화">
+    <span class="cslot" id="cSlotDay"></span>
     <div class="dtabs" id="dayTabs" role="tablist" aria-label="대화 날짜"></div>
     <div class="dside">
       <button class="dbtn" id="dayMore" type="button" aria-label="지난 날짜 전체 보기" title="지난 날짜 전체 보기">📅</button>
       <button class="dbtn" id="btnSearch" type="button" aria-label="대화 검색" aria-expanded="false" title="대화 검색 (날짜·본문·작성자·이슈 번호)">🔍</button>
+      <button class="dbtn mtog" id="mtogDay" type="button" aria-expanded="true" aria-controls="dayTabs"
+              aria-label="날짜 줄 접기 — 대화창이 넓어집니다" title="날짜 줄 접기 (대화창이 넓어집니다)">▴</button>
     </div>
   </nav>
 
   <!-- ── 🗂 4종 분류 보기 — 승인받아야 할거 · 루틴한거 · 검사한거 · 다운로드할거 ── -->
   <nav class="clsbar" id="clsBar" aria-label="4종 분류 보기">
+    <span class="cslot" id="cSlotCls"></span>
     <div class="ctabs" id="clsTabs" role="tablist" aria-label="분류"></div>
+    <div class="cside">
+      <button class="dbtn mtog" id="mtogCls" type="button" aria-expanded="true" aria-controls="clsTabs"
+              aria-label="분류 줄 접기 — 대화창이 넓어집니다" title="분류 줄 접기 (대화창이 넓어집니다)">▴</button>
+    </div>
   </nav>
+
+  <!-- ── 두 줄을 모두 접었을 때만 보이는 요약 줄 (#88) — [📅 날짜][🗂 분류][🔍] ── -->
+  <div class="mchips" id="mChips" hidden></div>
 
   <!-- ── 검색창 ── -->
   <div class="sbar" id="searchBar" hidden>
@@ -3991,6 +4048,108 @@
       'data-day="' + esc(key) + '" aria-selected="' + (on ? 'true' : 'false') + '">' +
       esc(label) + (n ? '<b>' + n + '</b>' : '') + '</button>';
   }
+  /* =========================================================
+     🗂 필터 줄 접기·펴기 (#88)
+     ─────────────────────────────────────────────────────────
+     성훈님 2026-12-01 #88: “피클팀 메세지보는 부분이 너무 작아
+     날짜별 승인, 루틴 열 접었다 폈다 하게해”
+     · #dayBar(날짜 줄)와 #clsBar(분류 줄)을 서로 독립으로 접고 편다 (하나 접어도 다른 쪽 유지)
+     · 접힌 줄은 display:none — .tl 이 flex:1 1 auto 라서 그 높이만큼 대화창이 실제로 커진다
+     · 접힌 줄을 대신하는 요약 칩(📅 12-01 ▾ · 🗂 승인 ▾)은 살아 있는 줄에 붙인다
+       (칩이 자기 줄 안에 남으면 그 줄이 사라지지 않아 대화창이 커지지 않는다)
+     · 접힘 상태는 이 기기에만 저장한다 (pickle_team_filter_collapse_v1).
+       #85 잠금이 풀린 뒤 boot() 에서만 읽고(mcRead), 토글에서만 쓴다(mcWrite).
+     ========================================================= */
+  var MC_KEY = 'pickle_team_filter_collapse_v1';
+  var mc = {day:false, cls:false};        /* true = 접힘 */
+  var mcHTML = {d:'', c:'', m:'', sd:'', sc:''};
+
+  /* 잠금 해제 뒤(boot)에만 부른다 — 잠긴 동안에는 localStorage 를 건드리지 않는다 */
+  function mcRead(){
+    try {
+      var o = JSON.parse(readLS(MC_KEY) || 'null');
+      if (o && typeof o === 'object'){ mc.day = !!o.day; mc.cls = !!o.cls; }
+    } catch(e){ mc.day = false; mc.cls = false; }
+    mcDraw(true);
+  }
+  function mcWrite(){ writeLS(MC_KEY, JSON.stringify({day:!!mc.day, cls:!!mc.cls})); }
+
+  /* 지금 보고 있는 날짜·분류를 짧게 — 토글 칩에 남긴다 */
+  function mcDayTxt(){
+    if (state.cls) return '오늘';
+    var d = currentDay();
+    if (d === 'all') return '전체';
+    if (!d || d === state.todayKey) return '오늘';
+    var p = splitDay(d);
+    return p ? (p.mo + '-' + p.d) : String(d);
+  }
+  function mcClsTxt(){
+    var k = state.cls || '', t = null;
+    CLS_TABS.forEach(function(x){ if (x.k === k) t = x; });
+    return t ? t.label : '전체';
+  }
+  function mcChipHTML(which){
+    if (which === 'day'){
+      var dt = mcDayTxt();
+      return '<button class="mchip" type="button" data-mtog="day" aria-expanded="false" aria-controls="dayTabs" ' +
+        'aria-label="날짜 줄 펼치기 — 지금 ' + esc(dt) + '" title="날짜 줄 펼치기 — 지금 ' + esc(dt) + '">' +
+        '<span aria-hidden="true">📅</span><b>' + esc(dt) + '</b><i aria-hidden="true">▾</i></button>';
+    }
+    var k = state.cls || '', ct = mcClsTxt();
+    return '<button class="mchip' + (k ? ' ct-' + esc(k) : '') + '" type="button" data-mtog="cls" aria-expanded="false" aria-controls="clsTabs" ' +
+      'aria-label="분류 줄 펼치기 — 지금 ' + esc(ct) + '" title="분류 줄 펼치기 — 지금 ' + esc(ct) + '">' +
+      '<span aria-hidden="true">🗂</span><b>' + esc(ct) + '</b><i aria-hidden="true">▾</i></button>';
+  }
+  /* 날짜 줄을 접으면 그 줄에 있던 🔍(검색)가 살아 있는 줄로 옮겨 간다 */
+  function mcSearchHTML(){
+    return '<button class="dbtn mc-sbtn" type="button" data-msearch="1" aria-label="대화 검색" ' +
+      'aria-expanded="' + (state.searchOpen ? 'true' : 'false') + '" title="대화 검색 (날짜·본문·작성자·이슈 번호)">🔍</button>';
+  }
+  function mcSyncSearch(){
+    var on = !!state.searchOpen;
+    var nodes = document.querySelectorAll('[data-msearch]');
+    for (var i = 0; i < nodes.length; i++){
+      nodes[i].classList.toggle('on', on);
+      nodes[i].setAttribute('aria-expanded', on ? 'true' : 'false');
+    }
+  }
+  function mcDraw(force){
+    var dBar = $('dayBar'), cBar = $('clsBar'), both = $('mChips');
+    if (dBar) dBar.hidden = !!mc.day;
+    if (cBar) cBar.hidden = !!mc.cls;
+    if (both) both.hidden = !(mc.day && mc.cls);
+    var sd = $('cSlotDay'), sc = $('cSlotCls');
+    var h = {
+      d: mcChipHTML('day'), c: mcChipHTML('cls'), s: mcSearchHTML(),
+      sd: mc.cls ? mcChipHTML('cls') : '',
+      sc: mc.day ? (mcChipHTML('day') + mcSearchHTML()) : '',
+      m: (mc.day && mc.cls) ? (mcChipHTML('day') + mcChipHTML('cls') + mcSearchHTML()) : ''
+    };
+    /* 60초 자동 갱신마다 다시 그리면 누르던 칩이 끊긴다 — 글자가 바뀔 때만 갈아 끼운다 */
+    if (sd && (force || mcHTML.sd !== h.sd)){ sd.innerHTML = h.sd; mcHTML.sd = h.sd; }
+    if (sc && (force || mcHTML.sc !== h.sc)){ sc.innerHTML = h.sc; mcHTML.sc = h.sc; }
+    if (both && (force || mcHTML.m !== h.m)){ both.innerHTML = h.m; mcHTML.m = h.m; }
+    var bd = $('mtogDay'), bc = $('mtogCls');
+    if (bd) bd.setAttribute('aria-expanded', mc.day ? 'false' : 'true');
+    if (bc) bc.setAttribute('aria-expanded', mc.cls ? 'false' : 'true');
+    mcSyncSearch();
+  }
+  /* 접는 순간 .tl 높이가 바뀐다 — 읽던 자리를 잃지 않게 (#62·#67 스크롤 보존) */
+  function mcToggle(which){
+    if (which !== 'day' && which !== 'cls') return;
+    mc[which] = !mc[which];
+    mcWrite();
+    var tl = $('timeline');
+    var atBottom = tl ? nearBottom() : false;
+    var keep = tl ? tl.scrollTop : 0;
+    mcDraw(true);
+    if (tl){
+      if (atBottom) scrollBottom(true);
+      else setScrollTop(tl, keep);
+    }
+    renderDayBar();          /* 칩의 날짜·분류 글자를 지금 상태로 */
+  }
+
   function renderDayBar(){
     var tabs = $('dayTabs');
     if (!tabs) return;
@@ -4017,6 +4176,7 @@
     var sb = $('btnSearch');
     if (sb) sb.classList.toggle('on', !!(state.searchOpen && String(state.search).trim()));
     renderClsBar();
+    mcDraw();            /* 접혀 있는 줄의 요약 칩 글자를 지금 날짜·분류로 (#88) */
   }
 
   /* =========================================================
@@ -6760,6 +6920,19 @@
   });
   $('dayMore').addEventListener('click', function(){ openDays(); });
   $('btnSearch').addEventListener('click', function(){ openSearch(); });
+  /* #88 — 날짜 줄·분류 줄 따로 접기·펴기 (버튼이라 Enter·Space 키도 그대로 동작) */
+  $('mtogDay').addEventListener('click', function(){ mcToggle('day'); });
+  $('mtogCls').addEventListener('click', function(){ mcToggle('cls'); });
+  ['cSlotDay','cSlotCls','mChips'].forEach(function(id){
+    var box = $(id);
+    if (!box) return;
+    box.addEventListener('click', function(e){
+      var t = e.target && e.target.closest ? e.target.closest('[data-mtog],[data-msearch]') : null;
+      if (!t) return;
+      if (t.getAttribute('data-msearch') != null){ openSearch(); return; }
+      mcToggle(t.getAttribute('data-mtog'));
+    });
+  });
   $('searchClose').addEventListener('click', function(){ openSearch(false); });
   $('searchClear').addEventListener('click', function(){
     state.search = '';
@@ -7198,6 +7371,8 @@
      ========================================================= */
   function boot(){
     state.todayKey = todayKST();
+    /* #88 — 접힘 상태는 잠금이 풀린 뒤에만 읽는다 (#85 경계) */
+    mcRead();
     if (state.prefs.target && TARGET_LABEL[state.prefs.target]) $('selTarget').value = state.prefs.target;
     if (state.prefs.project && PROJECT_LABEL[state.prefs.project]) $('selProject').value = state.prefs.project;
 
