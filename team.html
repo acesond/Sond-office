@@ -1721,6 +1721,74 @@
     .mchips{padding-bottom:1px}
     .appbar{padding-top:1px;padding-bottom:calc(1px + env(safe-area-inset-bottom))}
   }
+
+  /* ================= 👥 #94 오피스 접힘 — 팀원 5명을 한눈에 =================
+     성훈님 2026-12-01 #94: “피클팀 오피스 접기 누르면 팀원들은 나타나게 해줘”
+     · 접힌 오피스 = ①🏢 제목·방 인원 요약·펴기 ②팀원 칩 다섯 개(대장·1·2·3·4호기)
+     · 칩마다 아바타·이름 + 그 사람의 방 아이콘 + 상태 점(👑총괄 · 💻바쁨 · ☕대기 · 🛏️휴식)
+     · 칩을 누르면 로비 행과 똑같이 갈 곳 선택 팝오버(자동·4방·상세 → 피클 앱 바로가기)
+     · 펴면 칩 줄은 숨고 기존 무대·로비만 남는다(중복 없음)
+     · 앱 폭은 500px이 최대라 칩은 늘 둘째 줄에 폭을 나눠 쓰고, 아주 좁은 폰(≤380px)만
+       한 줄로 합쳐 아바타를 생략한다 — 그래야 390·360에서도 #89 메시지함 2/3가 유지된다
+     ========================================================= */
+  .off-chips{display:none}
+  .office.closed{display:flex;flex-wrap:wrap;align-items:center}
+  .office.closed .off-hd{display:contents}
+  .office.closed .off-t{order:1;flex:0 0 auto;padding:2px 0 2px 11px}
+  .office.closed .off-sum{order:2;flex:0 1 auto;min-width:0;padding:0 4px 0 5px}
+  .office.closed .off-chips{
+    order:4;display:flex;align-items:center;gap:3px;
+    flex:1 1 100%;min-width:0;padding:0 4px 4px 6px;
+  }
+  .office.closed .off-tg{order:3;flex:0 0 auto;margin-left:auto;margin-right:6px}
+  .chip-m{
+    position:relative;flex:1 1 0;min-width:0;
+    display:flex;align-items:center;gap:2px;
+    appearance:none;-webkit-appearance:none;font:inherit;text-align:left;
+    background:#fff;border:1px solid #EEE3D0;border-radius:999px;
+    padding:2px 5px 2px 3px;min-height:26px;color:#3B2E1E;
+  }
+  /* 보이는 높이는 26px 그대로, 누를 수 있는 영역만 넓힌다 */
+  .chip-m::after{content:"";position:absolute;left:-2px;right:-2px;top:-9px;bottom:-9px;border-radius:999px}
+  .chip-m:active{background:#F7EFE0}
+  .chip-m.on{border-color:#C3AEFF;box-shadow:0 0 0 2px rgba(108,77,255,.16)}
+  .chip-m[aria-expanded="true"]{border-color:#B49BFF;background:#FBFAFF;box-shadow:0 0 0 2px rgba(108,77,255,.18)}
+  .chip-m .cm-av{flex:0 0 auto;line-height:0}
+  .chip-m .cm-av svg{display:block;width:14px;height:auto}
+  .chip-m .cm-nm{
+    flex:0 1 auto;min-width:0;font-size:9.2px;font-weight:900;letter-spacing:-.03em;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25;
+  }
+  .chip-m .cm-rm{flex:0 0 auto;display:inline-flex;align-items:center;font-size:9.2px;line-height:1}
+  .chip-m .cm-d{flex:0 0 auto;width:5px;height:5px;border-radius:50%;background:#0B7A3F;margin-left:1px}
+  .chip-m .cm-d.d-work{background:#1A5FC4}
+  .chip-m .cm-d.d-lounge{background:#0B7A3F}
+  .chip-m .cm-d.d-dorm{background:#6A4FBF}
+  .chip-m .cm-d.d-ceo{background:#C08A00}
+  /* 아주 좁은 폰(≤380px) — 한 줄: 🏢 [칩] 펴기 · 제목 글자와 요약·아바타는 생략 */
+  @media (max-width:380px){
+    .office.closed{flex-wrap:nowrap}
+    .office.closed .off-t{padding:0 0 0 7px}
+    .office.closed .off-t .off-t-t{display:none}
+    .office.closed .off-sum{display:none}
+    .office.closed .off-chips{order:2;flex:1 1 auto;padding:2px 3px 2px 2px}
+    .office.closed .off-tg{order:3;margin-left:0;padding:2px 6px}
+    .chip-m .cm-av{display:none}
+    .chip-m{padding:2px 3px}
+  }
+  /* 폰에서 배너가 이미 ‘읽기 전용 · 스냅샷 기준 · 설정’을 말하므로,
+     같은 내용을 되풀이하는 상태줄은 숨긴다(연결된 기기는 배너가 없어 상태줄이 그대로 보인다) */
+  @media (max-width:480px){
+    body.ro-banner .livebar{display:none}
+  }
+  /* #89 메시지함 2/3를 지키기 위해 고정 줄의 ‘여백’만 조금 더 당긴다
+     (글자 크기·터치 영역·기능은 그대로) */
+  .office.closed{margin-top:2px}
+  .mchips{padding-bottom:1px}
+  @media (max-height:780px){
+    .robanner{min-height:23px}
+    .robanner .rb-go{min-height:20px}
+  }
 </style>
 <!-- 🔐 #85 비밀번호 잠금 — 본문을 그리기 전에 잠금 여부를 정하고, 잠금 창을 붙인다 -->
 <script>
@@ -2017,10 +2085,12 @@
   <!-- ── 🏢 피클팀 오피스 (아이소메트릭 · 로비 · 상태에 따라 방 이동) ── -->
   <section class="office closed" id="office" aria-label="피클팀 오피스">
     <div class="off-hd">
-      <span class="off-t">🏢 피클팀 오피스</span>
+      <span class="off-t">🏢<span class="off-t-t"> 피클팀 오피스</span></span>
       <span class="off-sum" id="officeSummary"></span>
       <button class="off-tg" id="officeToggle" type="button" aria-expanded="false" aria-controls="officeStage">펴기</button>
     </div>
+    <!-- 👥 #94 — 접힌 오피스에서도 팀원 5명을 한 줄로 (펴면 숨김) -->
+    <div class="off-chips" id="officeChips" role="group" aria-label="팀원 5명 — 눌러서 갈 곳 선택"></div>
     <div class="off-body">
       <div class="off-lobby" id="officeLobby" role="group" aria-label="일꾼 목록"></div>
       <div class="off-lb-grip" id="officeLobbyGrip" role="separator" tabindex="0"
@@ -3747,10 +3817,22 @@
       '<button class="rop more" type="button" data-act="detail">' +
         '<span class="ic" aria-hidden="true">📋</span>상세 · 일감 · 한도</button>';
   }
+  /* #94 — 팝오버를 붙일 기준: 화면에 보이는 로비 행 또는 접힘 칩(둘 중 하나만 보인다) */
+  function roomPopAnchors(k){
+    return Array.prototype.slice.call(document.querySelectorAll(
+      '.lb-row[data-who="' + k + '"], .chip-m[data-who="' + k + '"]'));
+  }
+  function roomPopAria(k, on){
+    roomPopAnchors(k).forEach(function(el){ el.setAttribute('aria-expanded', on ? 'true' : 'false'); });
+  }
   function placeRoomPop(){
     var pop = $('roomPop');
     if (!pop || pop.hidden || !roomPopKey) return;
-    var row = document.querySelector('.lb-row[data-who="' + roomPopKey + '"]');
+    var list = roomPopAnchors(roomPopKey), row = null;
+    for (var i = 0; i < list.length; i++){
+      var br = list[i].getBoundingClientRect();
+      if (br.width && br.height){ row = list[i]; break; }
+    }
     if (!row){ closeRoomPop(); return; }
     var r = row.getBoundingClientRect();
     var pw = pop.offsetWidth, ph = pop.offsetHeight;
@@ -3776,15 +3858,11 @@
   function openRoomPop(k){
     if (!PEOPLE[k]) return;
     if (roomPopKey === k && $('roomPop') && !$('roomPop').hidden){ closeRoomPop(); return; }
-    if (roomPopKey){
-      var old = document.querySelector('.lb-row[data-who="' + roomPopKey + '"]');
-      if (old) old.setAttribute('aria-expanded', 'false');
-    }
+    if (roomPopKey) roomPopAria(roomPopKey, false);
     roomPopKey = k;
     renderRoomPop();
     notifyOverlayOpened();
-    var row = document.querySelector('.lb-row[data-who="' + k + '"]');
-    if (row) row.setAttribute('aria-expanded', 'true');
+    roomPopAria(k, true);
     document.addEventListener('pointerdown', onRoomPopOutside, true);
     document.addEventListener('keydown', onRoomPopKey, true);
     window.addEventListener('resize', placeRoomPop);
@@ -3794,10 +3872,7 @@
     var k = roomPopKey;
     roomPopKey = null;
     if (pop) pop.hidden = true;
-    if (k){
-      var row = document.querySelector('.lb-row[data-who="' + k + '"]');
-      if (row) row.setAttribute('aria-expanded', 'false');
-    }
+    if (k) roomPopAria(k, false);
     document.removeEventListener('pointerdown', onRoomPopOutside, true);
     document.removeEventListener('keydown', onRoomPopKey, true);
     window.removeEventListener('resize', placeRoomPop);
@@ -3851,6 +3926,29 @@
               (it.manual ? '' : ' <span class="lb-cv" aria-hidden="true">▾</span>') + '</span>' +
             '<span class="lb-st' + stCls + '">' + esc(status) + '</span>' +
           '</span>' +
+        '</button>';
+      }).join('');
+    }
+
+    /* ── 👥 #94 접힘 칩 줄: 팀원 5명을 한 줄로 (아바타·이름·방 아이콘·상태 점) ──
+       · 로비 행이 오피스 안에 있을 때와 똑같은 정보를 접힌 상태에서도 보여 준다
+       · state.filter 로 고른 피클은 로비와 같이 테두리로 표시
+    ── */
+    var chipsBox = $('officeChips');
+    if (chipsBox){
+      chipsBox.innerHTML = ORDER.map(function(k){
+        var it = info[k], R = OFFICE_ROOMS[it.room];
+        var dotCls = (it.room === 'ceo') ? 'd-ceo' : (it.room === 'dorm') ? 'd-dorm'
+                   : (it.room === 'work') ? 'd-work' : 'd-lounge';
+        var open = (roomPopKey === k);
+        return '<button class="chip-m' + (state.filter === k ? ' on' : '') + '" type="button" ' +
+          'data-who="' + k + '" aria-haspopup="dialog" aria-expanded="' + (open ? 'true' : 'false') + '" ' +
+          'title="' + esc(PEOPLE[k].name + ' · ' + R.icon + ' ' + R.name + ' · ' + it.label + ' — 눌러서 갈 곳 선택') + '" ' +
+          'aria-label="' + esc(officeAria(k, it)) + '">' +
+          '<span class="cm-av" aria-hidden="true">' + pickleSVG(PEOPLE[k], 16) + '</span>' +
+          '<span class="cm-nm">' + esc(PEOPLE[k].name) + '</span>' +
+          '<span class="cm-rm" aria-hidden="true">' + R.icon + '</span>' +
+          '<span class="cm-d ' + dotCls + '" aria-hidden="true"></span>' +
         '</button>';
       }).join('');
     }
@@ -5090,9 +5188,12 @@
     var b = $('roBanner');
     if (!b) return;
     var tx = $('roBannerTx'), go = $('roBannerGo'), ic = b.querySelector('.rb-ic');
+    /* #94 — 배너가 떠 있는지 body 에 표시(폰에서 겹치는 상태줄을 숨기는 용도) */
+    function syncRo(){ document.body.classList.toggle('ro-banner', !b.hidden); }
     /* 같은 내용이면 다시 그리지 않는다 — 30초 갱신이 배너를 갈아치우면 누르던 탭이 끊긴다 */
     if (state.token && state.live && !err){
       if (!b.hidden) b.hidden = true;
+      syncRo();
       return;
     }
     var cls = 'robanner', icon = '🔒', html = '', pill = '설정';
@@ -5114,6 +5215,7 @@
     if (ic && ic.textContent !== icon) ic.textContent = icon;
     if (tx && tx.innerHTML !== html) tx.innerHTML = html;
     if (go && go.textContent !== pill) go.textContent = pill;
+    syncRo();
   }
 
   function renderLiveBarInner(err){
@@ -6818,6 +6920,13 @@
       if (b) openMember(b.getAttribute('data-who'));
     }
     if (avs) avs.addEventListener('click', openWho);
+    /* 👥 #94 — 접힘 칩 → 로비 행과 똑같이 갈 곳 선택 팝오버 */
+    var chipsEl = $('officeChips');
+    if (chipsEl) chipsEl.addEventListener('click', function(e){
+      var b = e.target.closest('.chip-m[data-who]');
+      if (!b) return;
+      openRoomPop(b.getAttribute('data-who'));
+    });
     /* 로비 행 → 갈 곳 선택 팝오버 (상세는 팝오버 ‘상세 · 일감 · 한도’ 또는 사무실 피클 클릭) */
     if (lobby) lobby.addEventListener('click', function(e){
       var b = e.target.closest('.lb-row[data-who]');
@@ -6855,11 +6964,11 @@
       officeWrite();
       renderOffice();
     });
-    /* 📱 #89 — 접힌 오피스 바(요약 줄)를 눌러도 펴진다. 버튼과 겹치면 버튼 쪽만 처리. */
-    var offHd = document.querySelector('.off-hd');
-    if (offHd) offHd.addEventListener('click', function(e){
+    /* 📱 #89·#94 — 접힌 오피스 바(칩 아닌 곳)를 눌러도 펴진다. 버튼·칩은 각자 할 일을 한다. */
+    var officeEl = $('office');
+    if (officeEl) officeEl.addEventListener('click', function(e){
       if (!state.officeClosed) return;                 /* 펼친 상태에서는 헤더를 눌러도 접지 않는다 */
-      if (e.target.closest && e.target.closest('#officeToggle')) return;
+      if (e.target.closest && (e.target.closest('#officeToggle') || e.target.closest('#officeChips'))) return;
       state.officeClosed = false;
       officeWrite();
       renderOffice();
