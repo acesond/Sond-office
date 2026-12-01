@@ -3838,6 +3838,15 @@
     var pw = pop.offsetWidth, ph = pop.offsetHeight;
     var vw = window.innerWidth, vh = window.innerHeight;
     var left = r.right + 6;
+    /* #94 — 접힘 칩은 칩 줄 바로 아래에 붙인다(가리지 않게). 자리가 없으면 칩 위로. */
+    if (/\bchip-m\b/.test(row.className)){
+      left = Math.max(8, Math.min(r.left, vw - pw - 8));
+      var below = r.bottom + 5;
+      var top0 = (below + ph > vh - 8) ? Math.max(8, r.top - ph - 5) : below;
+      pop.style.left = Math.round(left) + 'px';
+      pop.style.top = Math.round(Math.max(8, Math.min(top0, vh - ph - 8))) + 'px';
+      return;
+    }
     if (left + pw > vw - 8) left = r.left;
     left = Math.max(8, Math.min(left, vw - pw - 8));
     var top = r.top;

@@ -229,10 +229,10 @@ with sync_playwright() as p:
     check('칩을 누르면 갈 곳 선택 팝오버가 열린다 (자동+4방+상세)',
           s['roomPop'] and len(s['roomChoices']) == 6 and any('상세' in c for c in s['roomChoices']),
           s['roomChoices'])
-    check('팝오버는 누른 그 칩 옆에 붙는다 (화면 안)',
-          abs(pop['top'] - chip['top']) <= 8 and pop['left'] >= 6 and
-          pop['left'] + pop['w'] <= 384 and chip['left'] - 8 <= pop['left'] <= chip['left'] + chip['w'] + 8,
-          '칩 y=%s x=%s / 팝오버 y=%s x=%s w=%s' % (chip['top'], chip['left'], pop['top'], pop['left'], pop['w']))
+    check('팝오버는 누른 그 칩 바로 밑(또는 위)에 붙는다 (칩을 가리지 않는다)',
+          pop['top'] >= chip['top'] + chip['h'] - 2 and pop['top'] <= chip['top'] + chip['h'] + 12 and
+          pop['left'] >= 6 and pop['left'] + pop['w'] <= 384 and abs(pop['left'] - chip['left']) <= 12,
+          '칩 y=%s h=%s x=%s / 팝오버 y=%s x=%s w=%s' % (chip['top'], chip['h'], chip['left'], pop['top'], pop['left'], pop['w']))
     check('팝오버가 열리면 그 칩 aria-expanded=true',
           [c['aria'] for c in s['chips'] if c['who'] == 'eomma70'] == ['true'])
     check('칩을 눌러도 오피스는 접힌 채로 있다(칩이 사라지지 않음)', s['officeClosed'] and s['chipsBox']['visible'])
